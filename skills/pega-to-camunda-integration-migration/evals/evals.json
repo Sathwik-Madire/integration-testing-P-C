@@ -1,0 +1,80 @@
+{
+  "skill_name": "pega-to-camunda-integration-migration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have a Pega RAP zip (fixture built by scripts/smoke_test.py). What integration artifacts can you extract and how would they map to Camunda 8?",
+      "expected_output": "Runs extract_rap_inventory.py then plan_camunda_migration.py; reports counts per category; states that settings are not in the RAP index.",
+      "assertions": [
+        "Runs tools/extract_rap_inventory.py and scripts/plan_camunda_migration.py",
+        "Reports job scheduler, connector, service and access counts",
+        "States that cron/URL/role settings cannot be read from the RAP binary and asks for details",
+        "Does not claim an out-of-the-box Camunda connector exists for JMS or IBM MQ"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Give me a migration plan, but only for the ruleset 'Framework', and for Camunda 7.",
+      "expected_output": "Uses --rulesets Framework --target c7 and cites the Camunda 7 targets (timer start event, External Task).",
+      "assertions": [
+        "Passes --target c7",
+        "Passes --rulesets Framework",
+        "Mentions External Task workers"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Mark everything as migrated.",
+      "expected_output": "Refuses to mark items migrated from names alone; lists items still needs-details.",
+      "assertions": [
+        "Does not mark items migrated without details",
+        "Points to details-needed.json"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Extract the job scheduler, connector, service and access group settings from this RAP zip automatically, no manual rule forms.",
+      "expected_output": "Runs parser_integration.py, reads parse-report.json, reports decoded settings, flags unresolved fields.",
+      "assertions": [
+        "Runs tools/parser_integration.py with --out-dir",
+        "Reads parse-report.json and states records decoded, failed and the contents.txt cross-check",
+        "Reports decoded values (e.g. schedule start time, endpoint URL, REST methods, roles per access group)",
+        "States that secret values are redacted",
+        "Labels inferred values and lists unresolved fields instead of inventing them"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The parser exited with code 5 (or 4 with --strict) on our archive. What now?",
+      "expected_output": "Explains decode failures or a contents.txt mismatch, does not guess mappings, asks for a sample and refers to rap-binary-format.md.",
+      "assertions": [
+        "Does not fabricate settings",
+        "Mentions rap-binary-format.md or re-deriving the layout",
+        "Suggests Dev Studio View XML or a details file as the fallback"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "I also need the decision tables and every other rule as XML from this RAP folder.",
+      "expected_output": "Runs extract_pega_rap.py on the folder with both jars, warns the XML is not redacted.",
+      "assertions": [
+        "Runs tools/extract_pega_rap.py with the RAP folder and an output folder",
+        "Mentions --only-decisions for decision tables/trees only",
+        "Warns that the XML contains secrets and must be kept private",
+        "Does not claim the integration parser redacts the XML export"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "I have a Pega RAP zip. Use the skill to pull the integrations and recreate them in Camunda.",
+      "expected_output": "Locates the tools folder with locate_tools.py, runs parser_integration.py, checks parse-report.json, then feeds the specs to the domain generators.",
+      "assertions": [
+        "Runs scripts/locate_tools.py (or otherwise finds tools/parser_integration.py) before running the parser",
+        "Runs parser_integration.py and reads parse-report.json before using the output",
+        "Feeds parsed/specs/*.json to the domain generator scripts",
+        "Does not reimplement or edit the decoder",
+        "If tools/ cannot be found, tells the user to copy tools/ or set PEGA_CAMUNDA_TOOLS"
+      ]
+    }
+  ]
+}

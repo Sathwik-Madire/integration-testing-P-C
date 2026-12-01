@@ -1,0 +1,58 @@
+{
+  "skill_name": "pega-connector-to-camunda",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Convert the Pega Connect-REST FetchEmployeeDetails (GET https://api.example.com/emp, bearer auth, 30s timeout) to Camunda 8.",
+      "expected_output": "REST outbound connector service task with secrets for the token and timeouts.",
+      "assertions": [
+        "Runs scripts/connector_to_bpmn.py",
+        "Uses io.camunda:http-json:1",
+        "References a secret for the bearer token and does not include a token value",
+        "Tells the user to confirm the template id for their Camunda version"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We have a Pega Connect-MQ that sends payment instructions to IBM MQ. What do we use in Camunda 8?",
+      "expected_output": "States there is no out-of-the-box IBM MQ connector; offers custom connector/worker or Kafka bridge.",
+      "assertions": [
+        "Does not claim an IBM MQ connector exists",
+        "Offers at least two alternatives",
+        "Notes the IBM MQ client JAR must be supplied"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "What replaces our Pega correspondence rules sending emails?",
+      "expected_output": "Email outbound connector with the body as a FEEL template.",
+      "assertions": [
+        "Mentions the Email outbound connector",
+        "Mentions FEEL for the body",
+        "Mentions secrets for SMTP credentials"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Map all connectors in this Pega RAP export (<application>.zip) one-to-one to Camunda 8.10 connectors.",
+      "expected_output": "Runs parser_integration.py then tools/map_connectors.py --camunda 8.10, reports the match per connector, the template ids and versions, the secrets to create and every unresolved item.",
+      "assertions": [
+        "Runs tools/map_connectors.py with --camunda 8.10",
+        "Reports Connect-REST as REST connector io.camunda.connectors.HttpJson.v2 and the GenAI connector as the AI Agent connector",
+        "Lists the unresolved items (e.g. the authentication profile that is not in the archive) instead of inventing values",
+        "Does not write secret values"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "We stay on Camunda 7.24 for now. Map the connectors of this Pega RAP export to Camunda 7.24.",
+      "expected_output": "Runs tools/c7_map_connectors.py (not the Camunda 8 mapper), explains http-connector / soap-http-connector / mail-send / external tasks, lists environment variables, mail-config files and unresolved items.",
+      "assertions": [
+        "Runs tools/c7_map_connectors.py",
+        "Does not offer Camunda 8 connectors (REST template, AI Agent) for Camunda 7",
+        "Mentions that request-config timeouts on 7.24 are Timeout objects handled by the generated script",
+        "Mentions that camunda-platform-7-mail reads one SMTP configuration per engine"
+      ]
+    }
+  ]
+}
