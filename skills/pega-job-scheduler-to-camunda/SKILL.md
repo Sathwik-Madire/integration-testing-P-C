@@ -11,7 +11,7 @@ metadata:
 
 ## Camunda 8.9: deterministic converter (use this first)
 
-`tools/jobsched_c8_map.py parsed/integration-extract.json --out-dir mapped-jobs` (files: `tools/jobsched_c8_*.py`) writes one
+`tools/c8_tools/jobsched_c8_map.py parsed/integration-extract.json --out-dir mapped-jobs` (files: `tools/c8_tools/jobsched_c8_*.py`) writes one
 process per Rule-Async-JobScheduler plus `jobscheduler-mapping.json` (field-by-field, unresolved, notes).
 - Daily every N days at HH:MM:SS in an IANA zone -> timer start event whose cycle is a FEEL expression evaluated on
   deployment: `R/<next run in the zone, with [zone]>/P<N>D`. Zeebe adds the period in that zone (wall-clock time kept,

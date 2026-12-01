@@ -33,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import c8run_runtime_test as rt  # noqa: E402
 
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 LEAD = 150  # seconds from generation to the digest time
 
 

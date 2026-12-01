@@ -17,6 +17,7 @@ Pega field                                  -> Email connector input
   step parameter Message (no CorrName)         data.smtpAction.contentType=PLAIN + body
 The receiving side of an account (IMAP/POP3 for an e-mail listener) is inbound: see pega-service-to-camunda.
 """
+import connector_match
 from connector_map_jsp import template_to_feel
 from connector_map_common import (camel, feel_str, inline_fragments, secret, secret_name, short_name,
                                   unquote, value_to_feel)
@@ -149,9 +150,10 @@ def _notification(ctx, n):
     if str(n["summary"].get("show_in_user_preference")).lower() == "true":
         it["notes"].append("Users can change this notification's e-mail preference in Pega (switch it off or batch "
                            "it); Camunda sends every time.")
-    others = [k for k in channels if k != "Email"]
-    if others:
-        it["notes"].append("Only the e-mail channel maps to a connector; %s have no Camunda equivalent." % ", ".join(others))
+    rows = connector_match.channel_support(ctx.matcher, channels)
+    if rows:
+        it["channel_support"] = rows
+        it["notes"].extend(connector_match.channel_note(rows))
     ctx.finish(it, t)
     return key
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests of tools/notify_c8_*.py (Pega notification e-mail channel -> Camunda 8.9), synthetic data only.
+"""Unit tests of tools/c8_tools/notify_c8_*.py (Pega notification e-mail channel -> Camunda 8.9), synthetic data only.
 
 Covers: preference rows (precedence order, validation), digest schedule validation, the FEEL of the digest body,
 the mapping of a notification with and without supplements (what is unresolved and why), the sender lookup, a
@@ -17,7 +17,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 sys.path.insert(0, TOOLS)
 
 import map_connectors as mc  # noqa: E402

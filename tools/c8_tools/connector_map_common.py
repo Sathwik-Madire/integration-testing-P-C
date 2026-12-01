@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CATALOG = os.path.join(HERE, "c8-connector-catalog.json")
-DEFAULT_VERSION = "8.10"
+DEFAULT_VERSION = "8.9"
 
 NS = {"bpmn": "http://www.omg.org/spec/BPMN/20100524/MODEL", "bpmndi": "http://www.omg.org/spec/BPMN/20100524/DI",
       "dc": "http://www.omg.org/spec/DD/20100524/DC", "di": "http://www.omg.org/spec/DD/20100524/DI",
@@ -228,8 +228,8 @@ def fragment(el):
 # Mapping context
 # ------------------------------------------------------------------------------------------------
 class MapContext:
-    def __init__(self, cats, catalog, version):
-        self.cats, self.catalog, self.version = cats, catalog, version
+    def __init__(self, cats, catalog, version, matcher=None):
+        self.cats, self.catalog, self.version, self.matcher = cats, catalog, version, matcher
         self.items, self.ids = [], set()
         self.corr = {}
         for c in cats.get("correspondence", []):
@@ -245,10 +245,28 @@ class MapContext:
 
     # catalog ----------------------------------------------------------------------------------------
     def info(self, key):
-        return ((self.catalog["connectors"].get(key) or {}).get("versions") or {}).get(self.version)
+        """Template facts of connector `key`: the hand-written catalog first, else the discovery index (connector_match)."""
+        hand = ((self.catalog["connectors"].get(key) or {}).get("versions") or {}).get(self.version)
+        if hand or not self.matcher:
+            return hand
+        c = self.matcher.cand(key)
+        if not c or c["source"] != "official":
+            return None
+        return {"template_id": c["template_id"], "template_version": c["template_version"], "job_type": c["job_type"],
+                "inputs": sorted(i["binding"] for i in c["inputs"]), "source": c["url"]}
 
     def connector_name(self, key):
-        return self.catalog["connectors"][key]["name"]
+        if key in self.catalog["connectors"]:
+            return self.catalog["connectors"][key]["name"]
+        return self.matcher.cand(key)["name"]
+
+    def handwritten_key(self, cand):
+        """Catalog key of the hand-written mapper for an index/Marketplace candidate (same element template), or None."""
+        for k, c in self.catalog["connectors"].items():
+            info = (c.get("versions") or {}).get(self.version)
+            if info and cand.get("template_id") and info["template_id"] == cand["template_id"]:
+                return k
+        return None
 
     # items ------------------------------------------------------------------------------------------
     def elem_id(self, base):

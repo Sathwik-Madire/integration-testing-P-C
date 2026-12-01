@@ -192,6 +192,9 @@ EMAIL_ACTIVITIES = {"SENDSIMPLEEMAIL", "CORRNEW", "CORRQUICKSTREAM", "PXSENDEMAI
                     "PXSENDNOTIFICATION", "PXSENDEMAILNOTIFICATION"}
 CONNECT_METHOD_RE = re.compile(r"^Connect-(REST|SOAP|HTTP|JMS|MQ|File|Java|EJB|dotNet|CMIS|SAP|SAPJCo|JCA|Cassandra|HBase)\b",
                                re.I)
+# Queue-For-Processing puts an item on a queue processor (Pega help: the method names the processor and, for a delayed
+# processor, the date and time from which the item may be processed).
+QUEUE_METHOD_RE = re.compile(r"^Queue-For-Processing\b", re.I)
 # Connect-SQL rules have no Connect- method: the RDB- method named after the rule's tab runs them (Pega help: RDB-Open
 # uses the Open tab, RDB-List the Browse tab, RDB-Save / RDB-Delete the Save / Delete tabs). RequestType is the
 # rule's last key part (verified in the RDB-Open help).
@@ -362,6 +365,10 @@ def _integration_calls(P, senders=EMAIL_ACTIVITIES):
         elif CONNECT_METHOD_RE.match(target):
             calls.append({"step": n, "kind": "connector", "method": target, "params": params,
                           "connector_name": cp.get("ServiceName") or cp.get("pyServiceName") or st.get("pyStepsStepPage")})
+        elif QUEUE_METHOD_RE.match(target):
+            # Queue-For-Processing: the queue processor is named by one of the parameters; which one is not documented in any
+            # archive, so every parameter is kept and the mapper finds the one that names a queue processor of the archive
+            calls.append({"step": n, "kind": "queue", "method": target, "params": params})
         elif RDB_METHOD_RE.match(target):
             calls.append({"step": n, "kind": "connector", "method": target, "params": params,
                           "connector_class": "RULE-CONNECT-SQL", "connector_name": cp.get("RequestType")})
@@ -380,9 +387,18 @@ def summarize(cat, cls, P):
              "start_time": "%s:%s" % (st[0:2], st[2:4]) if re.fullmatch(r"\d{6}", st) else None,
              "time_zone": sp.get("pyUseTimeZone"), "schedule_pattern": sp}
     elif cat == "queue_processors":
+        # the concurrency check box is stored under a name this archive family does not document: take the property
+        # whose name says so (None when the box was never ticked, Pega then stores nothing)
+        conc = next((k for k in sorted(P) if re.search(r"concurr|optimi[sz]", k, re.I) and not k.endswith("Label")), None)
         s = {"activity": g("pyActivityName"), "class": g("pyBaseClass"), "processing_mode": g("pyProcessingMode"),
              "max_attempts": g("pyMaxAttempts"), "initial_interval": g("pyInitialInterval"),
-             "interval_factor": g("pyIntervalFactor"), "max_threads": g("pyMaxThreads"), "node_types": g("pyNodeTypesText")}
+             "interval_factor": g("pyIntervalFactor"), "max_threads": g("pyMaxThreads"), "node_types": g("pyNodeTypesText"),
+             "enabled": g("pyIsEnabled"), "node_type_list": sorted((g("pyNodeTypes") or {}).keys()) if isinstance(g("pyNodeTypes"), dict) else [],
+             "long_running_threshold_ms": g("pyLongRunningThreshold"),
+             "interrupt_threshold_ms": g("pyLongRunningInterruptThreshold"),
+             "max_ready_messages": g("pyMaxReadyToProcessStateMessages"),
+             "delayed_property": g("pyIsDelayedProperty"), "optimize_concurrency": g(conc) if conc else None,
+             "optimize_concurrency_property": conc, "purpose": g("pyPurpose")}
     elif cat == "slas":
         def dur(prefix):
             parts = []

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the Pega -> Camunda 8 connector mapping (tools/map_connectors.py and tools/connector_map_*.py).
+"""Tests for the Pega -> Camunda 8 connector mapping (tools/c8_tools/map_connectors.py and tools/c8_tools/connector_map_*.py).
 
 Uses a SYNTHETIC parser extract (no customer data) that covers every mapper: REST (path parameters, auth-profile
 types, GET without body, Global Resource Setting URL), HTTP, SOAP, SQL, GenAI, JMS/MQ (no out-of-the-box),
@@ -17,7 +17,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 sys.path.insert(0, TOOLS)
 
 import connector_map_common as cm  # noqa: E402
@@ -627,7 +627,7 @@ def main():
             outs.append([open(os.path.join(d, "o%d" % n, f), encoding="utf-8").read()
                          for f in ("connector-mapping.json", "connectors.bpmn")])
         assert outs[0] == outs[1], "output is not deterministic"
-        assert json.loads(outs[0][0])["camunda_version"] == "8.10"  # default target
+        assert json.loads(outs[0][0])["camunda_version"] == "8.9"  # default target (8.9 only for now)
         assert subprocess.run(cli + ["--out-dir", d, "--strict"], capture_output=True).returncode == 4
         assert subprocess.run(cli + ["--out-dir", d, "--camunda", "7.0"], capture_output=True).returncode == 3
         bad = os.path.join(d, "bad.json")

@@ -48,6 +48,7 @@ sys.path.insert(0, HERE)  # python -I removes the script dir from sys.path
 from connector_map_common import DEFAULT_CATALOG, MapContext, camel, feel_str, secret, secret_name, short_name  # noqa: E402
 from connector_map_email import body, connection, sender_lookup  # noqa: E402
 from map_connectors import load_supplement, merge_supplements  # noqa: E402
+import connector_match  # noqa: E402
 import notify_c8_bpmn as nb  # noqa: E402
 import notify_c8_dmn as nd  # noqa: E402
 
@@ -97,7 +98,7 @@ def check_digest(cfg):
 
 
 def map_notifications(cats, catalog, extras, version="8.9", api_auth="none"):
-    ctx = MapContext(cats, catalog, version)
+    ctx = MapContext(cats, catalog, version, connector_match.load(version))
     sched, layouts, dsrc = {}, {"ITEM": {}}, None
     if "notification_digest" in extras:
         sched, layouts = check_digest(extras["notification_digest"][0])
@@ -205,10 +206,10 @@ def map_notifications(cats, catalog, extras, version="8.9", api_auth="none"):
                       % (f, "Daily" if f == "DAILY" else "Weekly", f))
         if needs and dsrc:
             it["notes"].append("Digest schedule and layout from supplement %s." % dsrc)
-        others = [k for k in (s.get("channels") or {}) if k != "Email"]
-        if others:
-            it["notes"].append("Channels %s (portal gadget / mobile push) are not e-mail and have no Camunda "
-                               "equivalent." % ", ".join(others))
+        chan_rows = connector_match.channel_support(ctx.matcher, s.get("channels"))
+        if chan_rows:
+            it["channel_support"] = chan_rows
+            it["notes"].extend(connector_match.channel_note(chan_rows))
         it["notes"].append("caseId: the call activity passes process variable caseId (Pega case instance id) for "
                            "case-instance preferences; set it in the calling process.")
         inputs = [("notificationName", "=" + feel_str(name)), ("recipients", rexpr),

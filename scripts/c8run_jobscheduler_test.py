@@ -22,7 +22,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 sys.path.insert(0, TOOLS)
 sys.path.insert(0, HERE)
 import c8run_runtime_test as rt  # noqa: E402  (REST helpers, c8run start/stop)

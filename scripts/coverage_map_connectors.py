@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Line coverage of the connector mapping code (tools/map_connectors.py and tools/connector_map_*.py).
+"""Line coverage of the connector mapping code (tools/c8_tools/map_connectors.py and tools/c8_tools/connector_map_*.py).
 
 Uses only the standard-library trace module (no coverage package needed). Runs, in-process:
   1. test_map_connectors.main()  (synthetic data: every mapper and branch, every catalog version);
@@ -23,7 +23,7 @@ import tempfile
 import trace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 
 
 def modules():

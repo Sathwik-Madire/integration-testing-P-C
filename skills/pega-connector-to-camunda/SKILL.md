@@ -1,7 +1,7 @@
 ---
 name: pega-connector-to-camunda
 description: Maps Pega outbound integrations - Connect-REST, Connect-SOAP, Connect-HTTP, Connect-SQL, Connect-JMS, Connect-MQ, Connect-File, Connect GenAI, Kafka, email accounts, correspondence and notifications, and authentication profiles - to Camunda 8 connectors, job workers or Camunda 7 External Tasks, and generates BPMN service-task fragments. Use when migrating or designing outbound calls, API integrations, email or notification sending, or when asked which Camunda connector replaces a Pega connector, including gaps such as JMS, IBM MQ and SFTP.
-compatibility: Python 3.9+ (standard library only) for tools/map_connectors.py, tools/c7_map_connectors.py and scripts/connector_to_bpmn.py.
+compatibility: Python 3.9+ (standard library only) for tools/c8_tools/map_connectors.py, tools/c7_tools/c7_map_connectors.py and scripts/connector_to_bpmn.py.
 metadata:
   version: "0.2.0"
   target: "Camunda 8.10 and 8.9 primary, Camunda 7.24 secondary"
@@ -11,7 +11,7 @@ metadata:
 
 ## Deterministic mapping (use this first)
 
-`tools/map_connectors.py` maps every Pega outbound integration in a parsed archive to its Camunda 8 connector, field by
+`tools/c8_tools/map_connectors.py` maps every Pega outbound integration in a parsed archive to its Camunda 8 connector, field by
 field, with the element-template id and version of the chosen release. Same input, same output; nothing is guessed.
 
 1. Locate the tools: `python ../pega-to-camunda-integration-migration/scripts/locate_tools.py --rap <RAP.zip>` (JSON has `parser` and `mapper`).
@@ -42,7 +42,7 @@ Why partial:
   parameters (type qualifiers and `in` included). `{SQLPage:}` and `/* */` are dropped, as Pega drops them, and
   `AS ".prop"` becomes `AS "prop"`. These are reported: `{Asis:}`, `{Class:}`/`{Table:}`, `{all}`,
   `{resultset}`/`{multiset}`, `out` parameters, stored procedure calls, and the database connection.
-- Notification, full behaviour (Camunda 8.9): `tools/notify_c8_map.py` generates the shared delivery process, the digest
+- Notification, full behaviour (Camunda 8.9): `tools/c8_tools/notify_c8_map.py` generates the shared delivery process, the digest
   process and the preference DMN. Each recipient gets an Instant e-mail, a Daily/Weekly digest or nothing, following
   Pega's precedence (Receive notifications off > case instance > case type > notification > default). The preference
   is checked again at digest time. Supply what a RAP never holds with `--supplement`: `notification_recipients`,
@@ -55,7 +55,7 @@ Why partial:
   so is a user's ability to opt out.
 
 E-mail bodies: correspondence fragments (`<pega:include>`) are inlined, and the JSP Pega templates contain is translated
-exactly when it uses the whitelisted subset (`tools/connector_map_jsp.py`: property reads, `if/else` on emptiness/equality,
+exactly when it uses the whitelisted subset (`tools/c8_tools/connector_map_jsp.py`: property reads, `if/else` on emptiness/equality,
 `<%= %>` output); other JSP stays unresolved. SendDiscreteMails=true becomes a sequential multi-instance (one mail per
 recipient). Rules an archive references but does not contain (e-mail account, Pega built-in fragment, authentication
 profile) can be supplied with `--supplement FILE` (another parser extract or a small JSON); the archive always wins and
@@ -68,14 +68,14 @@ Secrets on self-managed 8.9 (c8run): the connectors runtime reads them from envi
 references (secret filter STRICT). Connector rules that data pages call but the archive lacks are listed in
 `missing_connector_rules`.
 
-Template versions, job types and allowed inputs per release come from `tools/c8-connector-catalog.json`, built from the
-`camunda/connectors` release tags (8.9.23, 8.10.9) by `tools/c8_connector_catalog.py`. For another release run
+Template versions, job types and allowed inputs per release come from `tools/c8_tools/c8-connector-catalog.json`, built from the
+`camunda/connectors` release tags (8.9.23, 8.10.9) by `tools/c8_tools/c8_connector_catalog.py`. For another release run
 `python <tools>/c8_connector_catalog.py --tags 8.9.x,8.10.x,8.11.x` (needs network). An input the target template does
 not define is not written and is listed in `notes`.
 
 ## Camunda 7.24 (separate tool, separate code)
 
-`tools/c7_map_connectors.py` (+ `tools/c7map_*.py`) maps the same parser output to what a **Camunda 7.24** engine can run.
+`tools/c7_tools/c7_map_connectors.py` (+ `tools/c7_tools/c7map_*.py`) maps the same parser output to what a **Camunda 7.24** engine can run.
 It shares no code with the Camunda 8 mapper. Camunda 7 has no connector catalog: it has Camunda Connect
 (`http-connector`, `soap-http-connector`), external tasks, and the community extension camunda-platform-7-mail (`mail-send`).
 
@@ -91,7 +91,7 @@ Run: `python -I <tools>/c7_map_connectors.py parsed/integration-extract.json --o
 | Connect GenAI (Azure OpenAI / OpenAI) | `http-connector` to the provider's chat-completions API, strict JSON schema | partial |
 | Connect-SQL, Kafka, MCP, JMS, MQ, File, Java, other GenAI providers ... | external task `pega.<kind>.<name>` with the Pega settings as inputs | no_ootb |
 
-Camunda 7 facts the mapper relies on (read from source by `tools/c7_connector_catalog.py` into `tools/c7-connector-catalog.json`):
+Camunda 7 facts the mapper relies on (read from source by `tools/c7_tools/c7_connector_catalog.py` into `tools/c7_tools/c7-connector-catalog.json`):
 - 7.24 moved Connect to Apache HttpClient 5: `request-config` timeouts must be `Timeout` objects (a plain number fails with
   HTCL-02008 / ClassCastException), and the distributions relocate the class (`connectjar.org.apache.hc...`); the generated Groovy resolves both.
 - `throw-http-error` is set so 4xx/5xx become errors; tasks are `asyncBefore` with `failedJobRetryTimeCycle` R3/PT30S.
@@ -156,8 +156,8 @@ when a protocol is not in the table. Pega connector types, key settings and what
 
 ## Files
 
-- `tools/map_connectors.py` (+ `tools/connector_map_*.py`, one module per connector type): deterministic mapping (`--help`).
-- `tools/c8_connector_catalog.py`, `tools/c8-connector-catalog.json`: verified Camunda connector catalog per release.
-- `tools/c7_map_connectors.py` (+ `tools/c7map_*.py`), `tools/c7_connector_catalog.py`, `tools/c7-connector-catalog.json`: Camunda 7.24 mapping.
+- `tools/c8_tools/map_connectors.py` (+ `tools/c8_tools/connector_map_*.py`, one module per connector type): deterministic mapping (`--help`).
+- `tools/c8_tools/c8_connector_catalog.py`, `tools/c8_tools/c8-connector-catalog.json`: verified Camunda connector catalog per release.
+- `tools/c7_tools/c7_map_connectors.py` (+ `tools/c7_tools/c7map_*.py`), `tools/c7_tools/c7_connector_catalog.py`, `tools/c7_tools/c7-connector-catalog.json`: Camunda 7.24 mapping.
 - `scripts/connector_to_bpmn.py`: fragment generator for hand-written specs (`--help` for flags and exit codes).
 - `references/pega-connector-types.md`, `references/camunda-connector-catalog.md`.

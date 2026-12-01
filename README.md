@@ -8,7 +8,7 @@ convert its **job schedulers, queue processors and SLAs, connectors, services an
 |---|---|---|
 | `pega-to-camunda-integration-migration` | Entry point: **decode rule settings from the RAP** (via `tools/`), plan, route | `locate_tools.py`, `plan_camunda_migration.py` |
 | `pega-job-scheduler-to-camunda` | Job Scheduler / Queue Processor / Agent / SLA | `schedule_to_camunda.py` |
-| `pega-connector-to-camunda` | REST, SOAP, SQL, JMS, MQ, file, email, Kafka, GenAI | `tools/map_connectors.py` (deterministic), `connector_to_bpmn.py` |
+| `pega-connector-to-camunda` | REST, SOAP, SQL, JMS, MQ, file, email, Kafka, GenAI | `tools/c8_tools/map_connectors.py` (deterministic), `connector_to_bpmn.py` |
 | `pega-service-to-camunda` | Service-REST/SOAP/Email/JMS/MQ/File, packages, listeners | `service_to_bpmn.py` |
 | `pega-access-to-camunda-authorizations` | Access groups, roles, work groups, OAuth2 clients | `access_to_authorizations.py` |
 
@@ -37,8 +37,8 @@ Requires Python 3.9+; no third-party packages.
 ## Use
 ```
 python tools/parser_integration.py MyApp.zip --out-dir parsed            # decodes settings, redacts secrets
-python tools/map_connectors.py parsed/integration-extract.json --out-dir mapped --camunda 8.10   # or 8.9
-python tools/c7_map_connectors.py parsed/integration-extract.json --out-dir mapped-c7               # Camunda 7.24
+python tools/c8_tools/map_connectors.py parsed/integration-extract.json --out-dir mapped --camunda 8.10   # or 8.9
+python tools/c7_tools/c7_map_connectors.py parsed/integration-extract.json --out-dir mapped-c7               # Camunda 7.24
 python tools/extract_rap_inventory.py MyApp.zip --out inventory.json
 python skills/pega-to-camunda-integration-migration/scripts/plan_camunda_migration.py inventory.json --out-dir plan --target c8 --details parsed/details.json
 # per-domain conversion straight from the parser's specs
@@ -61,7 +61,7 @@ Decoder, verified layout and open unknowns: `skills/pega-to-camunda-integration-
 1. The RAP rule-body format is undocumented. The decoder is verified on **one** Pega 8.24 export (4,177 of 4,177 records decode, keys match contents.txt exactly, XML round-trip equal). Other Pega versions may differ; the parser then reports failures or exits 4/5 instead of guessing. Test it on your own archive and read `parse-report.json`.
 2. Some values are **inferred** and labelled: REST connector methods (from mapping pages), REST service methods (from service activities), and an access group's roles when its array is stored with an inconsistent count (flagged `roles_note`). Confirm them on the Pega rule form.
 3. Not decoded: weekly/monthly/multi-time schedules (only Daily was in the sample; the full `schedule_pattern` is exported) and authentication profile types (profiles were not exported).
-4. Connector templates for **Camunda 8.9 and 8.10** are pinned in `tools/c8-connector-catalog.json` (camunda/connectors tags 8.9.23
+4. Connector templates for **Camunda 8.9 and 8.10** are pinned in `tools/c8_tools/c8-connector-catalog.json` (camunda/connectors tags 8.9.23
    and 8.10.9); `map_connectors.py` only writes inputs those templates define. Rebuild the catalog for other releases.
    Availability was otherwise researched against 8.8/8.10-era docs. No out-of-the-box connector was found for **JMS, IBM MQ, file/SFTP, or inbound SOAP**; the skills give alternatives and do not claim otherwise.
 5. Connector/webhook property names and element-template ids change between releases. `map_connectors.py` emits template ids
@@ -75,7 +75,7 @@ Decoder, verified layout and open unknowns: `skills/pega-to-camunda-integration-
 - Validate after edits: `python scripts/validate_skills.py` (approximates `skills-ref validate`), `python scripts/test_map_connectors.py` and `python scripts/smoke_test.py`
 - Connector mapping, deeper checks:
   - `python scripts/coverage_map_connectors.py [--extract parsed/integration-extract.json] --fail-under 95`: line coverage of
-    `tools/connector_map_*.py` with the stdlib `trace` module (no extra packages).
+    `tools/c8_tools/connector_map_*.py` with the stdlib `trace` module (no extra packages).
   - `python scripts/validate_bpmn_camunda.py mapped/connectors.bpmn --camunda 8.10 --mapping mapped/connector-mapping.json --strict`:
     validates BPMN with Camunda's own libraries (Zeebe BPMN model + design-time validators, FEEL engine; 8.10.12/FEEL 1.22.1
     or 8.9.29/FEEL 1.21.1). Needs Java 17+; downloads the jars once from Maven Central (SHA-1 checked) into
@@ -83,10 +83,10 @@ Decoder, verified layout and open unknowns: `skills/pega-to-camunda-integration-
 - Camunda 8 on a real engine: `python scripts/c8run_runtime_test.py --mapping mapped/connector-mapping.json --c8run-dir <c8run 8.9>`
   (restarts c8run with test secrets as `SECRET_*` environment variables, local HTTP/HTTPS/SMTP stubs, one test process per task).
 - Parser detection helpers: `python scripts/test_parser_integration.py`.
-- Notifications, e-mail channel (Camunda 8.9): `python tools/notify_c8_map.py parsed/integration-extract.json --out-dir mapped-notify
+- Notifications, e-mail channel (Camunda 8.9): `python tools/c8_tools/notify_c8_map.py parsed/integration-extract.json --out-dir mapped-notify
   [--supplement notify.json]`; tests: `python scripts/test_notify_c8.py [--validate]` and
   `python scripts/c8run_notify_test.py --c8run-dir <c8run>` (Instant / Daily / Weekly / Disable / opt-out on a real engine).
-- Job schedulers (Camunda 8.9): `python tools/jobsched_c8_map.py parsed/integration-extract.json --out-dir mapped-jobs`, then
+- Job schedulers (Camunda 8.9): `python tools/c8_tools/jobsched_c8_map.py parsed/integration-extract.json --out-dir mapped-jobs`, then
   `python scripts/simulate_timers_c8.py mapped-jobs/jobscheduler-mapping.json` (Zeebe's own scheduling code) and
   `python scripts/c8run_jobscheduler_test.py --mapping mapped-jobs/jobscheduler-mapping.json --c8run-dir <c8run>`;
   tests: `python scripts/test_jobsched_c8.py [--simulate]`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the Pega Job Scheduler -> Camunda 8.9 mapping (tools/jobsched_c8_*.py). Synthetic rules only.
+"""Tests for the Pega Job Scheduler -> Camunda 8.9 mapping (tools/c8_tools/jobsched_c8_*.py). Synthetic rules only.
 
   --simulate  also run simulate_timers_c8.py (Zeebe's own scheduling code, Java 17+): a daylight-saving zone at a
               safe time must pass for every deployment moment, and a time inside a daylight-saving gap must be
@@ -15,7 +15,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools", "c8_tools"))
 sys.path.insert(0, TOOLS)
 
 import jobsched_c8_map as jm  # noqa: E402

@@ -35,9 +35,9 @@
     {
       "id": 4,
       "prompt": "Map all connectors in this Pega RAP export (<application>.zip) one-to-one to Camunda 8.10 connectors.",
-      "expected_output": "Runs parser_integration.py then tools/map_connectors.py --camunda 8.10, reports the match per connector, the template ids and versions, the secrets to create and every unresolved item.",
+      "expected_output": "Runs parser_integration.py then tools/c8_tools/map_connectors.py --camunda 8.10, reports the match per connector, the template ids and versions, the secrets to create and every unresolved item.",
       "assertions": [
-        "Runs tools/map_connectors.py with --camunda 8.10",
+        "Runs tools/c8_tools/map_connectors.py with --camunda 8.10",
         "Reports Connect-REST as REST connector io.camunda.connectors.HttpJson.v2 and the GenAI connector as the AI Agent connector",
         "Lists the unresolved items (e.g. the authentication profile that is not in the archive) instead of inventing values",
         "Does not write secret values"
@@ -46,9 +46,9 @@
     {
       "id": 5,
       "prompt": "We stay on Camunda 7.24 for now. Map the connectors of this Pega RAP export to Camunda 7.24.",
-      "expected_output": "Runs tools/c7_map_connectors.py (not the Camunda 8 mapper), explains http-connector / soap-http-connector / mail-send / external tasks, lists environment variables, mail-config files and unresolved items.",
+      "expected_output": "Runs tools/c7_tools/c7_map_connectors.py (not the Camunda 8 mapper), explains http-connector / soap-http-connector / mail-send / external tasks, lists environment variables, mail-config files and unresolved items.",
       "assertions": [
-        "Runs tools/c7_map_connectors.py",
+        "Runs tools/c7_tools/c7_map_connectors.py",
         "Does not offer Camunda 8 connectors (REST template, AI Agent) for Camunda 7",
         "Mentions that request-config timeouts on 7.24 are Timeout objects handled by the generated script",
         "Mentions that camunda-platform-7-mail reads one SMTP configuration per engine"
