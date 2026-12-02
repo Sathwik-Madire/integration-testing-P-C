@@ -8,7 +8,14 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools"))
+CONN_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-connector-to-camunda-c8-9", "scripts"))
+JOBS_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-job-scheduler-to-camunda-c8-9", "scripts"))
+QUEUE_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-queue-processor-to-camunda-c8-9", "scripts"))
+ACT_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-activity-to-code", "scripts"))
+SHARED_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts"))
+for _d in (CONN_DIR, JOBS_DIR, QUEUE_DIR, ACT_DIR, SHARED_DIR):
+    sys.path.insert(0, _d)
+TOOLS = ACT_DIR
 sys.path.insert(0, TOOLS)
 import activity_py  # noqa: E402
 import activity_steps  # noqa: E402
@@ -174,13 +181,13 @@ def main():
     zips = [f for f in os.listdir(root) if f.startswith("HSBCPaym") and f.endswith(".zip")] if os.path.isdir(root) else []
     if zips:
         with tempfile.TemporaryDirectory() as d:
-            r = subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "parser_integration.py"), os.path.join(root, sorted(zips)[-1]),
+            r = subprocess.run([sys.executable, "-I", os.path.join(SHARED_DIR, "parser_integration.py"), os.path.join(root, sorted(zips)[-1]),
                                 "--out-dir", d], capture_output=True, text=True)
             ex = json.load(open(os.path.join(d, "integration-extract.json"), encoding="utf-8"))
             logic = ex["categories"].get("activity_logic", [])
             check("parser stores the normalised steps of every activity", r.returncode == 0 and len(logic) >= 1 and "steps" in logic[0]["summary"], r.stderr[-300:])
             out = os.path.join(d, "q")
-            r = subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "c8_9_tools", "queueproc_c8_9_map.py"),
+            r = subprocess.run([sys.executable, "-I", os.path.join(QUEUE_DIR, "queueproc_c8_9_map.py"),
                                 os.path.join(d, "integration-extract.json"), "--out-dir", out], capture_output=True, text=True)
             check("queue mapper writes handlers.py with the converted activity", r.returncode == 0 and "activities.activity_RECONMATCH" in open(os.path.join(out, "handlers.py")).read(), r.stderr[-300:])
             r = subprocess.run([sys.executable, "-I", "-c", (

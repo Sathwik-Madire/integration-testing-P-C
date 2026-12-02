@@ -1,0 +1,118 @@
+{
+  "_comment": "Lookup tables of the Service-REST converter (data, not code). Keys come from the documented Pega Service-REST rule: REST methods, data types of request/response parameters, authentication types of the service package, execution mode.",
+  "method_order": [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE"
+  ],
+  "body_methods": [
+    "POST",
+    "PUT",
+    "PATCH"
+  ],
+  "spring_mapping": {
+    "GET": "GetMapping",
+    "POST": "PostMapping",
+    "PUT": "PutMapping",
+    "PATCH": "PatchMapping",
+    "DELETE": "DeleteMapping"
+  },
+  "java_types": {
+    "STRING": "String",
+    "TEXT": "String",
+    "INTEGER": "Long",
+    "DECIMAL": "BigDecimal",
+    "DOUBLE": "Double",
+    "BOOLEAN": "Boolean",
+    "TRUEFALSE": "Boolean",
+    "DATE": "LocalDate",
+    "DATETIME": "OffsetDateTime"
+  },
+  "java_imports": {
+    "BigDecimal": "java.math.BigDecimal",
+    "LocalDate": "java.time.LocalDate",
+    "OffsetDateTime": "java.time.OffsetDateTime"
+  },
+  "sample_values": {
+    "String": "x",
+    "Long": "1",
+    "BigDecimal": "1.5",
+    "Double": "1.5",
+    "Boolean": "true",
+    "LocalDate": "2026-01-01",
+    "OffsetDateTime": "2026-01-01T00:00:00Z"
+  },
+  "placeholder_activity_params": [
+    "pyTempPlaceHolder"
+  ],
+  "execution_modes": {
+    "_source": "Pega 8.2 Service tab: 'Execute synchronously', 'Execute synchronously (queue on error)', 'Execute asynchronously (queue for execution)'; the stored value is [unverified], so the match is by words",
+    "async_contains": [
+      "asynchronous",
+      "async"
+    ],
+    "queue_on_error_contains": [
+      "queue on error"
+    ],
+    "sync_contains": ["sync"]
+  },
+  "authentication": {
+    "none_when_requires_authentication_is": false,
+    "types": {
+      "basic": "basic",
+      "oauth": "oauth2",
+      "jwt": "oauth2"
+    }
+  },
+  "engine_error_status": {
+    "unreachable": 503,
+    "timeout": 504,
+    "incident": 500,
+    "terminated": 500,
+    "engine_refused": 502,
+    "definition_missing": 503
+  },
+  "response_condition_types": {
+    "_source": "Pega 8.2 Response tab: Default, When, Queue When, Mapping Error, Security Error, Service Error; the stored spelling is [unverified], so names are compared lower-case without spaces",
+    "default": "default",
+    "when": "when",
+    "queuewhen": "queue_when",
+    "mappingerror": "mapping_error",
+    "securityerror": "security_error",
+    "serviceerror": "service_error"
+  },
+  "pega_defaults": {
+    "_source": "Pega help: with nothing configured 200 success, 500 processing error, 400 authentication problem; Mapping Error 500, Security Error 401, Service Error standard message",
+    "success": 200,
+    "processing_error": 500,
+    "mapping_error": 500,
+    "security_error": 401,
+    "tls_required_over_http": 403
+  },
+  "facade_status": {
+    "_comment": "statuses of the facade where the rule does not say. malformed_request is 400 by the migration brief (Pega's default Mapping Error is 500); a Mapping Error / Service Error response condition of the rule with a status code overrides it per service.",
+    "malformed_request": 400,
+    "async_accepted": 202
+  },
+  "message_data_map_to": {
+    "_source": "Pega 8.2 Methods tab, Message Data Map To (POST, PUT, PATCH); JSON handling is a choice of the facade, the others are reported",
+    "clipboard": "json_field",
+    "json": "json_field",
+    "html postdata": "unsupported",
+    "xml parserule": "unsupported",
+    "delimited parserule": "unsupported",
+    "structured parserule": "unsupported"
+  },
+  "processing_modes": {
+    "_source": "Service package Context tab",
+    "stateful": "the PegaRULES session cookie (requestor id) is not carried over: the facade is stateless",
+    "stateless": ""
+  },
+  "url_forms": {
+    "_source": "Pega help: /PRRestService/<package>/<class>/<URI template>; /prweb/api/... is documented as the platform Pega API, not Service REST [unverified for service rules]; an exported rule may still carry it in pyEndpointURL",
+    "classic": "/PRRestService/",
+    "api": "/prweb/api/"
+  }
+}

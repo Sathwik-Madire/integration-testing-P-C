@@ -84,22 +84,23 @@ Every converted QP must satisfy these 14 points. Each is tested in section 9.
 
 Camunda 7 has no Kafka connector and no inbound connectors [doc]; the Kafka consumer is always your code.
 
-### 5.1 Design A: external task worker + message start (closest to C8 design A)
+### 5.1 Design A: external task handler (worker) + message start
 - Producer calls `runtimeService.startProcessInstanceByMessage(name, businessKey, variables)` or REST `POST /engine-rest/message` with `messageName`, `businessKey`, `processVariables`.
 - BPMN: message start event, optional timer intermediate catch event, external service task with topic `pega.queue.<Name>`.
-- Worker: `fetchAndLock` (maxTasks = threads, lockDuration longer than the interrupt threshold, topic per queue), on error `handleFailure(errorMessage, errorDetails, retries - 1, retryTimeout)`. **The engine does not decrement retries; the worker must** [doc]. With retries 0 an incident is created and the task is not fetchable until `setRetries` [doc]. Use `extendLock` for long items.
+- External task handler (worker): `fetchAndLock` (maxTasks = threads, lockDuration longer than the interrupt threshold, topic per queue), on error `handleFailure(errorMessage, errorDetails, retries - 1, retryTimeout)`. **The engine does not decrement retries; the worker must** [doc]. With retries 0 an incident is created and the task is not fetchable until `setRetries` [doc]. Use `extendLock` for long items.
+- Java: the official external task client Spring Boot starter (`org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-external-task-client:7.24.0`, Java 17, built on Spring Boot 3.5.5): a bean annotated `@ExternalTaskSubscription("pega.queue.<Name>")` that implements `ExternalTaskHandler.execute(ExternalTask, ExternalTaskService)`; client settings under `camunda.bpm.client.*` (`base-url`, `lock-duration`, `max-tasks`, `async-response-timeout`, `basic-auth`, per-topic `subscriptions.<topic>.*`) [doc]. The handler calls `externalTaskService.handleFailure(...)` with retries-1 itself.
 - Message start event rules [doc]: names are unique across all deployed definitions (deployment error otherwise); a new version cancels the previous version's subscriptions; top-level processes only.
 
 ### 5.2 Design B: Kafka topic as the queue (your own consumer)
 A Spring Kafka `@KafkaListener` (manual ack, `enable.auto.commit=false`, `AckMode.MANUAL`) calls `startProcessInstanceByMessage` and acknowledges the offset only after the call returns. If the engine rejects or is down the record is redelivered (use `DefaultErrorHandler` with backoff and a dead-letter topic). Dedup: Camunda 7 does not enforce a unique business key **[verify, "not stated"]**, so make the consumer idempotent (a table of processed item keys, checked before starting) or use correlation with the item key as business key and query first.
 
-### 5.3 Design C: in-engine job (no external worker)
-A JavaDelegate or expression with `camunda:asyncBefore="true"` and the job executor [doc]:
+### 5.3 Design C: in-engine job (no external task handler; not generated)
+A service task run by the engine (for example an expression) with `camunda:asyncBefore="true"` and the job executor [doc]; these apps have no Java delegates:
 - Retries: `camunda:failedJobRetryTimeCycle` as `R<count>/<duration>` or an incrementing list `PT1M,PT2M,PT4M,PT8M` [doc summary]. Default is 2 retries (3 tries). The page says the interval is "at least 5 minutes" yet shows `R3/PT5S`: **[verify]** by test before using intervals under 5 minutes. A list of intervals gives exactly the Pega schedule 1, 2, 4, 8 minutes; the count of entries gives the tries.
 - 0 retries raises an incident = broken item; resolve with `setJobRetries`.
 - Embedded engine: the job executor is **not active by default** (`jobExecutorActivate=true` needed) [doc]; timers (delay) never fire without it.
 - Concurrency: job executor thread pool (sizes not stated in the pages read), exclusive jobs by default (`camunda:exclusive="false"` for parallel); threads per node map to pool size **[verify]**.
-- Weaker than design A for the interrupt threshold: a running delegate cannot be interrupted by the engine; implement timeouts inside the delegate.
+- Weaker than design A for the interrupt threshold: a job running in the engine cannot be interrupted by the engine.
 
 ### 5.4 Delay in 7.24
 Intermediate timer catch event with `timeDate` = `${processAt}` (ISO 8601 with offset; no offset means JVM time zone, so always send Z or an offset) [doc]. A past date fires at once **[verify]**. Timers need the job executor.
@@ -110,12 +111,12 @@ Intermediate timer catch event with `timeDate` = `${processAt}` (ISO 8601 with o
 
 | Pega | Camunda 8.9 | Camunda 7.24 |
 |---|---|---|
-| Queue processor rule | process `PegaQueue_<Name>`, job type `pega.queue.<Name>`, optional topic `pega.queue.<Name>` | process `PegaQueue_<Name>`, topic `pega.queue.<Name>` (or async delegate) |
-| Enable | worker runs only when enabled | worker not started / `jobExecutorActivate` or suspend the definition |
+| Queue processor rule | process `PegaQueue_<Name>`, job type `pega.queue.<Name>`, optional topic `pega.queue.<Name>` | process `PegaQueue_<Name>`, topic `pega.queue.<Name>` (or an async job) |
+| Enable | worker runs only when enabled | external task handler not started / `jobExecutorActivate` or suspend the definition |
 | Node type | worker flag + header `pegaNodeTypes` | worker flag per topic set |
 | Immediate | no wait | no wait |
 | Delayed (date-time) | timer catch event, `timeDate` FEEL `=processAt` | timer catch event `${processAt}` |
-| Activity | worker handler from `activity_py` / `activity_java` | same handler logic (Java) |
+| Activity | external task handler (worker) from `activity_py` / `activity_java` | same handler logic (Java `@ExternalTaskSubscription` bean) |
 | Max attempts | job retries | external task retries, or `R<N-1>` retry cycle |
 | Initial delay x factor | worker `retryBackOff` | worker `retryTimeout`, or interval list |
 | Broken queue | incident | incident |
@@ -147,7 +148,7 @@ Intermediate timer catch event with `timeDate` = `${processAt}` (ISO 8601 with o
 | Exactly-once vs duplicates | both Pega and the Kafka connector can redeliver | idempotency key (message ID / item key); test: deliver twice, one instance |
 | Autoscaling thresholds | not stated | use consumer lag or backlog; document the chosen numbers |
 | Retry minimum interval in C7 job executor | docs conflict | measure with `R3/PT1M` before choosing design C |
-| Interrupt of a running activity | C8 worker can abandon; C7 delegate cannot | design A with an abortable handler |
+| Interrupt of a running activity | C8 worker can abandon; a C7 in-engine job cannot | design A with an abortable external task handler |
 | Access group context | identity of the worker | map each QP access group to a service identity |
 | Unconverted activity steps | fail closed (`NotConverted`) | the item breaks instead of silently passing [impl] |
 

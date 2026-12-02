@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert a Pega Job Scheduler recurrence into Camunda 7 timer definitions.
+"""Convert a Pega Job Scheduler recurrence into Camunda 7.24 timer definitions.
 
 Pega recurrence kinds -> Camunda output:
   daily            one time per day               --time 09:30
@@ -9,9 +9,11 @@ Pega recurrence kinds -> Camunda output:
   yearly           month + day                    --month 3 --day-of-month 31 --time 00:00
   interval         every N minutes/hours/days     --every 15m   (also 2h, 1d)
 
-Emits JSON on stdout: Camunda 7 Quartz-style cron expressions (6 fields with
-seconds, '?' in day-of-month or day-of-week), ISO 8601 cycle where one exists, a
-BPMN timer-start-event snippet and warnings that MUST be reviewed.
+Emits JSON on stdout: Camunda 7.24 cron expressions (6 fields with seconds, '?' in
+day-of-month or day-of-week; the engine parses them with Spring's CronExpression, the
+output key stays "cron_quartz" for compatibility), ISO 8601 cycle where one exists, a
+BPMN timer-start-event snippet and warnings that MUST be reviewed. Manual:
+https://docs.camunda.org/manual/7.24/reference/bpmn20/events/timer-events/
 
 Examples:
   schedule_to_camunda.py --kind daily --time 07:00 --timezone Europe/London --run-on one-node
@@ -51,7 +53,7 @@ def parse_every(s):
 
 
 def cron(sec, minute, hour, dom, month, dow):
-    # Quartz needs '?' in exactly one of day-of-month / day-of-week
+    # Spring cron: use '?' in exactly one of day-of-month / day-of-week
     if dow != "*" and dom == "*":
         dom = "?"
     elif dom != "*":
@@ -91,7 +93,7 @@ def build(args):
         dom = str(args.day_of_month)
         if args.day_of_month > 28:
             warnings.append("Day 29-31 is skipped in shorter months by cron. Pega 'last day of month' semantics "
-                            "need an explicit rule (e.g. cron 'L' if the engine supports it, or run daily and test the date).")
+                            "need an explicit rule (e.g. cron day-of-month 'L' = last day, accepted by 7.24.0: '0 0 2 L * ?'; or run daily and test the date).")
     if args.kind == "yearly":
         if args.month is None or not 1 <= args.month <= 12:
             fail("--kind yearly needs --month 1-12")
@@ -111,6 +113,9 @@ def build(args):
             crons_c7.append(cron(*c.split(" ")))
         warnings.append("An ISO 8601 cycle counts from deployment or from the previous firing, not from wall-clock "
                         "boundaries; prefer the cron form if firing at fixed clock times matters.")
+        if c and ((u == "m" and 60 % n) or (u == "h" and 24 % n) or (u == "d" and n > 1)):
+            warnings.append(f"The cron form '*/{n}' restarts at the start of each hour/day/month, so the gap across that boundary is "
+                            "shorter than the interval; use the ISO cycle if an exact gap matters.")
     else:
         for h, m in times:
             crons_c7.append(cron("0", m, h, dom, month, dow))
@@ -123,8 +128,8 @@ def build(args):
                         "execution is genuinely required (cache warm-up, node cleanup) use a Kubernetes DaemonSet/CronJob "
                         "or a sidecar, not a process timer. Most business jobs do NOT need this.")
     if args.timezone:
-        warnings.append(f"Time zone {args.timezone}: a Camunda 7 timer cron is evaluated in the JVM default time zone of the "
-                        "engine, not in a per-rule zone. Run the engine with that zone, or use an external scheduler "
+        warnings.append(f"Time zone {args.timezone}: a Camunda 7.24 timer cron has no zone field (a 7th part is rejected) and fires in the "
+                        "JVM default time zone of the engine (verified on 7.24.0). Run the engine with that zone, or use an external scheduler "
                         "(Kubernetes CronJob supports timeZone) that calls "
                         "POST /engine-rest/process-definition/key/{key}/start.")
     else:
@@ -132,7 +137,7 @@ def build(args):
     if len(crons_c7) > 1:
         warnings.append("Several run times: use one timer start event per time, or a single event with a combined cron "
                         "when the minute is identical (e.g. hours field '8,12,17').")
-    warnings.append("Timers fire late under load, never early. Redeploying the process replaces the previous version's timer jobs. "
+    warnings.append("Timers fire late under load, never early (manual). Redeploying the process replaces the previous version's timer job (verified on 7.24.0). "
                     "The job executor must be active on at least one node.")
 
     pid = args.process_id
@@ -150,7 +155,8 @@ def build(args):
         "camunda7": {"cron_quartz": crons_c7, "iso8601_cycle": iso},
         "bpmn_timer_start_event": snippet,
         "next_steps": [
-            "Add the snippet to a process whose service task(s) replace the Pega activity.",
+            "Add the snippet to a process whose service task(s) replace the Pega activity. Set camunda:historyTimeToLive on the process: "
+            "7.24 rejects the deployment (ENGINE-12018) when it is missing and no engine default is configured.",
             "Create an External Task worker (topic) for the activity logic.",
             "Run the parity test: compare first 3 firing times with the Pega schedule.",
         ],

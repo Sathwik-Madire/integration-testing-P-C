@@ -1,0 +1,225 @@
+package @@PKG@@.mail;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import @@PKG@@.engine.EngineClient;
+import @@PKG@@.engine.EngineProperties;
+import com.icegreen.greenmail.junit5.GreenMailExtension;
+import com.icegreen.greenmail.user.GreenMailUser;
+import com.icegreen.greenmail.util.ServerSetup;
+import jakarta.mail.Flags;
+import jakarta.mail.Folder;
+import jakarta.mail.Message;
+import jakarta.mail.Session;
+import jakarta.mail.Store;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import java.io.ByteArrayInputStream;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+/**
+ * The migrated listener against a real IMAP server (GreenMail) and a fake engine: the mapped variables, the business key, a mail is
+ * touched only after the engine accepted it, an engine that is down loses nothing (retry with backoff), a duplicate starts once,
+ * malformed mail goes to the error folder, keep-on-server, the message limit.
+ */
+class MailPollerTest {
+    static final int IMAP_PORT = freePort();
+
+    @RegisterExtension
+    static GreenMailExtension greenMail = new GreenMailExtension(new ServerSetup(IMAP_PORT, "127.0.0.1", "imap"));
+
+    static int freePort() {
+        try (ServerSocket s = new ServerSocket(0)) {
+            return s.getLocalPort();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** An engine that records what it was asked to start; down = every call fails like an unreachable REST API. */
+    static class FakeEngine implements EngineClient {
+        final List<String> keys = new CopyOnWriteArrayList<>();
+        final List<Map<String, Map<String, Object>>> variables = new CopyOnWriteArrayList<>();
+        volatile boolean down;
+        volatile int startCalls;
+
+        @Override
+        public boolean instanceExists(String processKey, String businessKey) {
+            if (down) {
+                throw new EngineUnavailableException("down", null);
+            }
+            return keys.contains(businessKey);
+        }
+
+        @Override
+        public void start(String processKey, String messageName, String businessKey, Map<String, Map<String, Object>> vars) {
+            startCalls++;
+            if (down) {
+                throw new EngineUnavailableException("down", null);
+            }
+            keys.add(businessKey);
+            variables.add(vars);
+        }
+    }
+
+    final FakeEngine engine = new FakeEngine();
+    final Session session = Session.getInstance(new Properties());
+    GreenMailUser inbox;
+
+    EmailListenerProperties props(EmailListenerProperties.PostProcess post, int maxMessages, int threads) {
+        return new EmailListenerProperties(true, "127.0.0.1", IMAP_PORT, false, null, "inbox@example.test", "pw", "INBOX", "PegaErrors",
+                Duration.ofSeconds(1), maxMessages, Duration.ofSeconds(30), threads, post, EmailListenerProperties.HtmlHandling.PREFER_TEXT, false,
+                "attachments", -1, List.of(Duration.ofMillis(300), Duration.ofMillis(600)));
+    }
+
+    MailPoller poller(EmailListenerProperties p) {
+        EngineProperties e = new EngineProperties("http://localhost:0/engine-rest", "", "", "message", EmailMapping.MESSAGE_NAME, EmailMapping.PROCESS_KEY,
+                Duration.ofHours(1));
+        return new MailPoller(p, new EmailService(engine, e));
+    }
+
+    @BeforeEach
+    void users() {
+        inbox = greenMail.setUser("inbox@example.test", "inbox@example.test", "pw");
+    }
+
+    MimeMessage mail(String id, String subject, String body) throws Exception {
+        MimeMessage m = new MimeMessage(session);
+        m.setFrom(new InternetAddress("customer@example.test"));
+        m.setRecipients(Message.RecipientType.TO, "inbox@example.test");
+        m.setSubject(subject);
+        m.setText(body);
+        m.saveChanges();
+        if (id != null) {
+            m.setHeader("Message-ID", id);
+        }
+        return m;
+    }
+
+    MimeMessage raw(String text) throws Exception {
+        return new MimeMessage(session, new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** {messages, unread} of a folder of the test mailbox, -1 when the folder does not exist. */
+    int[] count(String folderName) throws Exception {
+        Session s = Session.getInstance(new Properties());
+        try (Store store = s.getStore("imap")) {
+            store.connect("127.0.0.1", IMAP_PORT, "inbox@example.test", "pw");
+            Folder f = store.getFolder(folderName);
+            if (!f.exists()) {
+                return new int[] {-1, -1};
+            }
+            f.open(Folder.READ_ONLY);
+            int unread = f.search(new jakarta.mail.search.FlagTerm(new Flags(Flags.Flag.SEEN), false)).length;
+            int n = f.getMessageCount();
+            f.close(false);
+            return new int[] {n, unread};
+        }
+    }
+
+    @Test
+    void mail_starts_the_process_with_the_mapped_variables_and_is_deleted_after_the_engine_accepted() throws Exception {
+        inbox.deliver(mail("<m1@example.test>", "Payment question", "Please check payment 42"));
+
+        int n = poller(props(EmailListenerProperties.PostProcess.DELETE, 10, 1)).pollOnce();
+
+        assertThat(n).isEqualTo(1);
+        assertThat(engine.keys).hasSize(1);
+        assertThat(engine.keys.get(0)).startsWith("mail-").hasSize(45);
+        Map<String, Map<String, Object>> vars = engine.variables.get(0);
+        assertThat(vars.get("messageId").get("value")).isEqualTo("<m1@example.test>");
+        assertThat(vars.get("messageId").get("type")).isEqualTo("String");
+@@VARIABLE_ASSERTIONS@@
+        assertThat(count("INBOX")[0]).isZero();  // deleted only after the engine accepted the start
+    }
+
+    @Test
+    void business_key_is_stable_for_the_same_message_id() throws Exception {
+        String a = EmailService.businessKey(new EmailParser(props(EmailListenerProperties.PostProcess.DELETE, 1, 1)).parse(mail("<same@x>", "s", "b")));
+        String b = EmailService.businessKey(new EmailParser(props(EmailListenerProperties.PostProcess.DELETE, 1, 1)).parse(mail("<same@x>", "other", "other")));
+        String c = EmailService.businessKey(new EmailParser(props(EmailListenerProperties.PostProcess.DELETE, 1, 1)).parse(mail("<diff@x>", "s", "b")));
+        assertThat(a).isEqualTo(b).isNotEqualTo(c);
+    }
+
+    @Test
+    void a_mail_delivered_twice_starts_one_process_even_with_two_threads_and_after_a_restart() throws Exception {
+        inbox.deliver(mail("<dup@example.test>", "Twice", "same mail"));
+        inbox.deliver(mail("<dup@example.test>", "Twice", "same mail"));
+        assertThat(count("INBOX")[0]).isEqualTo(2);
+
+        assertThat(poller(props(EmailListenerProperties.PostProcess.DELETE, 10, 2)).pollOnce()).isEqualTo(2);
+
+        assertThat(engine.keys).hasSize(1);
+        assertThat(count("INBOX")[0]).isZero();  // both copies acknowledged
+        inbox.deliver(mail("<dup@example.test>", "Twice", "redelivered later"));
+        assertThat(poller(props(EmailListenerProperties.PostProcess.DELETE, 10, 1)).pollOnce()).isEqualTo(1);  // new poller: the engine is asked
+        assertThat(engine.keys).hasSize(1);
+    }
+
+    @Test
+    void engine_down_keeps_the_mail_and_retries_with_backoff_then_processes_it_once() throws Exception {
+        engine.down = true;
+        inbox.deliver(mail("<down@example.test>", "While down", "wait for me"));
+        MailPoller p = poller(props(EmailListenerProperties.PostProcess.DELETE, 10, 1));
+
+        assertThat(p.pollOnce()).isZero();
+        assertThat(count("INBOX")).containsExactly(1, 1);  // untouched: still there and unread
+        int calls = engine.startCalls + (engine.down ? 0 : 0);
+        assertThat(p.pollOnce()).isZero();
+        assertThat(engine.startCalls).isEqualTo(calls);  // inside the backoff the engine is not asked again
+
+        engine.down = false;
+        Thread.sleep(500);
+        assertThat(p.pollOnce()).isEqualTo(1);
+        assertThat(engine.keys).hasSize(1);
+        assertThat(count("INBOX")[0]).isZero();
+        assertThat(p.pollOnce()).isZero();
+        assertThat(engine.keys).hasSize(1);
+    }
+
+    @Test
+    void malformed_mail_goes_to_the_error_folder_and_does_not_block_the_good_mail() throws Exception {
+        inbox.deliver(raw("Subject: no sender\r\nMessage-ID: <bad1@example.test>\r\nContent-Type: text/plain\r\n\r\nbody"));
+        inbox.deliver(raw("From: customer@example.test\r\nSubject: broken mime\r\nMessage-ID: <bad2@example.test>\r\n"
+                + "Content-Type: multipart/mixed\r\n\r\nthere is no boundary here"));
+        inbox.deliver(mail("<good@example.test>", "Good", "fine"));
+
+        int n = poller(props(EmailListenerProperties.PostProcess.DELETE, 10, 1)).pollOnce();
+
+        assertThat(n).isEqualTo(1);
+        assertThat(engine.keys).hasSize(1);
+        assertThat(count("INBOX")[0]).isZero();
+        assertThat(count("PegaErrors")[0]).isEqualTo(2);
+    }
+
+    @Test
+    void keep_on_server_marks_the_mail_read_and_does_not_process_it_twice() throws Exception {
+        inbox.deliver(mail("<keep@example.test>", "Keep me", "body"));
+        MailPoller p = poller(props(EmailListenerProperties.PostProcess.SEEN, 10, 1));
+        assertThat(p.pollOnce()).isEqualTo(1);
+        assertThat(p.pollOnce()).isZero();
+        assertThat(count("INBOX")).containsExactly(1, 0);
+        assertThat(engine.keys).hasSize(1);
+    }
+
+    @Test
+    void at_most_max_messages_are_taken_per_pass() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            inbox.deliver(mail("<lim" + i + "@example.test>", "Limit " + i, "body"));
+        }
+        MailPoller p = poller(props(EmailListenerProperties.PostProcess.DELETE, 2, 1));
+        assertThat(p.pollOnce()).isEqualTo(2);
+        assertThat(count("INBOX")[0]).isEqualTo(1);
+        assertThat(p.pollOnce()).isEqualTo(1);
+        assertThat(engine.keys).hasSize(3);
+    }
+}

@@ -15,7 +15,8 @@ from c7_24_map_common import Value, camel, first, juel_ref, juel_text, request_c
 
 def map_soap(ctx, c, match):
     P, s, name = c["properties"], c["summary"], short_name(c)
-    it, t = ctx.new_item(ctx.pega_ref(c), "soap", match, s.get("service_name") or name, name)
+    svc = s.get("service_name") or name
+    it, t = ctx.new_item(ctx.pega_ref(c), "soap", match, svc, name)
     it["notes"].append("Connect-SOAP property names are unverified (no SOAP connector in the reference archive): "
                        "check every field against the rule form.")
     f, url = first(P, "pyEndpointURL", "pyServiceEndpoint", "pyResourcePath", "pyURL")
@@ -41,8 +42,8 @@ def map_soap(ctx, c, match):
         ctx.unresolved(it, t, "WS-Security: the soap-http-connector has none; sign/add the security header in the "
                               "payload or use a JavaDelegate / external task")
     t.inp("request-config", Value.script(request_config_script(timeout_seconds(s.get("timeout_ms")))))
-    t.out(camel(name) + "Response", juel_ref("response"))
-    t.out(camel(name) + "Status", juel_ref("statusCode"))
+    t.out(camel(svc) + "Response", juel_ref("response"))
+    t.out(camel(svc) + "Status", juel_ref("statusCode"))
     ctx.error_handling(it, s)
     it["invoked_by"] = ctx.invoked_by(c)
     ctx.finish(it, t)

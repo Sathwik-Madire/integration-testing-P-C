@@ -87,6 +87,9 @@ def main(argv=None):
     ap.add_argument("--catalog", default=DEFAULT_CATALOG)
     ap.add_argument("--process-id", default="Pega_Connectors_Migrated_C7")
     ap.add_argument("--strict", action="store_true", help="exit 4 if any item has unresolved fields")
+    ap.add_argument("--include-placeholders", action="store_true",
+                    help="also put an empty external task (no worker code) into the BPMN for Pega types that have no Camunda 7.24 connector; "
+                         "default: they are only listed under not_mapped")
     a = ap.parse_args(argv)
     try:
         with open(a.extract, encoding="utf-8") as f:
@@ -106,6 +109,10 @@ def main(argv=None):
         return 2
 
     items, ctx = map_all(cats, catalog)
+    not_mapped = [] if a.include_placeholders else [it for it in items if it["match"] == "no_ootb"]
+    if not_mapped:  # one-to-one only: no Camunda 7.24 connector exists for these, so no BPMN task is made up
+        gone = {id(it) for it in not_mapped}
+        items = [it for it in items if id(it) not in gone]
     os.makedirs(os.path.join(a.out_dir, "mail-config"), exist_ok=True)
     with open(os.path.join(a.out_dir, "connectors-c7.bpmn"), "w", encoding="utf-8") as f:
         f.write(build_bpmn(items, a.process_id, catalog["release"]))
@@ -127,12 +134,16 @@ def main(argv=None):
                                                "Groovy script engine (bundled in the distributions)"] +
                                               (["camunda-bpm-mail-core (camunda-platform-7-mail) + mail-config.properties"]
                                                if any((i.get("camunda7") or {}).get("connector") == "mail_send" for i in items) else [])},
+           "not_mapped": [{"pega": it["pega"], "reason": "no Camunda 7.24 connector (Camunda Connect has only http-connector and "
+                           "soap-http-connector; the community adds mail-send)", "advice": it["notes"]} for it in not_mapped],
            "items": [{k: v for k, v in it.items() if k != "_task"} for it in items]}
     with open(os.path.join(a.out_dir, "c7-connector-mapping.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False)
     print("mapped %d item(s) for Camunda %s: %s; complete %d/%d" % (
         len(items), catalog["release"], ", ".join("%s=%d" % kv for kv in sorted(counts.items())),
         out["summary"]["complete"], len(items)), file=sys.stderr)
+    for it in not_mapped:
+        print("not mapped (no Camunda 7.24 connector): %s" % it["pega"]["name"], file=sys.stderr)
     for it in items:
         for u in it["unresolved"]:
             print("unresolved: %s: %s" % (it["pega"]["name"], u), file=sys.stderr)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the Pega -> Camunda 7.24 connector mapping (tools/c7_24_tools/c7_24_map_connectors.py, tools/c7_24_tools/c7_24_map_*.py).
+"""Tests for the Pega -> Camunda 7.24 connector mapping (skills/c7_24/pega-connector-to-camunda-c7-24/scripts/c7_24_map_connectors.py and c7_24_map_*.py).
 
 Camunda 7 only: own synthetic fixtures (no customer data), no imports from the Camunda 8 mapper or its tests.
 Covers every C7 mapper and branch, catalog conformance (connector ids, input names), the BPMN structure Camunda 7
@@ -20,7 +20,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools", "c7_24_tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c7_24", "pega-connector-to-camunda-c7-24", "scripts"))
 sys.path.insert(0, TOOLS)
 
 import c7_24_map_connectors as c7  # noqa: E402

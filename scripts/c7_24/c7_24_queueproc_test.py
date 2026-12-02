@@ -36,9 +36,9 @@ import urllib.request
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools", "c7_24_tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c7_24", "pega-queue-processor-to-camunda-c7-24", "scripts"))
 sys.path.insert(0, TOOLS)
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "tools")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts")))
 import activity_steps  # noqa: E402
 import queueproc_c7_24_kafka_producer as kp  # noqa: E402
 import queueproc_c7_24_map as qm  # noqa: E402
@@ -265,14 +265,14 @@ def main(argv=None):
 
     # ------------------------------------------------------------------ the converted activity runs in the consumer's Java worker
     kj = cfgs["CJava"]
-    expect(os.path.isfile(os.path.join(cons, "src", "main", "java", "com", "example", "pega", "queue", "ActivityWorkers.java")),
-           "java worker: generated in the consumer next to the converted activities")
+    expect(os.path.isfile(os.path.join(cons, "src", "main", "java", "com", "example", "pega", "queue", "ActivityHandlers.java")),
+           "external task handler (worker): ActivityHandlers generated in the consumer next to the converted activities")
     kp.send(kj["kafka"]["topic"], "j-1", {"amount": 4})
-    expect(wait(lambda: len(instances("CJava", "finished=true")) >= 1, 60), "java worker: the item is processed by the Java external task worker")
+    expect(wait(lambda: len(instances("CJava", "finished=true")) >= 1, 60), "external task handler (Java): the item is processed by the Java external task worker")
     st, r = api("GET", "/history/variable-instance?processDefinitionKey=%s" % kj["process_id"])
     got = {v["name"]: v["value"] for v in (r if st == 200 else [])}
     expect(got.get("status") == "done" and got.get("label") == "item j-1" and got.get("amount") == 4,
-           "java worker: the converted activity's output reached the process (%s)" % {k: got.get(k) for k in ("status", "label", "amount")})
+           "external task handler (Java): the converted activity's output reached the process (%s)" % {k: got.get(k) for k in ("status", "label", "amount")})
 
     # ------------------------------------------------------------------ retry delays, broken queue, requeue
     kr = cfgs["CRetry"]

@@ -11,9 +11,10 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools", "c7_24_tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c7_24", "pega-queue-processor-to-camunda-c7-24", "scripts"))
 sys.path.insert(0, TOOLS)
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "tools")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts")))
+import queueproc_c7_24_app as qa  # noqa: E402
 import queueproc_c7_24_bpmn as qb  # noqa: E402
 import queueproc_c7_24_kafka as kf  # noqa: E402
 import queueproc_c7_24_kafka_producer as kp  # noqa: E402
@@ -106,6 +107,24 @@ def main():
           and json.loads(kp.record("a", {}, None, True)[1])["messageId"] == "a", "producer: key = item id, unique messageId unless dedupe")
     o = kf.options(history_ttl="P7D", java_package="com.acme.q", engine_rest="http://e/engine-rest")
     check(o["history_ttl"] == "P7D" and o["java_package"] == "com.acme.q", "options: given values are kept")
+
+    # ---- generated consumer: official external task client starter
+    q1 = {"name": "Recon", "topic": "pega.queue.Recon", "class": "Org-Work", "retries": 3, "initial_delay_seconds": 2.0, "delay_factor": 2.0,
+          "max_threads": 2, "message_name": "pega.queue.Recon", "process_id": "PegaQueue_Recon",
+          "kafka": {"topic": "pega.queue.Recon", "group_id": "g", "dedupe_window_seconds": 60}}
+    ko = kf.options()
+    gen = qa.generate([q1], ko, {"files": {}, "functions": {"Recon": "reconcile"}})
+    pom_x, yml_x = gen["pom.xml"], gen["src/main/resources/application.yml"]
+    hj = [t for n, t in gen.items() if n.endswith("ActivityHandlers.java")]
+    check("camunda-bpm-spring-boot-starter-external-task-client</artifactId><version>7.24.0" in pom_x and "<version>3.5.5</version>" in pom_x
+          and "camunda-external-task-client</artifactId>" not in pom_x and "jaxb-runtime" in pom_x, "app: pom has the official starter 7.24.0 on Spring Boot 3.5.5")
+    check("camunda.bpm.client:" in yml_x and "lock-duration: 60000" in yml_x and "max-tasks: 2" in yml_x and "async-response-timeout" in yml_x
+          and "basic-auth:" in yml_x and '"[pega.queue.Recon]":' in yml_x, "app: camunda.bpm.client.* settings (base-url, lock-duration, max-tasks, long polling, basic-auth, subscription)")
+    check(len(hj) == 1 and '@ExternalTaskSubscription("pega.queue.Recon")' in hj[0] and "ExternalTaskHandler handleRecon()" in hj[0]
+          and "Activities::reconcile" in hj[0] and "service.handleFailure(task," in hj[0] and "before - 1, wait" in hj[0]
+          and "ExternalTaskClient" not in hj[0] and "@JobWorker" not in hj[0], "app: @ExternalTaskSubscription handler bean runs the activity and reports retries-1")
+    check(not [n for n in gen if n.endswith("ActivityWorkers.java")] and "camunda.bpm.client" not in qa.generate([q1], ko)["src/main/resources/application.yml"]
+          and "starter-external-task-client" not in qa.generate([q1], ko)["pom.xml"], "app: no handler config or dependency without activities")
 
     # ---- mapper + CLI
     with tempfile.TemporaryDirectory() as tmp:

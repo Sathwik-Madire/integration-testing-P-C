@@ -1,61 +1,46 @@
 ---
 name: pega-service-to-camunda-c7-24
-description: Maps Pega inbound integrations - Service-REST, Service-SOAP, Service-HTTP, Service-Email, Service-File, Service-JMS, Service-MQ, service packages and listeners - to Camunda 7 starts through the engine REST API (process start, message correlation), RuntimeService callers, mail/JMS/file pollers (Spring, Camel) and external task workers, and generates a design with API call examples. Use when migrating or designing how external systems, emails, files or messages start or advance a process on Camunda 7, or when asked what replaces a Pega service rule, service package or listener in Camunda 7.
-compatibility: Python 3.9+ for scripts/service_to_bpmn.py (standard library only).
+description: Use when migrating Pega inbound integrations (Service-REST, Service-SOAP, Service-Email, service packages, email listeners) to Camunda 7.24, when asked what replaces a Pega service rule or listener on Camunda 7.24, or when you need to know which generator skill converts a given service type of a RAP archive.
+compatibility: Python 3.9+ (standard library only) for scripts/service_to_bpmn.py. The generators it names need Java 17 and Maven for the generated Spring Boot projects.
 metadata:
-  version: "0.1.0"
-  target: "Camunda 7.21"
+  version: "0.2.0"
+  target: "Camunda 7.24 only"
 ---
 
-# Pega services and listeners to Camunda 7
+# Pega services to Camunda 7.24: the router
 
-## Input and output
+Camunda 7.24 has no inbound connectors. A Pega service becomes a small Spring Boot application in front of the engine REST API
+(start or message correlation), with the Pega activity's logic running as external task workers. Three generator skills exist;
+this skill decides which one applies and prints the commands.
 
-- **Input:** plan items with `category: service`, plus a JSON spec per service: `type` (`rest|http|email|soap|jms|mq|file|other`), `name`, `uri`, `methods`, `package`, `auth` (`none|basic|apikey|jwt|hmac`), `process_id`. `parser_integration.py` writes `parsed/specs/services.json` (type, URI path, package) plus decoded service packages and listeners in `parsed/integration-extract.json`; methods and the service activity are not decoded, read them from the rule form.
-- **Output per service:** the chosen start strategy, an API call example, notes and open questions. Camunda 7 has no inbound connectors, so no BPMN start-event fragment is generated: starts are done by the REST API or RuntimeService, and the BPMN start event is a plain (or message) start event.
+## Scope (decided by the user)
 
-## Get the input from a Pega archive
+| Pega service | Generator skill |
+|---|---|
+| Service-REST | `pega-service-rest-to-springboot-c7-24` |
+| Service-SOAP | `pega-service-soap-to-springboot-c7-24` |
+| Service-Email (+ email listener, email account) | `pega-service-email-to-springboot-c7-24` |
+| Service-JMS, MQ, File, HTTP, Java, others | **no generator**: reported as not converted, never guessed |
 
-If you have a RAP zip and no spec yet, use the shared parser `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`:
-Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/services.json`.
-
-## Mapping
-
-| Pega | Camunda 7 | Confidence |
-|---|---|---|
-| Service-REST / Service-HTTP | `POST /engine-rest/process-definition/key/{key}/start`, or `POST /engine-rest/message` for a message start or correlation; or a Spring REST controller calling RuntimeService | high |
-| Service-Email + Email Listener + Email Account | Mail poller / Camel route starting a process through the REST API | high |
-| Service-SOAP | SOAP facade (Spring WS/CXF) calling the REST API or RuntimeService | low |
-| Service-JMS, Service-MQ (+ listeners) | Spring JMS listener or Camel route calling RuntimeService or the REST API | low |
-| Service-File + File Listener | File/SFTP poller (Camel/Spring Integration) starting a process | low |
-| Service Package | Not a runtime object: carries authentication and the **access group**, which becomes the authorization of the calling user | medium |
-| Service-Java / EJB / Custom | REST facade calling RuntimeService | low |
-
-Engine REST start and message endpoints, authentication choices and how to choose: read
-`references/camunda-inbound-options.md` when picking between REST start, message correlation and an in-process listener.
-Pega service types, packages, listeners and their settings: read `references/pega-service-types.md`
-when interpreting a rule form.
+The table lives in `scripts/service_routes.json`; adding a generator means adding a row there.
 
 ## Workflow
 
-1. Group services by package: the package defines shared auth and access group.
-2. Pick the start strategy per service with the table. Prefer message correlation (`/message`) when the call may need to join an existing instance; use the process start endpoint for case creation.
-3. Generate: `python scripts/service_to_bpmn.py parsed/specs/services.json` (a single object or a list) (`--format bpmn` is accepted but Camunda 7 produces no fragment, so it exits 2 and says so; `-` reads stdin). The JSON output holds the strategy, API example, notes and open questions.
-4. Decide sync vs async: if the Pega caller read the response (case id, status), return it from a REST controller (start the instance, return the id or the result variables) or return an acknowledgement and add a status endpoint.
-5. Map the service package to authentication in front of the REST API (engine REST authentication filter, gateway or Spring Security) plus the calling user's Camunda authorizations (hand over to `pega-access-to-camunda-authorizations`).
-6. Replace the service activity: its logic becomes the first tasks of the process (create/route work) handled by external task workers or Java delegates.
-7. Contract test with the real consumer payloads, including auth failure and malformed input.
+1. **Parse.** `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed` (read `parse-report.json` first).
+2. **Route.** `python -I scripts/service_to_bpmn.py parsed/integration-extract.json --out-dir out` lists every service, the skill that converts it and the two commands (spec, generate). Services of other types appear under `unrouted`.
+3. **Run the generators** with the printed commands, then follow that skill's SKILL.md: each reports what it could not resolve from the archive (logic of activities, parameter names, unverified Pega settings). Relay that list to the user; do not fill gaps.
+4. **Service package** is not a runtime object: its authentication type and access group are read by the generators. Map the access group to Camunda authorizations with `pega-access-to-camunda-authorizations-c7-24`.
+5. **Verify** each generated project against its own live test (Camunda Run 7.24) and with the real consumer's payloads, including authentication failure and malformed input.
 
 ## Gotchas
 
-- Pega Service-REST URLs follow `/PRRestService/<package>/<class>/<URI template>`; consumers may hard-code them. Keep a compatibility URL (API gateway rewrite or a controller mapped to the old path).
-- The engine REST API is generic: it exposes engine variables as typed objects (`{"value": ..., "type": ...}`) and has no business URLs or custom responses. Put a Spring REST controller or gateway in front when the Pega contract must be kept.
-- The engine REST API has no authentication by default; secure it before exposing it to the old consumers.
-- Pega JMS MDB listeners were deprecated with EAR (8.6) and removed in 8.7; MQ listeners work only in web-app deployments. Do not assume a running listener equals live traffic; check the Blocked flag and ask owners.
-- Email services often do classification or extraction after intake: migrate intake and extraction as separate steps.
-- Never put mailbox credentials in BPMN or code; use externalized configuration or a secrets store.
+- The archive is the only source of names and values. Nothing in these skills is hard-coded from a particular archive.
+- The Pega facts the generators rely on are in `docs/research/Pega_Service_Rules_REST_SOAP_Email.md` (legacy Pega help, versions 7.2 to 8.2; docs.pega.com could not be read). Items marked `[unverified]` need a check on a live Pega.
+- Engine REST is generic (typed variables, no business URLs, no authentication by default). The generated facades keep the business contract; secure the engine REST API separately.
+- Email: mail credentials come from environment variables, never from BPMN or code.
+- Pega JMS and MQ listeners are out of scope for now; ask the owners whether they carry live traffic before deciding anything.
 
 ## Files
 
-- `scripts/service_to_bpmn.py`: start-point design generator (`--help` for flags and exit codes).
-- `references/pega-service-types.md`, `references/camunda-inbound-options.md`.
+- `scripts/service_to_bpmn.py` (router; `--help` for flags and exit codes), `scripts/service_routes.json`.
+- `references/pega-service-types.md`, `references/camunda-inbound-options.md`: background on Pega service types and Camunda 7 start options.

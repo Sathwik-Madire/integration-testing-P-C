@@ -3,7 +3,7 @@
 
 1. Builds a RAP-like zip whose rules jar holds a real-format instances_00000.bin (strict PR7d layout:
    P/S/L/M/H sections, nested page, page list, string arrays, an array whose stored count disagrees, a secret),
-   then runs tools/parser_integration.py, tools/extract_rap_inventory.py, plan_camunda_migration.py, locate_tools.py and the four generators.
+   then runs the shared parser_integration.py, extract_rap_inventory.py, plan_camunda_migration.py, locate_tools.py and the four generators.
 2. Asserts on decoded values, redaction, the contents.txt cross-check, error exit codes and generator output.
 
 Usage: smoke_test.py          Exit codes: 0 pass | 1 failure
@@ -20,7 +20,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SK = os.path.normpath(os.path.join(HERE, "..", "skills"))
 EX = SK + "/shared/pega-to-camunda-integration-migration/scripts/"
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools")) + "/"
+TOOLS = EX
 PY = [sys.executable, "-I"]
 NULL = 0xFFFFFFFF
 EMPTY_WORD = 0xFFFFFFFE

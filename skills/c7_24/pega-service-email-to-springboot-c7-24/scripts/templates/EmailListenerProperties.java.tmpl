@@ -1,0 +1,49 @@
+package @@PKG@@.mail;
+
+import java.time.Duration;
+import java.util.List;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+
+/**
+ * Settings of the migrated Pega Email Listener (pega.email.*). The values of the exported listener and account are in
+ * application.yml; the password is never generated (PEGA_EMAIL_PASSWORD).
+ *
+ * @param enabled false when the listener is Blocked in Pega: nothing is read, nothing is started
+ * @param folder Pega "Folder name"
+ * @param errorFolder where a malformed or unreadable message is moved (created when missing); empty = mark it read and leave it
+ * @param latency Pega "Latency period": rest between two checks
+ * @param maxMessages Pega "Maximum number of messages" per check
+ * @param maxProcessingTime Pega "Maximum processing time" per message; a message over it stays in the mailbox and is retried
+ * @param threads Pega "Concurrent threads"
+ * @param postProcess what happens to a message after the engine accepted its start: DELETE (keep messages on server = false) or SEEN
+ * @param htmlHandling Pega "Handle HTML content": PREFER_TEXT (Inline - prefer text) or PREFER_HTML (Inline - prefer HTML)
+ * @param maxSizeKb Pega "Maximum Email Size (KB)"; larger mail goes to the error folder; -1 = unlimited
+ * @param retryBackoff waits before a message the engine did not accept is tried again, one per failure (the last repeats)
+ */
+@ConfigurationProperties(prefix = "pega.email")
+public record EmailListenerProperties(
+        @DefaultValue("true") boolean enabled,
+        String host,
+        @DefaultValue("993") int port,
+        @DefaultValue("true") boolean ssl,
+        String sslProtocols,
+        String username,
+        String password,
+        @DefaultValue("INBOX") String folder,
+        @DefaultValue("PegaErrors") String errorFolder,
+        @DefaultValue("PT100S") Duration latency,
+        @DefaultValue("999") int maxMessages,
+        @DefaultValue("PT500S") Duration maxProcessingTime,
+        @DefaultValue("1") int threads,
+        @DefaultValue("DELETE") PostProcess postProcess,
+        @DefaultValue("PREFER_TEXT") HtmlHandling htmlHandling,
+        @DefaultValue("true") boolean saveAttachments,
+        @DefaultValue("attachments") String attachmentDir,
+        @DefaultValue("-1") int maxSizeKb,
+        @DefaultValue({"PT5S", "PT30S", "PT60S", "PT90S"}) List<Duration> retryBackoff) {
+
+    public enum PostProcess { DELETE, SEEN }
+
+    public enum HtmlHandling { PREFER_TEXT, PREFER_HTML }
+}

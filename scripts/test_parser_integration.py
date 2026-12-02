@@ -12,7 +12,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "tools")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts")))
 
 import parser_integration as pi  # noqa: E402
 

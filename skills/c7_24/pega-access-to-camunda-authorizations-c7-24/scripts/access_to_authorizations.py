@@ -13,7 +13,8 @@ API -> api, READ/VIEW -> readonly, else worker). The guess is reported in "assum
 Output (JSON): groups, roles, authorization entries and review warnings. This is a
 NEUTRAL draft, not a deployable file: translate it with the authorization service API /
 mechanism (names of resource types and permissions follow the
-Camunda 7.21 authorization service).
+Camunda 7.24 authorization service,
+https://docs.camunda.org/manual/7.24/user-guide/process-engine/authorization-service/).
 
 Usage:
   access_to_authorizations.py ACCESS.json
@@ -28,12 +29,15 @@ import sys
 
 KIND = {
     "worker": [("PROCESS_DEFINITION", "<process-key>", ["READ", "READ_INSTANCE", "CREATE_INSTANCE"], ""),
+               ("PROCESS_INSTANCE", "*", ["CREATE"], "Starting an instance needs CREATE on Process Instance as well as CREATE_INSTANCE on the Process Definition."),
                ("TASK", "*", ["READ", "UPDATE", "TASK_WORK"], ""),
                ("APPLICATION", "tasklist", ["ACCESS"], "")],
     "readonly": [("PROCESS_DEFINITION", "<process-key>", ["READ", "READ_INSTANCE"], ""),
                  ("TASK", "*", ["READ"], ""), ("APPLICATION", "tasklist", ["ACCESS"], "")],
-    "admin": [("*", "*", ["ALL"], "Use the built-in camunda-admin group.")],
-    "api": [("PROCESS_DEFINITION", "<process-key>", ["CREATE_INSTANCE"], "Technical user for the REST API.")],
+    "admin": [("*", "*", ["ALL"], "Do not clone wide grants: add the users to the camunda-admin group (created by the Admin web app's initial "
+                                  "setup, not with LDAP) or use the AdministratorAuthorizationPlugin (administratorUserName / administratorGroupName).")],
+    "api": [("PROCESS_DEFINITION", "<process-key>", ["CREATE_INSTANCE"], "Technical user for the REST API."),
+            ("PROCESS_INSTANCE", "*", ["CREATE"], "Needed together with CREATE_INSTANCE to start an instance.")],
 }
 
 
@@ -99,9 +103,9 @@ def build(data):
         "Pega Rule-Access-Deny-Obj and 'stop access checking' must be re-expressed as revoke authorizations or by omitting grants.",
         "Replace <process-id>/<process-key> placeholders with real definition ids; '*' grants are broad: narrow them.",
         "Never migrate Pega passwords. Users come from the identity provider (OIDC) or are created fresh.",
-        "Pega class-level access levels (read/open/modify/delete by class and instance) have no direct equivalent: only process, task and component authorizations exist. Row-level rules need worker/UI checks.",
+        "Pega class-level access levels (read/open/modify/delete by class and instance) have no direct equivalent: Camunda 7.24 authorizes engine resources (process definition/instance, task, deployment, decision, batch, filter, user, group, tenant, application ...), not business data. Row-level rules need worker/UI checks.",
     ]
-    warnings.append("Camunda 7: authorizations are off by default (authorizationEnabled=false).")
+    warnings.append("Camunda 7.24: authorizations are off by default (authorizationEnabled=false); when on, checks run only for an authenticated user. Revoke authorizations are only evaluated when authorizationCheckRevokes is 'always' or 'auto' (default), not 'never'.")
     return {"target": "c7", "groups": groups, "roles": list(roles.values()), "authorizations": auths,
             "assumptions": assumptions, "warnings": warnings}
 

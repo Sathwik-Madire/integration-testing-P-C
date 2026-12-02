@@ -36,7 +36,14 @@ sys.path.insert(0, HERE)
 import c8run_runtime_test as rt  # noqa: E402
 from c8run_queueproc_test import qp  # noqa: E402
 
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools", "c8_9_tools"))
+CONN_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-connector-to-camunda-c8-9", "scripts"))
+JOBS_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-job-scheduler-to-camunda-c8-9", "scripts"))
+QUEUE_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-queue-processor-to-camunda-c8-9", "scripts"))
+ACT_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-activity-to-code", "scripts"))
+SHARED_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts"))
+for _d in (CONN_DIR, JOBS_DIR, QUEUE_DIR, ACT_DIR, SHARED_DIR):
+    sys.path.insert(0, _d)
+TOOLS = QUEUE_DIR
 sys.path.insert(0, TOOLS)
 import queueproc_c8_9_kafka_producer as kp  # noqa: E402
 import queueproc_c8_9_map as qm  # noqa: E402

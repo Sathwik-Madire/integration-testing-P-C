@@ -28,7 +28,7 @@ what a **Camunda 7.24** engine can run. Camunda 7 has no connector catalog: it h
 | E-mail account + send step + correspondence | `mail-send` + generated `mail-config.properties` | one_to_one |
 | Notification (e-mail channel) | `mail-send` | partial |
 | Connect GenAI (Azure OpenAI / OpenAI) | `http-connector` to the provider's chat-completions API, strict JSON schema | partial |
-| Connect-SQL, Kafka, MCP, JMS, MQ, File, Java, other GenAI providers ... | external task `pega.<kind>.<name>` with the Pega settings as inputs | no_ootb |
+| Connect-SQL, Kafka, MCP, JMS, MQ, File, Java, other GenAI providers ... | **no Camunda 7.24 connector**: listed under `not_mapped` in the mapping JSON, no BPMN task is made up (`--include-placeholders` adds an empty external task with no worker code) | no_ootb |
 
 Camunda 7 facts the mapper relies on (read from source by `scripts/c7_24_connector_catalog.py` into `scripts/c7_24-connector-catalog.json`):
 - 7.24 moved Connect to Apache HttpClient 5: `request-config` timeouts must be `Timeout` objects (a plain number fails with

@@ -1,0 +1,45 @@
+# Camunda 7.24 engine REST API; secrets only from the environment (ENGINE_REST_USER, ENGINE_REST_PASSWORD, PEGA_EMAIL_PASSWORD)
+spring:
+  main:
+    keep-alive: true   # no web server: the JVM stays up for the scheduler and the external task client
+camunda:
+  bpm:
+    client:                       # official external task client Spring Boot starter (handlers: @ExternalTaskSubscription)
+      base-url: ${ENGINE_REST_URL:http://localhost:8080/engine-rest}
+      lock-duration: 60000
+      max-tasks: 1
+      async-response-timeout: 15000   # long polling
+      disable-backoff-strategy: true  # long polling already paces an idle client
+      # HTTP Basic for this client: the EngineAuthConfig interceptor bean, active when ENGINE_REST_USER is set (never credentials in this file)
+pega:
+  engine:
+    rest-url: ${ENGINE_REST_URL:http://localhost:8080/engine-rest}
+    rest-user: ${ENGINE_REST_USER:}          # HTTP Basic for the REST start client and the external task client; unset = no Authorization header
+    rest-password: ${ENGINE_REST_PASSWORD:}
+    start-by: ${PEGA_ENGINE_START_BY:message}      # message | process-key
+    message-name: @@MESSAGE_NAME@@
+    process-key: @@PROCESS_KEY@@
+    dedupe-window: PT1H
+  worker:
+    enabled: ${PEGA_WORKER_ENABLED:true}
+  email:
+    # the exported Pega Email Listener @@LISTENER_NAME@@ and Email Account @@ACCOUNT_NAME@@; the password is never generated
+    enabled: ${PEGA_EMAIL_ENABLED:@@ENABLED@@}
+    host: ${PEGA_EMAIL_HOST:@@HOST@@}
+    port: ${PEGA_EMAIL_PORT:@@PORT@@}
+    ssl: ${PEGA_EMAIL_SSL:@@SSL@@}
+@@SSL_PROTOCOLS@@    username: ${PEGA_EMAIL_USERNAME:@@USERNAME@@}
+    password: ${PEGA_EMAIL_PASSWORD:}
+    folder: ${PEGA_EMAIL_FOLDER:@@FOLDER@@}
+    error-folder: ${PEGA_EMAIL_ERROR_FOLDER:PegaErrors}   # malformed mail is moved here; empty = mark read and leave
+    latency: ${PEGA_EMAIL_LATENCY:PT@@LATENCY@@S}
+    max-messages: ${PEGA_EMAIL_MAX_MESSAGES:@@MAX_MESSAGES@@}
+    max-processing-time: ${PEGA_EMAIL_MAX_PROCESSING_TIME:PT@@MAX_PROCESSING@@S}
+    threads: ${PEGA_EMAIL_THREADS:@@THREADS@@}
+    post-process: ${PEGA_EMAIL_POST_PROCESS:@@POST_PROCESS@@}
+    html-handling: PREFER_TEXT
+    save-attachments: @@SAVE_ATTACHMENTS@@
+    max-size-kb: ${PEGA_EMAIL_MAX_SIZE_KB:@@MAX_SIZE_KB@@}   # Pega Maximum Email Size; -1 = unlimited; larger mail goes to the error folder
+    attachment-dir: attachments
+    # wait before a mail the engine did not take is tried again (the last value repeats) [Pega listener backoff 5, 30, 60, 90 s: unverified]
+    retry-backoff: ${PEGA_EMAIL_RETRY_BACKOFF:@@RETRY_BACKOFF@@}

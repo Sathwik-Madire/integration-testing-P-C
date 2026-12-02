@@ -23,8 +23,14 @@ sys.path.insert(0, HERE)
 import c8run_runtime_test as rt  # noqa: E402
 import test_activity_py as T  # noqa: E402
 
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools"))
-sys.path.insert(0, os.path.join(TOOLS, "c8_9_tools"))
+CONN_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-connector-to-camunda-c8-9", "scripts"))
+JOBS_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-job-scheduler-to-camunda-c8-9", "scripts"))
+QUEUE_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-queue-processor-to-camunda-c8-9", "scripts"))
+ACT_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c8_9", "pega-activity-to-code", "scripts"))
+SHARED_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "shared", "pega-to-camunda-integration-migration", "scripts"))
+for _d in (CONN_DIR, JOBS_DIR, QUEUE_DIR, ACT_DIR, SHARED_DIR):
+    sys.path.insert(0, _d)
+TOOLS = QUEUE_DIR
 import queueproc_c8_9_map as qm  # noqa: E402
 import queueproc_c8_9_worker as qw  # noqa: E402
 
@@ -142,7 +148,7 @@ def main(argv=None):
     zips = sorted(f for f in os.listdir(root) if f.startswith("HSBCPaym") and f.endswith(".zip"))
     if zips:
         d = tempfile.mkdtemp(prefix="act-real-")
-        r = subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "parser_integration.py"), os.path.join(root, zips[-1]), "--out-dir", d],
+        r = subprocess.run([sys.executable, "-I", os.path.join(SHARED_DIR, "parser_integration.py"), os.path.join(root, zips[-1]), "--out-dir", d],
                            capture_output=True, text=True)
         ex = json.load(open(os.path.join(d, "integration-extract.json"), encoding="utf-8"))
         for q in ex["categories"]["queue_processors"]:

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Pega activities -> Java (static methods on a PegaClipboard; for the Spring Boot service workers).
+"""Pega activities -> Java (static methods on a PegaClipboard; run by the external task handlers of the Spring Boot apps).
 
   activity_java.py integration-extract.json --out-dir src/main/java/<pkg path>/activity --java-package <pkg> [--activity NAME ...]
 
 Writes Activities.java (one static method per activity, the activity and what it calls) and the runtime (Pega, PegaClipboard,
 PegaStore + InMemoryPegaStore, PegaHooks, PegaHooksCustomizer, PegaConfig, ActivityExit, NotConverted, PegaActivity) into package
 <pkg>.activity, plus activity-conversion.json. The decisions are those of activity_py.py (same converted / hook / not converted
-steps); see that file. Library use: generate(activities, pkg) -> {file name: source}, report; worker_method(...) for the job workers.
+steps); see that file. Library use: generate(activities, pkg) -> {file name: source}, report; worker_method(...) for the external task handler beans.
 Exit codes: 0 ok | 2 bad input
 """
 import argparse
@@ -35,78 +35,20 @@ def generate(activities, pkg):
     return files, report, g
 
 
-def worker_method(activity, fn, primary_class, in_bindings, out_bindings, constants, when_vars, method_name, doc):
-    """A @JobWorker method that runs the converted activity. in_bindings / out_bindings: [(variable, clipboard key)],
-    constants: {name: text}, when_vars: [(variable, when rule name)] decided by registered when hooks."""
-    L = ["PegaClipboard clip = new PegaClipboard(%s, new LinkedHashMap<>(), store, hooks);" % jstr(primary_class)]
-    for var, key in in_bindings:
-        L.append("if (variables.containsKey(%s)) {\n            clip.set(%s, variables.get(%s), null);\n        }" % (jstr(var), jstr(key), jstr(var)))
-    for k, v in sorted(constants.items()):
-        L.append("clip.params.putIfAbsent(%s, %s);" % (jstr(k), jstr(v)))
-    L.append("Pega.run(Activities::%s, clip);" % fn)
-    L.append("Map<String, Object> out = new LinkedHashMap<>();")
-    for var, key in out_bindings:
-        L.append("{\n            Object v = clip.get(%s, null);\n            if (v != null) {\n                out.put(%s, v);\n            }\n        }" % (jstr(key), jstr(var)))
-    for var, rule in when_vars:
-        L.append("if (hooks.hasWhen(%s)) {\n            out.put(%s, hooks.when(%s, clip, %s));\n        }" % (jstr(rule), jstr(var), jstr(rule), jstr("service response")))
-    L.append("return out;")
+def worker_method(topic, primary_class, fn, retries, initial_seconds, factor, method_name, doc):
+    """An external task handler (worker) bean method that runs the converted activity `fn` (a static method of Activities) on the
+    item of the external task. The enclosing @Configuration class (queueproc_c7_24_app.ACTIVITY_HANDLERS) supplies handle(...), which
+    maps the task variables onto the primary page, runs the activity, completes the task and, on failure, calls
+    externalTaskService.handleFailure(task, message, details, retries-1, retryTimeout). The official starter subscribes the bean:
+    @ExternalTaskSubscription(topic) on a bean method that returns an ExternalTaskHandler."""
     return '''
     /** %s */
-    @JobWorker(type = "pega.activity.%s")
-    public Map<String, Object> %s(@VariablesAsType Map<String, Object> variables) {
-        %s
+    @Bean
+    @ExternalTaskSubscription(%s)
+    public ExternalTaskHandler %s() {
+        return (task, service) -> handle(%s, Activities::%s, %d, %r, %r, task, service);
     }
-''' % (doc, ident(activity), method_name, "\n        ".join(L))
-
-
-class Provider:
-    """Activity logic for the Spring Boot generators: built from an integration-extract.json that has activity_logic.
-    `used` = [(activity name, activity class)] the services call. has(name) says whether the archive holds that activity."""
-
-    def __init__(self, extract_path, pkg, used):
-        ex = json.load(open(extract_path, encoding="utf-8"))
-        every = load(ex)
-        roots = sorted({n for n, _ in used if n})
-        self.acts = closure(every, roots)
-        self.pkg = pkg
-        self.files, self.report, self.g = generate(self.acts, pkg) if self.acts else ({}, [], None)
-        self.summary = summarize(self.report)
-
-    def has(self, name, cls=None):
-        return bool(self.g and self.g.resolve(name, cls))
-
-    def method(self, name, cls, in_b, out_b, constants, when_vars, method_name, doc):
-        root = self.g.resolve(name, cls)
-        return worker_method(name, self.g.fn[id(root)], cls or "", in_b, out_b, constants, when_vars, method_name, doc)
-
-    def worker_class(self, class_name, doc, methods):
-        """package ...worker class with the store and hooks injected."""
-        head = "\n".join([
-            "package %(pkg)s.worker;", "",
-            "import %(pkg)s.activity.Activities;", "import %(pkg)s.activity.Pega;", "import %(pkg)s.activity.PegaClipboard;",
-            "import %(pkg)s.activity.PegaHooks;", "import %(pkg)s.activity.PegaStore;",
-            "import io.camunda.client.annotation.JobWorker;", "import io.camunda.client.annotation.VariablesAsType;",
-            "import java.util.LinkedHashMap;", "import java.util.Map;", "import org.springframework.stereotype.Component;", "",
-            "/** %(doc)s */", "@Component", "public class %(cls)s {", "    private final PegaStore store;", "    private final PegaHooks hooks;", "",
-            "    public %(cls)s(PegaStore store, PegaHooks hooks) {", "        this.store = store;", "        this.hooks = hooks;", "    }", ""])
-        return (head % {"pkg": self.pkg, "doc": doc, "cls": class_name}) + "".join(methods) + "}\n"
-
-    def write(self, write_fn, root, base):
-        for n, src in self.files.items():
-            write_fn(root, "%s/activity/%s" % (base, n), src)
-        write_fn(root, "activity-conversion.json", json.dumps(self.report, indent=2))
-
-    def readme_lines(self):
-        if not self.report:
-            return []
-        c = self.summary
-        out = ["Activity logic: %(activities)d activities, %(steps)d steps: %(converted)d converted, %(need_a_hook)d need a hook, %(not_converted)d not converted "
-               "(`activity-conversion.json`; hooks are registered with `PegaHooksCustomizer` beans in your code)." % c]
-        for r in self.report:
-            for s in r["steps"]:
-                if s["status"] != "converted":
-                    out.append("%s step %d (%s): %s - %s" % (r["activity"], s["n"], s["method"], s["status"], s["note"]))
-        return out
+''' % (doc, jstr(topic), method_name, jstr(primary_class), fn, retries, initial_seconds, factor)
 
 
 def main(argv=None):

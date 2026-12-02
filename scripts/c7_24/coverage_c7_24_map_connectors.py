@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Line coverage of the Camunda 7.24 connector mapping code (tools/c7_24_tools/c7_24_map_connectors.py, tools/c7_24_tools/c7_24_map_*.py).
+"""Line coverage of the Camunda 7.24 connector mapping code (skills/c7_24/pega-connector-to-camunda-c7-24/scripts/c7_24_map_connectors.py and c7_24_map_*.py).
 
 Camunda 7 only (the Camunda 8 mapper has coverage_map_connectors.py). Standard-library trace module, in-process:
   1. test_c7_24_map_connectors.main([])  (synthetic data, every C7 mapper and branch; no Java needed);
@@ -20,7 +20,7 @@ import tempfile
 import trace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "tools", "c7_24_tools"))
+TOOLS = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "c7_24", "pega-connector-to-camunda-c7-24", "scripts"))
 
 
 def modules():

@@ -8,7 +8,8 @@ script searches the usual places and prints the absolute paths and a ready-to-ru
 Search order:
   1. --tools-dir PATH argument
   2. PEGA_CAMUNDA_TOOLS environment variable
-  3. <this skill>/../../tools          (package layout: skills/<skill>/scripts/ -> package/tools)
+  3. this skill's own scripts/ folder  (the parser and decoder are shipped here)
+  3b. <this skill>/../../../../tools   (older package layout with a package-level tools/)
   4. ~/.claude/tools/pega-to-camunda, ~/.claude/tools, ./tools and up to 3 parent folders' tools/
 A folder counts only if it holds parser_integration.py AND extract_pega_rap.py (the parser imports the decoder).
 
@@ -35,6 +36,7 @@ def candidates(explicit):
         out.append(explicit)
     if os.environ.get("PEGA_CAMUNDA_TOOLS"):
         out.append(os.environ["PEGA_CAMUNDA_TOOLS"])
+    out.append(HERE)
     out.append(os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "tools")))
     home = os.path.expanduser("~")
     out += [os.path.join(home, ".claude", "tools", "pega-to-camunda"), os.path.join(home, ".claude", "tools")]
@@ -49,6 +51,13 @@ def candidates(explicit):
             seen.add(c)
             uniq.append(c)
     return uniq
+
+
+def mapper(tools_dir, version, skill, script):
+    """The connector mapper script: in the connector skill of this package when present, else next to the parser (older layout)."""
+    skills = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+    p = os.path.join(skills, version, skill, "scripts", script)
+    return p if os.path.isfile(p) else os.path.join(tools_dir, script)
 
 
 def main(argv=None):
@@ -69,8 +78,8 @@ def main(argv=None):
                 "found": True, "tools_dir": c, "parser": parser,
                 "decoder": os.path.join(c, "extract_pega_rap.py"),
                 "inventory": os.path.join(c, "extract_rap_inventory.py"),
-                "mapper": os.path.join(c, "map_connectors.py"),
-                "mapper_c7": os.path.join(c, "c7_24_map_connectors.py"),
+                "mapper": mapper(c, "c8_9", "pega-connector-to-camunda-c8-9", "map_connectors.py"),
+                "mapper_c7": mapper(c, "c7_24", "pega-connector-to-camunda-c7-24", "c7_24_map_connectors.py"),
                 "command": '"%s" -I "%s" "%s" --out-dir "%s" --strict' % (py, parser, rap, args.out_dir),
                 "searched": searched}, indent=2))
             return 0
