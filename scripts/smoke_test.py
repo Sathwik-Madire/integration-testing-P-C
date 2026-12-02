@@ -19,7 +19,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SK = os.path.normpath(os.path.join(HERE, "..", "skills"))
-EX = SK + "/pega-to-camunda-integration-migration/scripts/"
+EX = SK + "/shared/pega-to-camunda-integration-migration/scripts/"
 TOOLS = os.path.normpath(os.path.join(HERE, "..", "tools")) + "/"
 PY = [sys.executable, "-I"]
 NULL = 0xFFFFFFFF
@@ -260,23 +260,23 @@ def main():
         assert r.returncode == 1, "folder without extract_pega_rap.py must be rejected"
 
         # generators
-        gen = SK + "/pega-job-scheduler-to-camunda/scripts/schedule_to_camunda.py"
+        gen = SK + "/c8_9/pega-job-scheduler-to-camunda-c8-9/scripts/schedule_to_camunda.py"
         out = json.loads(run([gen, "--kind", "daily", "--time", "09:00"]))
         assert out["camunda8"]["cron_6_field"] == ["0 0 9 * * *"], out
         run([gen, "--kind", "weekly", "--time", "09:00"], expect=2)
         r = json.loads(run([gen, "--spec", parsed + "/specs/schedulers.json", "--name", "DAILYJOB"]))
         assert r["camunda8"]["cron_6_field"] == ["0 30 6 * * *"], r
-        conn = SK + "/pega-connector-to-camunda/scripts/connector_to_bpmn.py"
+        conn = SK + "/c8_9/pega-connector-to-camunda-c8-9/scripts/connector_to_bpmn.py"
         spec = json.dumps({"type": "rest", "name": "GetThing", "url": "https://x.invalid/t", "auth": "bearer"})
         c = json.loads(run([conn, "-"], stdin=spec))
         assert "io.camunda:http-json:1" in c["bpmn_fragment"] and "secrets." in c["bpmn_fragment"]
         lst = os.path.join(td, "conns.json")
         json.dump([{"type": "rest", "name": "A", "url": "https://x.invalid"}, {"type": "mq", "name": "B"}], open(lst, "w"))
         assert len(json.loads(run([conn, lst]))) == 2
-        svc = SK + "/pega-service-to-camunda/scripts/service_to_bpmn.py"
+        svc = SK + "/c8_9/pega-service-to-camunda-c8-9/scripts/service_to_bpmn.py"
         s = json.loads(run([svc, "-"], stdin=json.dumps({"type": "soap", "name": "DoIt"})))
         assert s["bpmn_fragment"] is None and "facade" in s["strategy"].lower()
-        acc = SK + "/pega-access-to-camunda-authorizations/scripts/access_to_authorizations.py"
+        acc = SK + "/c8_9/pega-access-to-camunda-authorizations-c8-9/scripts/access_to_authorizations.py"
         a = json.loads(run([acc, parsed + "/specs/access.json"]))
         assert any("differs" in x for x in a["assumptions"]), a["assumptions"]
         a = json.loads(run([acc, "-"], stdin=json.dumps({"accessGroups": [{"name": "A:USERS", "roles": ["A:SYSADM"]}]})))

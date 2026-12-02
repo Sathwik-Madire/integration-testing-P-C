@@ -41,6 +41,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # python -I removes the script dir from sys.path
+import activity_steps
 try:
     import extract_pega_rap as epr
 except ImportError as _e:  # pragma: no cover
@@ -195,6 +196,7 @@ CONNECT_METHOD_RE = re.compile(r"^Connect-(REST|SOAP|HTTP|JMS|MQ|File|Java|EJB|d
 # Queue-For-Processing puts an item on a queue processor (Pega help: the method names the processor and, for a delayed
 # processor, the date and time from which the item may be processed).
 QUEUE_METHOD_RE = re.compile(r"^Queue-For-Processing\b", re.I)
+STANDARD_QUEUE_PROCESSORS = {"pzstandardprocessor", "pyprocessnotification", "pyftsincrementalindexer"}
 # Connect-SQL rules have no Connect- method: the RDB- method named after the rule's tab runs them (Pega help: RDB-Open
 # uses the Open tab, RDB-List the Browse tab, RDB-Save / RDB-Delete the Save / Delete tabs). RequestType is the
 # rule's last key part (verified in the RDB-Open help).
@@ -368,7 +370,11 @@ def _integration_calls(P, senders=EMAIL_ACTIVITIES):
         elif QUEUE_METHOD_RE.match(target):
             # Queue-For-Processing: the queue processor is named by one of the parameters; which one is not documented in any
             # archive, so every parameter is kept and the mapper finds the one that names a queue processor of the archive
-            calls.append({"step": n, "kind": "queue", "method": target, "params": params})
+            # the parameters are kept exactly as stored, also the px/py/pz-prefixed names the filter above drops, and the step's
+            # other fields as stored (raw_step_fields), so the parameter names of this Pega version are visible in the extract
+            qp = {k: v for k, v in cp.items() if isinstance(v, str)}
+            calls.append({"step": n, "kind": "queue", "method": target, "params": {**inherited, **qp},
+                          "raw_step_fields": {k: v for k, v in sorted(st.items()) if isinstance(v, str) and k.startswith("pySteps")}})
         elif RDB_METHOD_RE.match(target):
             calls.append({"step": n, "kind": "connector", "method": target, "params": params,
                           "connector_class": "RULE-CONNECT-SQL", "connector_name": cp.get("RequestType")})
@@ -398,7 +404,9 @@ def summarize(cat, cls, P):
              "interrupt_threshold_ms": g("pyLongRunningInterruptThreshold"),
              "max_ready_messages": g("pyMaxReadyToProcessStateMessages"),
              "delayed_property": g("pyIsDelayedProperty"), "optimize_concurrency": g(conc) if conc else None,
-             "optimize_concurrency_property": conc, "purpose": g("pyPurpose")}
+             "optimize_concurrency_property": conc, "purpose": g("pyPurpose"),
+             # standard = the three processors Pega ships (immediate only, no rule of your own); everything else is dedicated
+             "queue_type": "standard" if str(g("pyRuleName") or "").lower() in STANDARD_QUEUE_PROCESSORS else "dedicated"}
     elif cat == "slas":
         def dur(prefix):
             parts = []
@@ -746,6 +754,12 @@ def run(path, scope, mask, debug_class=None, own=None):
     senders = set(EMAIL_ACTIVITIES) | {re.sub(r"\s#\d{8}T\d{6}\.\d{3} GMT$", "", k).split(" ")[-1].upper()
                                       for k, _, _, P in deferred if _email_signals(P)}
     for key, cls, rs_name, P in deferred:
+        # every activity's own steps (normalised) for activity_py.py / the Java generator; the properties stay out
+        aname = re.sub(r"\s#\d{8}T\d{6}\.\d{3} GMT$", "", key.split(" ", 1)[1] if " " in key else key).split(" ")[-1]
+        logic = activity_steps.normalize(P, aname)
+        logic["class"] = logic.get("class") or cls
+        cats["activity_logic"].append({"key": _mask(key) if mask else key, "class": cls.upper(), "name": aname,
+                                       "ruleset": rs_name, "summary": _mask(logic) if mask else logic})
         calls, sig = _integration_calls(P, senders), _email_signals(P)
         if not calls and not sig:
             continue

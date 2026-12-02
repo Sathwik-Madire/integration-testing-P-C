@@ -1,0 +1,8 @@
+package __PKG__;
+
+/** A step that has no automatic conversion, or a hook that nobody registered. The message names the step and what to do. */
+public class NotConverted extends RuntimeException {
+    public NotConverted(String message) {
+        super(message);
+    }
+}

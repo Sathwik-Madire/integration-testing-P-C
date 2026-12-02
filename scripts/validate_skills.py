@@ -62,7 +62,9 @@ def check(skill_dir):
     for rel in sorted(set(re.findall(r"`((?:scripts|references|assets)/[A-Za-z0-9_./-]+)`", body))):
         if not os.path.exists(os.path.join(skill_dir, rel.rstrip("."))):
             errs.append(f"{name}: SKILL.md references missing file {rel}")
-    pkg_root = os.path.normpath(os.path.join(skill_dir, "..", ".."))
+    pkg_root = os.path.abspath(skill_dir)  # the package root is the nearest ancestor that holds tools/
+    while pkg_root != os.path.dirname(pkg_root) and not os.path.isdir(os.path.join(pkg_root, "tools")):
+        pkg_root = os.path.dirname(pkg_root)
     for rel in sorted(set(re.findall(r"`(tools/[A-Za-z0-9_./-]+\.(?:py|md))`", body))):
         if not os.path.exists(os.path.join(pkg_root, rel)):
             errs.append(f"{name}: SKILL.md references missing tool {rel} (looked in package root {pkg_root})")
@@ -90,11 +92,14 @@ def main():
         print(f"error: directory not found: {root}", file=sys.stderr)
         return 2
     problems = []
-    skills = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
+    # skills live in skills/c7_24/, skills/c8_9/ (one Camunda version each) and skills/shared/ (both): <root>/<group>/<skill>/SKILL.md
+    skills = sorted(os.path.join(g, d) for g in os.listdir(root) if os.path.isdir(os.path.join(root, g))
+                    for d in os.listdir(os.path.join(root, g)) if os.path.isdir(os.path.join(root, g, d)))
     for s in skills:
         problems += check(os.path.join(root, s))
     for s in skills:
-        print(("FAIL " if any(p.startswith(s + ":") for p in problems) else "ok   ") + s)
+        name = os.path.basename(s)
+        print(("FAIL " if any(p.startswith(name + ":") for p in problems) else "ok   ") + s.replace(os.sep, "/"))
     for p in problems:
         print("  - " + p)
     return 1 if problems else 0

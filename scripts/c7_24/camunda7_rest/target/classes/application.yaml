@@ -1,0 +1,17 @@
+server:
+  port: ${ENGINE_PORT:8090}
+spring:
+  datasource:
+    url: jdbc:h2:mem:camunda;DB_CLOSE_DELAY=-1
+    username: sa
+    password: sa
+camunda:
+  bpm:
+    history-level: full
+    job-execution:
+      enabled: true
+    database:
+      schema-update: true
+    generic-properties:
+      properties:
+        enforceHistoryTimeToLive: true
