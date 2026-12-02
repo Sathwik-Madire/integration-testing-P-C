@@ -1,7 +1,7 @@
 ---
 name: pega-queue-processor-to-camunda-c7-24
 description: Converts Pega Queue Processors (Rule-Async-QueueProcessor) into Camunda 7.24 - a message start event, a timer for delayed processors, an external task worker (Python, or Java in the generated Spring Boot app) that keeps the Pega retry schedule, broken queue and requeue, and a generated Spring Boot Kafka consumer when the queue is a Kafka topic. Use when migrating or designing a Pega queue processor, Queue-For-Processing, Run in Background or an agent queue to Camunda 7.24, or when asked what replaces a queue processor or a Kafka start event in Camunda 7, even if the user only says "queue" or "background processing".
-compatibility: Python 3.9+ for tools/c7_24_tools/queueproc_c7_24_map.py (standard library only); JDK 17+ and Maven only to build the generated consumer; a Kafka broker and Camunda 7.24 only to run the tests.
+compatibility: Python 3.9+ for scripts/queueproc_c7_24_map.py (standard library only); JDK 17+ and Maven only to build the generated consumer; a Kafka broker and Camunda 7.24 only to run the tests.
 metadata:
   version: "0.1.0"
   target: "Camunda 7.24"
@@ -11,18 +11,18 @@ metadata:
 
 ## Input and output
 
-- **Input:** `integration-extract.json` from `tools/parser_integration.py <RAP.zip> --out-dir parsed`.
+- **Input:** `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed`.
 - **Output per queue processor:** a BPMN process, a worker setting, a field-by-field mapping with units, and the Kafka producer description; with the Kafka entry also a Spring Boot consumer project.
 
 ## Convert
 
-`python tools/c7_24_tools/queueproc_c7_24_map.py parsed/integration-extract.json --out-dir mapped-queues --entry kafka` (default). `--entry message` makes the producer post `/engine-rest/message` itself (no Kafka). Options: `--engine-rest`, `--java-package`, `--history-ttl`, `--kafka-bootstrap`, `--kafka-properties`, `--kafka-topic-prefix`, `--kafka-group-prefix`, `--kafka-dedupe-ttl`, `--strict`.
+`python scripts/queueproc_c7_24_map.py parsed/integration-extract.json --out-dir mapped-queues --entry kafka` (default). `--entry message` makes the producer post `/engine-rest/message` itself (no Kafka). Options: `--engine-rest`, `--java-package`, `--history-ttl`, `--kafka-bootstrap`, `--kafka-properties`, `--kafka-topic-prefix`, `--kafka-group-prefix`, `--kafka-dedupe-ttl`, `--strict`.
 
 Camunda 7 has no Kafka connector, so design B is a generated Spring Boot consumer (`kafka-consumer/`, Spring Kafka, manual acknowledgement): one container per queue topic; a record becomes one process instance through `POST /message` (business key = message id); the offset is committed only after the engine accepted the item; the engine being down means retry (backoff up to 30 s, forever); a record that is not a valid item goes to `<topic>.DLT`; duplicates are found by an in-memory window plus an engine runtime and history query.
 
 Process: message start event -> (delayed: timer on `processAt`) -> external service task on topic `pega.queue.<Name>` -> end. `camunda:historyTimeToLive` is set (required since 7.20). Mapping: the engine never decrements external task retries, so the worker reports retries-1 and the `retryTimeout` (initial delay x factor^(attempt-1)); no retries left -> incident `failedExternalTask` (broken queue), `PUT /external-task/{id}/retries` requeues it.
 
-Workers: Python `tools/c7_24_tools/queueproc_c7_24_worker.py run --config mapped-queues/worker-config.json --handlers mapped-queues/handlers.py` (also `requeue-broken`, `enqueue`), or, when the extract holds the activities, the generated Java `ActivityWorkers` in the consumer app runs the converted activity (`tools/activity_java.py`, same code as the Camunda 8 Spring Boot workers) and `QueueHook` turns Queue-For-Processing into a Kafka record. Switch it off with `pega.worker.enabled=false`.
+Workers: Python `scripts/queueproc_c7_24_worker.py run --config mapped-queues/worker-config.json --handlers mapped-queues/handlers.py` (also `requeue-broken`, `enqueue`), or, when the extract holds the activities, the generated Java `ActivityWorkers` in the consumer app runs the converted activity (`scripts/activity_java.py`, same code as the Camunda 8 Spring Boot workers) and `QueueHook` turns Queue-For-Processing into a Kafka record. Switch it off with `pega.worker.enabled=false`.
 
 ## Run and verify
 
@@ -40,4 +40,4 @@ Workers: Python `tools/c7_24_tools/queueproc_c7_24_worker.py run --config mapped
 ## Files
 
 - `references/queue-processor-behaviour.md`: how Pega queue processors work, the behaviour contract, the Camunda 7.24 designs, field mapping, implicit behaviours, verification, open items.
-- `tools/c7_24_tools/queueproc_c7_24_map.py`, `tools/c7_24_tools/queueproc_c7_24_app.py`, `tools/c7_24_tools/queueproc_c7_24_worker.py`, `tools/c7_24_tools/queueproc_c7_24_bpmn.py`.
+- `scripts/queueproc_c7_24_map.py`, `scripts/queueproc_c7_24_app.py`, `scripts/queueproc_c7_24_kafka.py`, `scripts/queueproc_c7_24_kafka_producer.py`, `scripts/queueproc_c7_24_worker.py`, `scripts/queueproc_c7_24_bpmn.py`, `scripts/activity_py.py`, `scripts/activity_java.py`, `scripts/activity_gen.py`, `scripts/activity_steps.py`, `scripts/pega_runtime.py`, `scripts/java_runtime/`.

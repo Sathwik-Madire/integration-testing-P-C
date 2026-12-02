@@ -31,7 +31,7 @@ generating, and tell the user which properties the extractor could not find.** T
 
 ## Workflow
 
-1. **Spec.** Get `integration-extract.json` from `parser_integration.py` (see `pega-to-camunda-integration-migration`'s `locate_tools.py`), then
+1. **Spec.** Get `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`, then
    `python scripts/service_soap_spec.py parsed/integration-extract.json --out service-soap-spec.json [--namespace-prefix urn:pega:soap]`. Read `unresolved` and `notes`.
 2. **Decide with the user:** the target namespace consumers expect (Pega's own is not in the pages read), SOAP 1.1 or 1.2 (`--soap-version`), authentication (`--auth`), Java package.
 3. **Generate.** `python scripts/gen_springboot_soap.py service-soap-spec.json --out-dir <project> --java-package <pkg>`. Exit 4 = authentication cannot be derived: ask, pass `--auth`.

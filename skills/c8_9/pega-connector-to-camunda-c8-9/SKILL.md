@@ -1,7 +1,7 @@
 ---
 name: pega-connector-to-camunda-c8-9
 description: Maps Pega outbound integrations - Connect-REST, Connect-SOAP, Connect-HTTP, Connect-SQL, Connect-JMS, Connect-MQ, Connect-File, Connect GenAI, Kafka, email accounts, correspondence and notifications, and authentication profiles - to Camunda 8.9 or 8.10 connectors or job workers, and generates BPMN service-task fragments. Use when migrating or designing outbound calls, API integrations, email or notification sending for Camunda 8, or when asked which Camunda 8 connector replaces a Pega connector, including gaps such as JMS, IBM MQ and SFTP.
-compatibility: Python 3.9+ (standard library only) for tools/c8_9_tools/map_connectors.py and scripts/connector_to_bpmn.py. Camunda 8.9 and 8.10.
+compatibility: Python 3.9+ (standard library only) for scripts/map_connectors.py and scripts/connector_to_bpmn.py. Camunda 8.9 and 8.10.
 metadata:
   version: "0.2.0"
   target: "Camunda 8.10 and 8.9"
@@ -11,12 +11,11 @@ metadata:
 
 ## Deterministic mapping (use this first)
 
-`tools/c8_9_tools/map_connectors.py` maps every Pega outbound integration in a parsed archive to its Camunda 8 connector, field by
+`scripts/map_connectors.py` maps every Pega outbound integration in a parsed archive to its Camunda 8 connector, field by
 field, with the element-template id and version of the chosen release. Same input, same output; nothing is guessed.
 
-1. Locate the tools: `python ../../shared/pega-to-camunda-integration-migration/scripts/locate_tools.py --rap <RAP.zip>` (JSON has `parser` and `mapper`).
-2. Parse: `python -I <tools>/parser_integration.py <RAP.zip> --out-dir parsed --strict`; read `parsed/parse-report.json` first.
-3. Map: `python -I <tools>/map_connectors.py parsed/integration-extract.json --out-dir mapped --camunda 8.10` (or `--camunda 8.9`).
+1. Parse (if you have a RAP zip and no `integration-extract.json` yet): `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`; read `parsed/parse-report.json` first.
+2. Map: `python -I scripts/map_connectors.py parsed/integration-extract.json --out-dir mapped --camunda 8.10` (or `--camunda 8.9`).
 4. Read `mapped/connector-mapping.json`: per item `match` (`one_to_one | partial | no_ootb`), `complete`, `fields`
    (Pega field -> template input, with the rule used), `secrets`, `unresolved`, `notes`, `invoked_by`, `bpmn_fragment`.
    Report every `unresolved` entry to the user; they are values the archive does not hold (e.g. an authentication profile
@@ -42,7 +41,7 @@ Why partial:
   parameters (type qualifiers and `in` included). `{SQLPage:}` and `/* */` are dropped, as Pega drops them, and
   `AS ".prop"` becomes `AS "prop"`. These are reported: `{Asis:}`, `{Class:}`/`{Table:}`, `{all}`,
   `{resultset}`/`{multiset}`, `out` parameters, stored procedure calls, and the database connection.
-- Notification, full behaviour (Camunda 8.9): `tools/c8_9_tools/notify_c8_9_map.py` generates the shared delivery process, the digest
+- Notification, full behaviour (Camunda 8.9): `scripts/notify_c8_9_map.py` generates the shared delivery process, the digest
   process and the preference DMN. Each recipient gets an Instant e-mail, a Daily/Weekly digest or nothing, following
   Pega's precedence (Receive notifications off > case instance > case type > notification > default). The preference
   is checked again at digest time. Supply what a RAP never holds with `--supplement`: `notification_recipients`,
@@ -55,7 +54,7 @@ Why partial:
   so is a user's ability to opt out.
 
 E-mail bodies: correspondence fragments (`<pega:include>`) are inlined, and the JSP Pega templates contain is translated
-exactly when it uses the whitelisted subset (`tools/c8_9_tools/connector_map_jsp.py`: property reads, `if/else` on emptiness/equality,
+exactly when it uses the whitelisted subset (`scripts/connector_map_jsp.py`: property reads, `if/else` on emptiness/equality,
 `<%= %>` output); other JSP stays unresolved. SendDiscreteMails=true becomes a sequential multi-instance (one mail per
 recipient). Rules an archive references but does not contain (e-mail account, Pega built-in fragment, authentication
 profile) can be supplied with `--supplement FILE` (another parser extract or a small JSON); the archive always wins and
@@ -68,9 +67,9 @@ Secrets on self-managed 8.9 (c8run): the connectors runtime reads them from envi
 references (secret filter STRICT). Connector rules that data pages call but the archive lacks are listed in
 `missing_connector_rules`.
 
-Template versions, job types and allowed inputs per release come from `tools/c8_9_tools/c8_9-connector-catalog.json`, built from the
-`camunda/connectors` release tags (8.9.23, 8.10.9) by `tools/c8_9_tools/c8_9_connector_catalog.py`. For another release run
-`python <tools>/c8_9_connector_catalog.py --tags 8.9.x,8.10.x,8.11.x` (needs network). An input the target template does
+Template versions, job types and allowed inputs per release come from `scripts/c8_9-connector-catalog.json`, built from the
+`camunda/connectors` release tags (8.9.23, 8.10.9) by `scripts/c8_9_connector_catalog.py`. For another release run
+`python -I scripts/c8_9_connector_catalog.py --tags 8.9.x,8.10.x,8.11.x` (needs network). An input the target template does
 not define is not written and is listed in `notes`.
 
 ## Hand-written specs (fallback)
@@ -82,10 +81,8 @@ Spec fields: `type` (`rest|http|soap|sql|email|kafka|jms|mq|file|genai|other`), 
 
 ## Get the input from a Pega archive
 
-If you have a RAP zip and no spec yet, use the shared tool (one copy for all skills, in the package-level `tools/` folder).
-Locate it: `python ../../shared/pega-to-camunda-integration-migration/scripts/locate_tools.py --rap <RAP.zip> --out-dir parsed`
-(prints a ready-to-run `command`; if it cannot find `tools/`, ask the user to copy it next to `skills/` or set `PEGA_CAMUNDA_TOOLS`).
-Run `parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/connectors.json`.
+If you have a RAP zip and no spec yet, use the shared parser `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`:
+Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/connectors.json`.
 
 ## Mapping
 
@@ -128,7 +125,7 @@ when a protocol is not in the table. Pega connector types, key settings and what
 
 ## Files
 
-- `tools/c8_9_tools/map_connectors.py` (+ `tools/c8_9_tools/connector_map_*.py`, one module per connector type): deterministic mapping (`--help`).
-- `tools/c8_9_tools/c8_9_connector_catalog.py`, `tools/c8_9_tools/c8_9-connector-catalog.json`: verified Camunda connector catalog per release.
+- `scripts/map_connectors.py` (+ `scripts/connector_map_*.py`, `scripts/connector_match.py`, `scripts/sql_schema_gen.py`, `scripts/notify_c8_9_*.py`): deterministic mapping (`--help`).
+- `scripts/c8_9_connector_catalog.py`, `scripts/c8_9_connector_index.py`, `scripts/c8_9-connector-catalog.json`, `scripts/c8_9-connector-index.json`, `scripts/c8_9-marketplace-connectors.json`, `scripts/c8_9-pega-connect-kinds.json`: verified Camunda connector catalog and matching data.
 - `scripts/connector_to_bpmn.py`: fragment generator for hand-written specs (`--help` for flags and exit codes).
 - `references/pega-connector-types.md`, `references/camunda-connector-catalog.md`.

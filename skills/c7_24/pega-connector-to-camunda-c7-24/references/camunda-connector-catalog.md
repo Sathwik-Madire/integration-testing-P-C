@@ -1,7 +1,7 @@
 # Camunda 7.24 connector catalog (as found during research)
 
 Camunda 7 has no connector catalog of ready-made templates. Verified facts per release are in
-`tools/c7_24_tools/c7_24-connector-catalog.json` (read from source by `tools/c7_24_tools/c7_24_connector_catalog.py`). Prefer it over this page.
+`scripts/c7_24-connector-catalog.json` (read from source by `scripts/c7_24_connector_catalog.py`). Prefer it over this page.
 
 ## Contents
 1. Building blocks

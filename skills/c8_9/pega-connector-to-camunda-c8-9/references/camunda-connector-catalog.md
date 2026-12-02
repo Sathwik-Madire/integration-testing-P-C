@@ -3,7 +3,7 @@
 Source: https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/available-connectors-overview/ (fetched copy
 was 8.10; check the user's version). Tag [unverified] = not confirmed on that page.
 
-Verified per release: `tools/c8_9_tools/c8_9-connector-catalog.json` (element templates read from the camunda/connectors release tags
+Verified per release: `scripts/c8_9-connector-catalog.json` (element templates read from the camunda/connectors release tags
 8.9.23 and 8.10.9: template id, version, job type and every input binding). Prefer it over this page for ids and fields.
 
 ## Contents

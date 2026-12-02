@@ -12,12 +12,12 @@ Treat the archive as evidence. Report what the decoded rules say, identify infer
 
 ## Workflow
 
-1. Locate `tools/parser_integration.py` and `tools/extract_rap_inventory.py` in the sibling `pega-to-camunda-skills/tools/` folder. Use Python 3.9+ and the standard library; do not replace or modify the decoder.
+1. Use `scripts/parser_integration.py`, `scripts/extract_pega_rap.py`, and `scripts/extract_rap_inventory.py` in this skill's `scripts/` folder. Use Python 3.9+ and the standard library; do not replace or modify the decoder.
 2. Run the strict parser with email masking:
 
    ```powershell
-   python -I <tools>/parser_integration.py <RAP.zip> --out-dir <output>/parsed --strict --mask-emails
-   python -I <tools>/extract_rap_inventory.py <RAP.zip> --out <output>/inventory.json
+   python -I scripts/parser_integration.py <RAP.zip> --out-dir <output>/parsed --strict --mask-emails
+   python -I scripts/extract_rap_inventory.py <RAP.zip> --out <output>/inventory.json
    ```
 
 3. Read `parsed/parse-report.json` first. Require zero failed records and zero `contents_check.missing`/`extra`. If either check fails, report the decoder limitation and do not present incomplete results as complete.

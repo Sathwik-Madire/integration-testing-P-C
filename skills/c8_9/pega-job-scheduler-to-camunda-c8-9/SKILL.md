@@ -1,7 +1,7 @@
 ---
 name: pega-job-scheduler-to-camunda-c8-9
 description: Converts Pega Job Schedulers, Queue Processors, legacy Agents and Service Levels (SLAs) into Camunda 8 (8.9) equivalents - timer start events with cron or ISO 8601 cycles, job workers, message start events, boundary timers or an external scheduler. Use when migrating or designing scheduled, recurring, delayed or queued background work from Pega to Camunda 8, or when asked what replaces a Pega job scheduler, queue processor or agent in Camunda 8 (Zeebe), even if the user only says "cron job" or "background job".
-compatibility: Python 3.9+ for scripts/schedule_to_camunda.py (standard library only).
+compatibility: Python 3.9+ for scripts/jobsched_c8_9_map.py and scripts/schedule_to_camunda.py (standard library only).
 metadata:
   version: "0.1.0"
   target: "Camunda 8.9"
@@ -11,7 +11,7 @@ metadata:
 
 ## Deterministic converter (use this first)
 
-`tools/c8_9_tools/jobsched_c8_9_map.py parsed/integration-extract.json --out-dir mapped-jobs` (files: `tools/c8_9_tools/jobsched_c8_9_*.py`) writes one
+`python scripts/jobsched_c8_9_map.py parsed/integration-extract.json --out-dir mapped-jobs` (files: `scripts/jobsched_c8_9_*.py`) writes one
 process per Rule-Async-JobScheduler plus `jobscheduler-mapping.json` (field-by-field, unresolved, notes).
 - Daily every N days at HH:MM:SS in an IANA zone -> timer start event whose cycle is a FEEL expression evaluated on
   deployment: `R/<next run in the zone, with [zone]>/P<N>D`. Zeebe adds the period in that zone (wall-clock time kept,
@@ -27,7 +27,7 @@ process per Rule-Async-JobScheduler plus `jobscheduler-mapping.json` (field-by-f
 
 ## Queue Processors (deterministic converter)
 
-`tools/c8_9_tools/queueproc_c8_9_map.py parsed/integration-extract.json --out-dir mapped-queues` (files: `tools/c8_9_tools/queueproc_c8_9_*.py`)
+`../pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_map.py parsed/integration-extract.json --out-dir mapped-queues` (files: `../pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_*.py`)
 writes, per Rule-Async-QueueProcessor, a message-start process (immediate: no wait; delayed: timer catch event until variable
 `processAt`), the worker settings and a field-by-field mapping. Job type `pega.queue.<Name>`; max attempts -> task retries,
 no retries left -> incident (Pega broken queue); initial delay and delay factor -> retry backoff; threads per node -> worker threads.
@@ -44,8 +44,8 @@ Settings to collect from the Pega rule form: recurrence (kind and times), time z
 
 ## Get the input from a Pega archive
 
-If you have a RAP zip and no spec yet, use the shared tool `tools/parser_integration.py` (one copy for all skills, in the package-level `tools/` folder; if it cannot be found, ask the user to copy it next to `skills/` or set `PEGA_CAMUNDA_TOOLS`).
-Run `parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/schedulers.json`.
+If you have a RAP zip and no spec yet, use the shared parser `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`.
+Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/schedulers.json`.
 
 ## Decision table
 

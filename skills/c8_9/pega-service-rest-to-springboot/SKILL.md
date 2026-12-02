@@ -25,8 +25,7 @@ Camunda process per method, waits for its result and answers like the rule's res
 
 ## Workflow
 
-1. **Spec.** Get `integration-extract.json` from `parser_integration.py` (shared tool in `tools/`; locate it with
-   `python ../pega-to-camunda-integration-migration/scripts/locate_tools.py`). Then
+1. **Spec.** Get `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`. Then
    `python scripts/service_rest_spec.py parsed/integration-extract.json --out service-rest-spec.json`.
    Read `unresolved` and `notes` of every service before going on: they list what the archive does not contain.
 2. **Decide with the user** (ask, do not assume): Java package / group id, authentication (`--auth`, see Gotchas), whether callers

@@ -1,6 +1,6 @@
 # RAP binary format: findings ledger
 
-How `tools/extract_pega_rap.py` (the decoder) and `tools/parser_integration.py` (the integration layer on top of it)
+How `scripts/extract_pega_rap.py` (the decoder) and `scripts/parser_integration.py` (the integration layer on top of it)
 read Pega rule bodies. The decoder was written and verified independently of this package; this ledger records what is
 established and what is not. Claims are tagged **Verified** (checked by the decoder's own consistency tests on a real
 export), **Observed** (seen in samples), **Inferred** (best explanation) or **Unknown**. The format is undocumented by
@@ -63,7 +63,7 @@ Type descriptor `@Z:<mode><type><flag>[len]:[class]`. **Verified** modes: `s` sc
 - Secrets exist in the archive (client secrets, SMTP passwords). Treat the raw archive and any `extract_pega_rap.py` XML export as sensitive.
 
 ## 9. Extending the parser
-1. `python tools/parser_integration.py RAP.zip --out-dir out --debug-class Rule-Connect-REST` decodes every record of a class.
+1. `python scripts/parser_integration.py RAP.zip --out-dir out --debug-class Rule-Connect-REST` decodes every record of a class.
 2. Read `properties` (the nested rule tree) in `integration-extract.json`; add a branch in `summarize()` and a row in `CATEGORY`.
 3. Map the new fields in `build_specs()` and re-run `scripts/smoke_test.py`.
-4. For a full, lossless XML export of every rule (decision tables, flows, UI) use `tools/extract_pega_rap.py <rap_folder> <out_dir>` (see its docstring for options).
+4. For a full, lossless XML export of every rule (decision tables, flows, UI) use `scripts/extract_pega_rap.py <rap_folder> <out_dir>` (see its docstring for options).

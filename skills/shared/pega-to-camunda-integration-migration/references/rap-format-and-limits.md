@@ -23,7 +23,7 @@ Counts by class give the integration footprint immediately (e.g. 1 job scheduler
 
 ## 3. Rule bodies: decoded
 Rule bodies are binary but fully decodable: records of `PR7d` sections with a de-duplicated UTF-16 string pool, explicit page and list trees.
-`tools/extract_pega_rap.py` decodes every record and can write each rule as XML; `tools/parser_integration.py` builds on it for the
+`scripts/extract_pega_rap.py` decodes every record and can write each rule as XML; `scripts/parser_integration.py` builds on it for the
 integration classes. The verified layout and open unknowns are in `references/rap-binary-format.md`. Earlier scans for zlib/gzip streams
 and plain ASCII names found nothing because the strings are UTF-16BE.
 Not decodable from the archive: classes absent from it (for example `Rule-Access-Role-Obj` grants and authentication profiles were not exported in the

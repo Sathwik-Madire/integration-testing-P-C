@@ -23,23 +23,17 @@ decision rules (use `anthropic-skills:c7-to-c8-migration-validator` or Camunda's
 
 Full field-level contract: read `references/input-output-contract.md` when producing or validating files.
 
-## Find the tool
+## Scripts
 
-The Pega-archive readers live in the package-level `tools/` folder (outside `skills/`), so every skill shares one copy:
-`tools/parser_integration.py` (main tool), `tools/extract_pega_rap.py` (decoder and full XML export) and
-`tools/extract_rap_inventory.py` (index). Locate them first and use the printed paths as `$TOOLS`:
-
-`python scripts/locate_tools.py --rap <RAP.zip> --out-dir parsed`
-
-It prints `tools_dir`, `parser` and a ready-to-run `command` (searches `<package>/tools`, `PEGA_CAMUNDA_TOOLS`,
-`~/.claude/tools/pega-to-camunda`, `./tools`). If it exits 1, ask the user to copy `tools/` next to `skills/` or set
-`PEGA_CAMUNDA_TOOLS`; do not rewrite the decoder. Tool reference: `tools/README.md`.
+The Pega-archive readers are bundled in this skill's `scripts/` folder:
+`scripts/parser_integration.py` (main tool), `scripts/extract_pega_rap.py` (decoder and full XML export), and
+`scripts/extract_rap_inventory.py` (index). Do not rewrite the decoder.
 
 ## What the two layers give you
 
-1. **Index** (`META-INF/contents.txt`): every rule's class, name, ruleset, timestamp. `$TOOLS/extract_rap_inventory.py` reads it.
+1. **Index** (`META-INF/contents.txt`): every rule's class, name, ruleset, timestamp. `scripts/extract_rap_inventory.py` reads it.
 2. **Rule bodies** (`instances_*.bin`): binary records holding the real settings (schedule times, URLs, hosts, roles).
-   `$TOOLS/parser_integration.py` decodes them with the strictly-verified decoder `extract_pega_rap.py` (same folder):
+   `scripts/parser_integration.py` decodes them with the strictly-verified decoder `scripts/extract_pega_rap.py`:
    every record is decoded into its exact page/list tree and cross-checked against `contents.txt`. The format is undocumented;
    `references/rap-binary-format.md` lists what is verified, inferred and unknown. Read it before trusting a field on a new
    Pega version, and always read `parse-report.json` first.
@@ -47,11 +41,11 @@ It prints `tools_dir`, `parser` and a ready-to-run `command` (searches `<package
 ## Workflow
 
 1. **Decode settings** (secrets are redacted; add `--mask-emails` before sharing outputs):
-   `python -I $TOOLS/parser_integration.py <RAP.zip> --out-dir parsed --strict`
+   `python -I scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`
    Check `parsed/parse-report.json`: `failed` must be 0 and `contents_check` must show `missing: 0, extra: 0`. Exit 4 (`--strict`) means some records failed; exit 5 means the decoded keys disagree with `contents.txt`. Both mean the layout differs from the known one: stop and tell the user.
-   For a lossless XML export of **every** rule (decision tables, flows, UI rules, anything outside the integration set) run `python -I $TOOLS/extract_pega_rap.py <folder holding the *_rules.jar and *_schema.jar> <out_dir>` (options `--only-decisions`, `--omit-null`, `--no-verify`). That XML is **not redacted**: it contains client secrets and credentials, so keep it private.
+   For a lossless XML export of **every** rule (decision tables, flows, UI rules, anything outside the integration set) run `python -I scripts/extract_pega_rap.py <folder holding the *_rules.jar and *_schema.jar> <out_dir>` (options `--only-decisions`, `--omit-null`, `--no-verify`). That XML is **not redacted**: it contains client secrets and credentials, so keep it private.
 2. **Index and plan**:
-   `python -I $TOOLS/extract_rap_inventory.py <RAP.zip> --out inventory.json`
+   `python -I scripts/extract_rap_inventory.py <RAP.zip> --out inventory.json`
    `python scripts/plan_camunda_migration.py inventory.json --out-dir plan --target c8 --details parsed/details.json`
    Items with decoded settings become `ready`; the rest stay `needs-details`. Default scope is every ruleset of the application record; framework workbaskets are counted as out of scope.
 3. **Report** from `plan/MIGRATION_PLAN.md` and `parsed/integration-extract.json`: counts per category, decoded settings, `unresolved` notes, and the low-confidence items first (JMS, MQ, SOAP service, file).
@@ -74,8 +68,8 @@ It prints `tools_dir`, `parser` and a ready-to-run `command` (searches `<package
 
 ## Files
 
-- `tools/` (package level, found with `scripts/locate_tools.py`): `parser_integration.py`, `extract_pega_rap.py` (decoder and full XML exporter, written by a colleague and included unmodified; the parser imports it, so keep the two together), `extract_rap_inventory.py`, `README.md`.
-- `scripts/locate_tools.py`: finds the tools folder; `scripts/plan_camunda_migration.py`: builds the plan. `--help` documents flags and exit codes.
+- `scripts/parser_integration.py`, `scripts/extract_pega_rap.py` (decoder and full XML exporter; the parser imports it, so keep the two together), `scripts/activity_steps.py`, `scripts/extract_rap_inventory.py`.
+- `scripts/plan_camunda_migration.py`: builds the plan (`--help` documents flags and exit codes). `scripts/locate_tools.py`: legacy locator.
 - `assets/mapping.json`: the Pega-class to Camunda mapping table (edit to add rules; longest prefix wins).
 - `assets/rule-details.template.json`: details-file shape.
 - `references/input-output-contract.md`, `references/rap-binary-format.md` (decoder findings), `references/rap-format-and-limits.md`, `references/sources.md`.

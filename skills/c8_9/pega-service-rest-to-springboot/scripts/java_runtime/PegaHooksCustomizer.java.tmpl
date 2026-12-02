@@ -1,0 +1,7 @@
+package __PKG__;
+
+/** Implement this as a Spring bean to register hooks (external activities, connectors, when rules, Queue-For-Processing). */
+@FunctionalInterface
+public interface PegaHooksCustomizer {
+    void customize(PegaHooks hooks);
+}

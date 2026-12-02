@@ -38,7 +38,7 @@ def activity_provider(extract, pkg, used):
     """Converted activity logic (tools/activity_java.py) from an integration-extract.json with activity_logic; None when not asked for."""
     if not extract:
         return None
-    here = [os.environ.get("PEGA_TOOLS"), os.path.join(HERE, "..", "..", "..", "..", "tools"), os.path.join(HERE, "..", "tools")]
+    here = [HERE, os.environ.get("PEGA_TOOLS"), os.path.join(HERE, "..", "..", "..", "..", "tools"), os.path.join(HERE, "..", "tools")]
     tools = next((os.path.normpath(t) for t in here if t and os.path.exists(os.path.join(t, "activity_java.py"))), None)
     if not tools:
         raise SystemExit("error: --activities needs tools/activity_java.py (set PEGA_TOOLS to the tools folder)")

@@ -1,7 +1,7 @@
 ---
 name: pega-queue-processor-to-camunda-c8-9
 description: Converts Pega Queue Processors (Rule-Async-QueueProcessor) into Camunda 8.9 - a message start event fed by a Kafka topic through the Kafka Consumer connector (or by a published message), a timer for delayed processors, and a job worker that keeps the Pega retry schedule, broken queue and requeue. Use when migrating or designing a Pega queue processor, Queue-For-Processing, Run in Background or an agent queue to Camunda 8.9, or when asked how a queue maps to a Kafka start event, even if the user only says "queue" or "background processing".
-compatibility: Python 3.9+ for tools/c8_9_tools/queueproc_c8_9_map.py (standard library only); a Kafka broker and Camunda 8.9 only to run the tests.
+compatibility: Python 3.9+ for scripts/queueproc_c8_9_map.py (standard library only); a Kafka broker and Camunda 8.9 only to run the tests.
 metadata:
   version: "0.1.0"
   target: "Camunda 8.9"
@@ -11,12 +11,12 @@ metadata:
 
 ## Input and output
 
-- **Input:** `integration-extract.json` from `tools/parser_integration.py <RAP.zip> --out-dir parsed` (queue processors, the activities that queue to them, and the activity logic).
+- **Input:** `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed` (queue processors, the activities that queue to them, and the activity logic).
 - **Output per queue processor:** a BPMN process, a worker setting, a field-by-field mapping with units, and the Kafka producer description.
 
 ## Convert
 
-`python tools/c8_9_tools/queueproc_c8_9_map.py parsed/integration-extract.json --out-dir mapped-queues --entry kafka` (default). `--entry message` makes the producer publish a Camunda message instead (no Kafka). Options: `--kafka-bootstrap`, `--kafka-auth`, `--kafka-properties`, `--kafka-topic-prefix`, `--kafka-group-prefix`, `--kafka-dedupe-ttl`, `--strict`.
+`python scripts/queueproc_c8_9_map.py parsed/integration-extract.json --out-dir mapped-queues --entry kafka` (default). `--entry message` makes the producer publish a Camunda message instead (no Kafka). Options: `--kafka-bootstrap`, `--kafka-auth`, `--kafka-properties`, `--kafka-topic-prefix`, `--kafka-group-prefix`, `--kafka-dedupe-ttl`, `--strict`.
 
 Kafka entry (design B: the queue is a topic): per queue one topic (`pega.queue.<Name>`), one explicit consumer group, and the Kafka Consumer connector (template `io.camunda.connectors.inbound.KafkaMessageStart.v1` v7) on the message start event with the message ID expression, an exact activation condition and the result expression. Files: `PegaQueue_<Name>.bpmn`, `queueprocessor-mapping.json`, `worker-config.json`, `producers/<Name>.json`, `kafka_producer.py`, `handlers_stub.py` (+ `handlers.py`, `activities.py` when the archive has the activities).
 
@@ -24,7 +24,7 @@ Mapping: max attempts -> job retries; initial delay and factor -> retry backoff;
 
 ## Run and verify
 
-- Worker: `python tools/c8_9_tools/queueproc_c8_9_worker.py run --config mapped-queues/worker-config.json --handlers mapped-queues/handlers.py` (also `requeue-broken`, and the producer `enqueue`).
+- Worker: `python scripts/queueproc_c8_9_worker.py run --config mapped-queues/worker-config.json --handlers mapped-queues/handlers.py` (also `requeue-broken`, and the producer `enqueue`).
 - Unit tests: `python scripts/c8_9/test_queueproc_c8_9.py`, `python scripts/c8_9/test_queueproc_kafka_c8_9.py`.
 - Live: `python scripts/c8_9/c8run_queueproc_test.py` (message entry) and `python scripts/c8_9/c8run_queueproc_kafka_test.py --kafka-lib <kafka jars> --c8run-dir "C:\Program Files\camunda\c8run"` (Kafka entry: durability while Camunda is down, malformed records, duplicates, retries, broken and requeue, delayed, disabled).
 
@@ -40,4 +40,4 @@ Mapping: max attempts -> job retries; initial delay and factor -> retry backoff;
 ## Files
 
 - `references/queue-processor-behaviour.md`: how Pega queue processors work, the behaviour contract, the Camunda 8.9 designs, field mapping, implicit behaviours, verification, open items.
-- `tools/c8_9_tools/queueproc_c8_9_map.py`, `tools/c8_9_tools/queueproc_c8_9_kafka.py`, `tools/c8_9_tools/queueproc_c8_9_worker.py`, `tools/c8_9_tools/queueproc_c8_9_bpmn.py`.
+- `scripts/queueproc_c8_9_map.py`, `scripts/queueproc_c8_9_kafka.py`, `scripts/queueproc_c8_9_kafka_producer.py`, `scripts/queueproc_c8_9_worker.py`, `scripts/queueproc_c8_9_bpmn.py`, `scripts/activity_py.py`, `scripts/activity_gen.py`, `scripts/activity_steps.py`, `scripts/pega_runtime.py`.

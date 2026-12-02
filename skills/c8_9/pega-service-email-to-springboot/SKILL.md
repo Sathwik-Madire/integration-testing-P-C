@@ -24,8 +24,7 @@ app that polls the same IMAP mailbox, starts a Camunda process per message, wait
 
 ## Workflow
 
-1. **Spec.** Get `integration-extract.json` from `parser_integration.py` (shared tool in `tools/`; locate it with
-   `python ../pega-to-camunda-integration-migration/scripts/locate_tools.py`). Then
+1. **Spec.** Get `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`. Then
    `python scripts/service_email_spec.py parsed/integration-extract.json --out service-email-spec.json`.
    Read `unresolved` and `notes` of every service first.
 2. **Decide with the user** (ask, do not assume): Java package, the reply text per response condition, where the mailbox password comes

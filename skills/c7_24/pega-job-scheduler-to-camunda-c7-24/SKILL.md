@@ -20,8 +20,8 @@ There is no deterministic converter for Camunda 7 in this package: the skill sta
 
 ## Get the input from a Pega archive
 
-If you have a RAP zip and no spec yet, use the shared tool `tools/parser_integration.py` (one copy for all skills, in the package-level `tools/` folder; if it cannot be found, ask the user to copy it next to `skills/` or set `PEGA_CAMUNDA_TOOLS`).
-Run `parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/schedulers.json`.
+If you have a RAP zip and no spec yet, use the shared parser `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py`.
+Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed --strict`, read `parsed/parse-report.json` first, then use `parsed/specs/schedulers.json`.
 
 ## Decision table
 
