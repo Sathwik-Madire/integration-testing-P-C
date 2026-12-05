@@ -1,0 +1,53 @@
+{
+  "skill_name": "pega-service-rest-to-springboot-c7-24",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Migrate the Service-REST rules of this parsed archive to Spring Boot on Camunda 7.24. Consumers must not change their URLs.",
+      "expected_output": "Runs c7_24_service_rest_spec.py then c7_24_gen_springboot.py; the facade serves /PRRestService/<package>/<class>/<uri> (and the API form), calls the engine REST API, and reports unresolved items.",
+      "assertions": [
+        "Uses the deterministic spec and generator, not hand-written controllers",
+        "Reads unresolved and notes of the spec before generating",
+        "Explains that the facade starts the process through POST /engine-rest/process-definition/key/{key}/start and does not embed the engine",
+        "Keeps the Pega URL form and says the /prweb/api form is [unverified] for service rules"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A caller sends a malformed JSON body to the migrated POST service. What happens?",
+      "expected_output": "400 before any process instance is started; Pega's default Mapping Error is 500, the 400 is a migration choice unless the rule's Mapping Error condition states a status.",
+      "assertions": [
+        "States that no process is started for malformed or wrongly typed input",
+        "Mentions the Mapping Error response condition as the override"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The service activity fails in the engine. What does the caller get and how is it retried?",
+      "expected_output": "The external task handler (worker) reports retries-1; with none left an incident exists and the synchronous facade answers 500 (Service Error status if the rule states one); the incident is retried through the engine; a wait timeout is 504 and an engine that is down is 503.",
+      "assertions": [
+        "Distinguishes 500 (incident), 504 (timeout) and 503 (engine not reachable)",
+        "Names the incident and the retries endpoint of the engine",
+        "States that an activity step that cannot be converted fails closed"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The service package is set to Execute asynchronously (queue for execution). How is it migrated?",
+      "expected_output": "202 with the process instance id as pxQueueItemID and a status URL; the status endpoint reports RUNNING, COMPLETED with the response of the rule, FAILED, TERMINATED; unknown id 404.",
+      "assertions": [
+        "Returns an acknowledgement and a status endpoint instead of waiting",
+        "Does not claim Pega's request processor is reproduced"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The service package uses Custom authentication (an authentication service) and requires TLS. What does the generator do?",
+      "expected_output": "Exit 4 for Custom authentication until the user chooses --auth; the TLS requirement and the access group are reported, not carried over.",
+      "assertions": [
+        "Asks the user instead of guessing an authentication scheme",
+        "Reports access group and TLS as notes, not as implemented behaviour"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skill_name": "pega-service-email-to-springboot",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our parsed Pega archive has a Service-Email rule with an Email Listener on a Gmail account. Build the Spring Boot backend that replaces it on Camunda 8.9.",
+      "expected_output": "Runs service_email_spec.py then gen_springboot_email.py, reports the unresolved items (activity logic, when rules, reply text), asks about the reply text and the activity steps, and never puts a password into application.yml.",
+      "assertions": [
+        "Runs scripts/service_email_spec.py and reads its unresolved list",
+        "Runs scripts/gen_springboot_email.py instead of hand-writing the poller",
+        "Uses Spring Boot 4.0.x",
+        "Asks where the reply text and the activity logic come from",
+        "Does not write the mailbox password into a file"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "After the migration the same mail is processed again and again.",
+      "expected_output": "Explains that the poller reads UNSEEN mail and marks processed mail deleted or read; checks the post-process setting and whether a failed message was left unread; does not blame Camunda first.",
+      "assertions": ["Checks pega.email.post-process and the seen flag", "Mentions that failed messages are marked read and logged", "Looks at the app log for the failure"]
+    },
+    {
+      "id": 3,
+      "prompt": "The reply mail is never sent.",
+      "expected_output": "Checks the response condition that matched, the reply text (worker replySubject / replyBody or pega.email.responses), the SMTP settings, and the rule that automatic messages get no reply.",
+      "assertions": ["Checks that the worker returns the boolean of the when rule", "Checks pega.email.responses.<key> text or replySubject / replyBody", "Mentions Auto-Submitted messages and the own-address rule"]
+    },
+    {
+      "id": 4,
+      "prompt": "The Pega account receives with POP3. Generate the project.",
+      "expected_output": "States that the generated poller is IMAP only and reports POP3 as unresolved instead of silently switching protocol.",
+      "assertions": ["Reports the POP3 limitation", "Does not claim the project polls POP3"]
+    }
+  ]
+}

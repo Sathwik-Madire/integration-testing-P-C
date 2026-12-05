@@ -1,0 +1,34 @@
+{
+  "skill_name": "pega-activity-to-code-c7-24",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our queue processor ReconProcessor runs the activity ReconMatch. Make it run on Camunda 7.24 without writing the handler by hand.",
+      "expected_output": "Runs parser_integration.py then queueproc_c7_24_map.py, reports the converted / hook / not_converted counts from activity-conversion.json, explains that the Obj-* steps run against a stand-in store and not the Pega schema, and asks to verify against Pega.",
+      "assertions": [
+        "Runs queueproc_c7_24_map.py and reads activity-conversion.json",
+        "States the converted, hook and not_converted step counts",
+        "Says the store is a stand-in (SQLite documents), not the Pega database schema",
+        "Does not claim the behaviour was compared with a running Pega"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The activity has a Java step and a for-each step. Can the tool convert them?",
+      "expected_output": "Explains that both are reported as not_converted, the generated code raises NotConverted at those steps with the Java source in the message, and asks the user for the intended logic instead of guessing.",
+      "assertions": ["Says Java and for-each steps are not converted", "Says they raise instead of being skipped", "Asks the user for the logic"]
+    },
+    {
+      "id": 3,
+      "prompt": "A step is guarded by the when rule Valid. The generated code fails with NotConverted naming hooks.whens['Valid'].",
+      "expected_output": "Explains that when rules are not in the parser output, so the condition is a hook, and shows registering hooks.whens['Valid'] in user_hooks.py using the rule's real condition.",
+      "assertions": ["Identifies a when-rule hook", "Shows user_hooks.py register(hooks)", "Asks for the when rule's condition"]
+    },
+    {
+      "id": 4,
+      "prompt": "The activity sends mail with Call SendSimpleEmail. Is it converted?",
+      "expected_output": "Says it is a hook (out-of-the-box activity not in the archive), registered in user_hooks.py; the account and correspondence text come from the archive's Data-EmailAccount and Rule-Obj-Corr and are not converted by this skill.",
+      "assertions": ["Labels SendSimpleEmail as a hook", "Does not claim the mail is sent automatically"]
+    }
+  ]
+}

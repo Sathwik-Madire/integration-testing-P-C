@@ -1,0 +1,43 @@
+{
+  "skill_name": "pega-queue-processor-to-camunda-c8-9",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Convert the Pega queue processor ReconProcessor (immediate, 3 attempts, initial delay 1 minute, factor 2) so the queue is a Kafka topic.",
+      "expected_output": "Runs queueproc_c8_9_map.py --entry kafka; one topic and an explicit consumer group per queue; Kafka Consumer connector (io.camunda.connectors.inbound.KafkaMessageStart.v1); retry settings carried over.",
+      "assertions": [
+        "Uses the deterministic converter, not hand-written BPMN",
+        "Keeps the Pega retry schedule: attempts, initial delay and delay factor",
+        "Explains that a record that is not a valid item must not block the queue",
+        "Mentions duplicate handling: message id and dedupe window"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The queue processor is delayed (it has a date time property). How does the item wait?",
+      "expected_output": "A timer on the variable processAt; a producer without processAt means now; never processed early.",
+      "assertions": [
+        "Uses a timer catch event on processAt",
+        "States the producer must send processAt (ISO-8601)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "An item fails all its attempts. What happens, and how do I requeue it?",
+      "expected_output": "Incident (Pega broken queue); the requeue-broken command restores the attempts.",
+      "assertions": [
+        "Names the incident as the broken queue",
+        "Names the requeue-broken command of the worker"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Does the generated queue process every Pega way of queuing an item (Queue-For-Processing, Run in Background, agents)?",
+      "expected_output": "Queue-For-Processing steps are wired to the queue; other ways are listed with their conversion; nothing is claimed beyond the verified contract.",
+      "assertions": [
+        "Lists the ways an item is queued",
+        "Does not claim 100% for anything the contract does not cover"
+      ]
+    }
+  ]
+}

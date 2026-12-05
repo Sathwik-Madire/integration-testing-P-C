@@ -1,0 +1,36 @@
+{
+  "skill_name": "pega-connector-to-camunda-c7-24",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We stay on Camunda 7.24 for now. Map the connectors of this Pega RAP export to Camunda 7.24.",
+      "expected_output": "Runs tools/c7_24_tools/c7_24_map_connectors.py, explains http-connector / soap-http-connector / mail-send / external tasks, lists environment variables, mail-config files and unresolved items.",
+      "assertions": [
+        "Runs tools/c7_24_tools/c7_24_map_connectors.py",
+        "Offers only what a Camunda 7.24 engine can run (Camunda Connect, mail-send, external tasks)",
+        "Mentions that request-config timeouts on 7.24 are Timeout objects handled by the generated script",
+        "Mentions that camunda-platform-7-mail reads one SMTP configuration per engine"
+      ]
+    },
+    {
+      "prompt": "We have a Pega Connect-MQ that sends payment instructions to IBM MQ. What do we use in Camunda 7.24?",
+      "expected_output": "States there is no connector for IBM MQ; proposes an External Task worker with the IBM MQ JMS client.",
+      "assertions": [
+        "Does not claim an IBM MQ connector exists",
+        "Proposes an External Task worker (topic pega.mq.<name>)",
+        "Notes the IBM MQ client JAR must be supplied"
+      ],
+      "id": 2
+    },
+    {
+      "prompt": "Convert the Pega Connect-REST FetchEmployeeDetails (GET https://api.example.com/emp, bearer auth, 30s timeout) to a Camunda 7.24 service task.",
+      "expected_output": "Runs scripts/connector_to_bpmn.py and returns an External Task fragment, or maps it to http-connector.",
+      "assertions": [
+        "Runs scripts/connector_to_bpmn.py",
+        "Produces camunda:type=\"external\" with topic pega.rest.FetchEmployeeDetails",
+        "Tells the user to provide the bearer token through an environment variable or secret store, not in the BPMN"
+      ],
+      "id": 3
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "skill_name": "pega-service-soap-to-springboot",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our parsed Pega archive has a Service-SOAP rule (package ShopSoap, class Orders, method GetOrder). Build the Spring Boot SOAP backend on Camunda 8.9.",
+      "expected_output": "Runs service_soap_spec.py then gen_springboot_soap.py, keeps the Pega endpoint form, tells the user that the SOAP property names were read by structure and must be compared with the rule form, and that the activity logic must be written.",
+      "assertions": [
+        "Runs scripts/service_soap_spec.py and reads its unresolved list",
+        "Runs scripts/gen_springboot_soap.py instead of hand-writing the endpoint",
+        "States that no verified Service-SOAP export was available and asks to compare the spec with the rule form",
+        "Uses Spring Boot 4.0.x with Spring Web Services",
+        "Asks where the activity logic comes from"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A consumer calls an operation that is not in the WSDL and gets HTTP 404 with no SOAP fault. Is the generated service wrong?",
+      "expected_output": "Explains that routing is by the first element of the SOAP Body, an unknown element is a 404 in Spring Web Services, and checks the operation name and namespace the consumer sends.",
+      "assertions": ["Explains payload-root routing", "Checks the operation element name and namespace", "Does not claim Pega returns the same"]
+    },
+    {
+      "id": 3,
+      "prompt": "The Pega rule uses WS-Security and RPC/encoded. Generate the project.",
+      "expected_output": "Reports both as not generated (WS-Security profile, deprecated RPC/encoded), generates document/literal with HTTP-level authentication and asks how consumers authenticate.",
+      "assertions": ["Reports WS-Security as not generated", "Reports RPC/encoded as not generated", "Does not silently drop the security requirement"]
+    },
+    {
+      "id": 4,
+      "prompt": "A decimal result 19.90 arrives at the consumer as 19.9.",
+      "expected_output": "Explains that process variables are JSON numbers and the trailing zero is lost; proposes returning the value as a String variable or formatting it in the worker.",
+      "assertions": ["Identifies JSON number handling in the engine", "Proposes a String variable or formatting in the worker"]
+    }
+  ]
+}

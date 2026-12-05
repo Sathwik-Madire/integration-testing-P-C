@@ -1,0 +1,64 @@
+{
+  "skill_name": "pega-service-email-to-springboot-c7-24",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Migrate the Pega Service-Email rule and its Email Listener from this RAP's integration-extract.json to Camunda 7.24.",
+      "expected_output": "Runs c7_24_service_email_spec.py then c7_24_gen_springboot_email.py --activities; a Spring Boot 3.5 poller project with the listener's folder, latency, max messages, max processing time and threads, a BPMN with a message start event and an external task, and an external task worker.",
+      "assertions": [
+        "Uses the deterministic spec and generator scripts, not hand-written code",
+        "Reads unresolved and notes of the spec before generating",
+        "Mailbox password comes from the environment, never from a file",
+        "Starts the process through the engine REST API (POST /engine-rest/message), not an embedded engine"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The Camunda engine is down for an hour while mail keeps arriving. What happens to the mails?",
+      "expected_output": "Mails stay unread in the mailbox; the poller retries with backoff and acknowledges only after the engine accepted the start; each mail is processed once after the engine returns.",
+      "assertions": [
+        "States that a mail is deleted or marked read only after the engine accepted the start",
+        "Mentions the retry backoff and that nothing is lost",
+        "Mentions IMAP peek so reading does not mark the mail read"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The same email was delivered twice by the mail server. Will two process instances start?",
+      "expected_output": "No: the business key is a hash of the Message-ID, and the poller checks runtime and history instances before starting; both copies are acknowledged.",
+      "assertions": [
+        "Names the business key derived from the Message-ID",
+        "Mentions the runtime plus history duplicate check",
+        "Notes the limit: history cleanup (historyTimeToLive) ends the protection"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "One email in the folder is corrupt (no sender, broken MIME). Will it block the mailbox?",
+      "expected_output": "No: it is copied to the configurable error folder and deleted from the inbox; the other mails are processed.",
+      "assertions": [
+        "Names pega.email.error-folder",
+        "States that malformed mail never blocks later mail"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The listener is Blocked in Pega and the activity has a step that cannot be converted. What does the generated app do?",
+      "expected_output": "Blocked: pega.email.enabled=false, nothing is read or started. Unconvertible step: the external task worker fails closed with an incident, nothing guessed.",
+      "assertions": [
+        "States that a blocked listener starts nothing",
+        "States that an unconvertible step fails closed as an incident",
+        "Does not invent the activity's logic"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Does the poller send the Response-tab reply to the sender like the Camunda 8 version?",
+      "expected_output": "No: the process is started, not awaited; the Response tab is kept in the spec and listed as unresolved; the reply is a task of the process or a hook.",
+      "assertions": [
+        "States that no reply is sent and why",
+        "Lists it as a deviation from the Camunda 8 skill"
+      ]
+    }
+  ]
+}
