@@ -1,9 +1,0 @@
-package @@PKG@@.camunda;
-
-import java.util.List;
-import java.util.Map;
-
-/** Runs the Camunda 7 process (through the engine REST API) that replaces a Pega service activity and returns the requested result variables. */
-public interface ProcessInvoker {
-    Map<String, Object> invoke(String processId, Map<String, Object> variables, List<String> fetchVariables);
-}

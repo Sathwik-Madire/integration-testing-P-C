@@ -1,8 +1,0 @@
-package @@PKG@@.mail;
-
-/** A message no retry can turn into a process start (unreadable MIME, no sender, no content): it goes to the error folder. */
-public class MalformedMailException extends RuntimeException {
-    public MalformedMailException(String message, Throwable cause) {
-        super(message, cause);
-    }
-}
