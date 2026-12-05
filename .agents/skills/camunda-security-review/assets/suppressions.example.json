@@ -1,0 +1,5 @@
+[
+  {"rule": "JW-08", "file": "src/main/java/com/acme/SendMailWorker.java",
+   "reason": "Template engine needs all variables; reviewed by security on 2026-10-01",
+   "approved_by": "security-lead", "expires": "2027-01-15"}
+]

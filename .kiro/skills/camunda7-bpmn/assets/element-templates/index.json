@@ -1,0 +1,50 @@
+{
+  "engine": "camunda7",
+  "templates": [
+    {
+      "id": "orkest.c7.http-connector",
+      "file": "http-connector.json",
+      "optionId": "c7-http-connect",
+      "label": "HTTP request",
+      "plainDescription": "Call a REST or other web service from a service task.",
+      "requirement": "Needs the Camunda Connect library added to the project and switched on in the Camunda 7 engine",
+      "community": false
+    },
+    {
+      "id": "orkest.c7.soap-http-connector",
+      "file": "soap-http-connector.json",
+      "optionId": "c7-soap-connect",
+      "label": "SOAP web service",
+      "plainDescription": "Call a SOAP web service over HTTP from a service task.",
+      "requirement": "Needs the Camunda Connect library added to the project and switched on in the Camunda 7 engine",
+      "community": false
+    },
+    {
+      "id": "orkest.c7.mail-send",
+      "file": "mail-send.json",
+      "optionId": "c7-mail",
+      "label": "Send email",
+      "plainDescription": "Send an email from a send task.",
+      "requirement": "Needs Java 17, Camunda 7.20 or later and the community mail extension added to the project (it is not maintained by Camunda)",
+      "community": true
+    },
+    {
+      "id": "orkest.c7.mail-poll",
+      "file": "mail-poll.json",
+      "optionId": "c7-mail",
+      "label": "Read emails",
+      "plainDescription": "Read emails from a mailbox folder.",
+      "requirement": "Needs Java 17, Camunda 7.20 or later and the community mail extension added to the project (it is not maintained by Camunda)",
+      "community": true
+    },
+    {
+      "id": "orkest.c7.mail-delete",
+      "file": "mail-delete.json",
+      "optionId": "c7-mail",
+      "label": "Delete emails",
+      "plainDescription": "Delete emails from a mailbox folder.",
+      "requirement": "Needs Java 17, Camunda 7.20 or later and the community mail extension added to the project (it is not maintained by Camunda)",
+      "community": true
+    }
+  ]
+}

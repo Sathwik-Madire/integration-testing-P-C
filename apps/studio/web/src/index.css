@@ -1,0 +1,518 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+
+/*
+ * Theme: warm editorial (after the Hello Greeting reference). Cream ground, white surfaces drawn with soft warm
+ * hairlines, espresso ink, one orange accent for the course and the single thing a person can act on; green, amber and
+ * red only as state marks (always with a shape and a word). Documents and diagrams sit on a white plate.
+ * No purple anywhere. Body text pairs were chosen for WCAG AA (ink on ground 14:1, haze on ground 5.4:1).
+ */
+:root {
+  --ground: #f7f7f4;
+  --surface: #ffffff;
+  --raised: #eeede6;
+  --rule: #e4e0dd;
+  --control: #d4cdc7;
+  --ink: #251f19;
+  --haze: #68615a;
+  --course: #9e5208;
+  --course-hover: #834305;
+  --course-ink: #ffffff;
+  --buoy: #2e7a4b;
+  --lantern: #8f6400;
+  --reef: #c03a26;
+  --plate: #ffffff;
+  --plate-ink: #251f19;
+  --plate-haze: #68615a;
+  --plate-rule: #e4e0dd;
+  --plate-course: #834305;
+  --scroll-thumb: #d6cfc7;
+  --scroll-thumb-hover: #948b81;
+  --shadow-pop: 0 1px 2px rgb(37 31 25 / 0.05), 0 12px 32px -8px rgb(37 31 25 / 0.16);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+section.bg-surface,
+aside.bg-surface,
+div[role='group'].bg-surface {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings and the wordmark use the display face, tightened like the reference. */
+@layer base {
+  h1, h2, h3 {
+    font-family: 'IBM Plex Sans', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .font-display { font-family: 'IBM Plex Sans', 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+  button:not(:disabled):active { transform: scale(0.98); }
+  button, a, summary, select, input, textarea { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+}
+
+::selection {
+  background: var(--course);
+  color: var(--course-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--course);
+}
+
+:focus-visible {
+  outline: 2px solid var(--course);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.plate :focus-visible {
+  outline-color: var(--plate-course);
+}
+
+/* Scrollbars: a slim rounded thumb floating in a transparent track. Chromium/Safari use ::-webkit-scrollbar;
+   Firefox gets the standard properties (Chromium 121+ ignores the webkit rules once scrollbar-color is set, hence @supports). */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  min-height: 40px;
+  transition: background-color 160ms;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+::-webkit-scrollbar-thumb:active { background-color: var(--haze); }
+
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
+
+/* ---------- Motion: subtle, and off for people who ask for less ---------- */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* A page enters when the route changes (the wrapper is keyed by route in App.tsx). */
+.page-enter { animation: page-in 420ms var(--ease-out) both; }
+/* Chat and Outputs fade up each time they are shown. */
+.panel-enter { animation: panel-in 320ms var(--ease-out) both; }
+/* List rows and cards settle in, staggered by position. */
+tbody tr, ol > li, ul[role='listbox'] { animation: fade-in 320ms var(--ease-out) both; }
+ul[role='listbox'] { animation: pop-in 180ms var(--ease-out) both; transform-origin: top; box-shadow: var(--shadow-pop); }
+tbody tr:nth-child(2) { animation-delay: 30ms; } tbody tr:nth-child(3) { animation-delay: 60ms; } tbody tr:nth-child(4) { animation-delay: 90ms; } tbody tr:nth-child(n+5) { animation-delay: 120ms; }
+dialog[open] { animation: pop-in 220ms var(--ease-out) both; }
+dialog::backdrop { background: rgb(37 31 25 / 0.35); backdrop-filter: blur(2px); animation: fade-in 220ms both; }
+
+/* Motion is also feedback: the course draws itself when a stage completes. */
+.course-leg {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 700ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* Rendered Markdown on the plate: real hierarchy; tables and code fill the width, paragraphs and lists stop at a readable line. */
+.prose-plate {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--plate-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* Headings sit one level below the page's own h1 (see Markdown.tsx): a document title is an h2. */
+.prose-plate h2,
+.prose-plate h3,
+.prose-plate h4 {
+  font-weight: 650;
+  line-height: 1.25;
+  margin: 1.6em 0 0.5em;
+}
+
+.prose-plate h2 {
+  font-size: clamp(1.15rem, 0.9rem + 1.2vw, 1.5rem);
+}
+
+.prose-plate > h2:first-child {
+  margin-top: 0;
+}
+
+.prose-plate h3 {
+  font-size: 1.2rem;
+}
+
+.prose-plate h4 {
+  font-size: 1.05rem;
+}
+
+.prose-plate p,
+.prose-plate ul,
+.prose-plate ol {
+  margin: 0.75em 0;
+}
+
+.prose-plate ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+
+.prose-plate ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.prose-plate a {
+  color: var(--plate-course);
+  text-underline-offset: 3px;
+}
+
+.prose-plate code {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: 0.85em;
+}
+
+.prose-plate .md-code-wrap,
+.prose-plate .md-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1em 0;
+  border-radius: 4px;
+  /* Shadows on the edge that has more to scroll to: a visible hint, with no extra markup. */
+  background:
+    linear-gradient(to right, var(--plate-rule) 30%, transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--plate-rule) 30%, transparent) right center / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.28), transparent) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.28), transparent) right center / 10px 100% no-repeat scroll;
+}
+
+.prose-plate .md-table-wrap {
+  background:
+    linear-gradient(to right, var(--plate) 30%, transparent) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--plate) 30%, transparent) right center / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.2), transparent) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.2), transparent) right center / 10px 100% no-repeat scroll;
+}
+
+.prose-plate pre {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  tab-size: 2;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.prose-plate pre code {
+  font-size: inherit;
+  font-variant-ligatures: none;
+}
+
+.prose-plate table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+/*
+ * Words in a table are never cut in the middle. The document area allows a break anywhere (right for a long unbroken string in a paragraph), but
+ * `anywhere` also lets a column shrink to one letter, so cells use `break-word`: a column is never narrower than its longest word, and a table
+ * wider than the page scrolls inside its own box instead. Same rule for tables in the chat.
+ */
+.prose-plate th,
+.prose-plate td,
+.prose-chat th,
+.prose-chat td {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.prose-plate td code,
+.prose-plate th code {
+  overflow-wrap: break-word;
+}
+
+.prose-plate th,
+.prose-plate td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--plate-rule);
+  vertical-align: top;
+}
+
+.prose-plate th {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--plate-rule) 45%, transparent);
+}
+
+.prose-plate tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--plate-rule) 18%, transparent);
+}
+
+.prose-plate blockquote {
+  margin: 1em 0;
+  padding-left: 1rem;
+  color: var(--plate-haze);
+}
+
+/* The same Markdown inside the dark conversation. A table wider than the chat scrolls inside its own box. */
+.prose-chat .md-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+
+.prose-chat table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.prose-chat th,
+.prose-chat td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.prose-chat {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.prose-chat p,
+.prose-chat ul,
+.prose-chat ol {
+  margin: 0.5em 0;
+}
+
+.prose-chat ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+
+.prose-chat ol {
+  list-style: decimal;
+  padding-left: 1.3em;
+}
+
+.prose-chat > :first-child {
+  margin-top: 0;
+}
+
+.prose-chat > :last-child {
+  margin-bottom: 0;
+}
+
+.prose-chat code {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+  font-size: 0.85em;
+}
+
+/*
+ * The generated-code explorer is an editor, so it has an editor's own palette (VS Code Dark+ and Light+ in spirit)
+ * rather than the app's. Everything is a variable here; change a value and the whole explorer follows. It also
+ * redirects the plate variables, so shared pieces inside it (empty states, loading bars) take the editor colours.
+ * Text colours were checked at 4.5:1 or better on the surface they sit on (web/src/lib/codeTheme.test.ts).
+ */
+.code-theme {
+  --code-bg: #1e1e1e;
+  --code-side: #252526;
+  --code-bar: #252526;
+  --code-tab: #2d2d2d;
+  --code-hover: #2a2d2e;
+  --code-sel: #37373d;
+  --code-select: #264f78;
+  --code-border: #3c3c3c;
+  --code-scroll: #5a5a5a;
+  --code-fg: #d4d4d4;
+  --code-muted: #a8a8a8;
+  --code-accent: #3794ff;
+  --code-new: #73c991;
+  --code-keyword: #569cd6;
+  --code-string: #ce9178;
+  --code-number: #b5cea8;
+  --code-comment: #7ca668;
+  --code-function: #dcdcaa;
+  --code-type: #4ec9b0;
+  --code-tag: #569cd6;
+  --code-attr: #9cdcfe;
+  --code-punct: #b3b3b3;
+  --code-variable: #4fc1ff;
+  --code-icon-folder: #dcb67a;
+  --code-icon-code: #75beff;
+  --code-icon-json: #cbcb41;
+  --code-icon-text: #a9b1ba;
+  --code-icon-config: #e5a35c;
+  --code-icon-image: #5fbfa6;
+  --code-icon-file: #9d9d9d;
+  --plate: var(--code-bg);
+  --plate-ink: var(--code-fg);
+  --plate-haze: var(--code-muted);
+  --plate-rule: var(--code-border);
+  --plate-course: var(--code-accent);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  color-scheme: dark;
+}
+
+.code-theme[data-mode='light'] {
+  --code-bg: #ffffff;
+  --code-side: #f3f3f3;
+  --code-bar: #f3f3f3;
+  --code-tab: #ececec;
+  --code-hover: #e8e8e8;
+  --code-sel: #e4e6f1;
+  --code-select: #add6ff;
+  --code-border: #d4d4d4;
+  --code-scroll: #b0b0b0;
+  --code-fg: #1f1f1f;
+  --code-muted: #636363;
+  --code-accent: #005fb8;
+  --code-new: #2d7a3f;
+  --code-keyword: #0000ff;
+  --code-string: #a31515;
+  --code-number: #087f55;
+  --code-comment: #007400;
+  --code-function: #795e26;
+  --code-type: #267f99;
+  --code-tag: #800000;
+  --code-attr: #c40000;
+  --code-punct: #555555;
+  --code-variable: #001080;
+  --code-icon-folder: #a9680f;
+  --code-icon-code: #0b6fcc;
+  --code-icon-json: #8a7a00;
+  --code-icon-text: #636363;
+  --code-icon-config: #a8560a;
+  --code-icon-image: #2f7d6b;
+  --code-icon-file: #636363;
+  color-scheme: light;
+}
+
+.code-theme {
+  --scroll-thumb: var(--code-scroll);
+  --scroll-thumb-hover: #7a7a7a;
+}
+
+.code-theme ::selection {
+  background: var(--code-select);
+  color: inherit;
+}
+
+.code-theme :focus-visible {
+  outline-color: var(--code-accent);
+}
+
+.code-theme .tok-keyword { color: var(--code-keyword); }
+.code-theme .tok-string { color: var(--code-string); }
+.code-theme .tok-number { color: var(--code-number); }
+.code-theme .tok-comment { color: var(--code-comment); }
+.code-theme .tok-function { color: var(--code-function); }
+.code-theme .tok-type { color: var(--code-type); }
+.code-theme .tok-tag { color: var(--code-tag); }
+.code-theme .tok-attr { color: var(--code-attr); }
+.code-theme .tok-punct { color: var(--code-punct); }
+.code-theme .tok-variable { color: var(--code-variable); }
+
+.code-theme .icon-folder { color: var(--code-icon-folder); }
+.code-theme .icon-code { color: var(--code-icon-code); }
+.code-theme .icon-json { color: var(--code-icon-json); }
+.code-theme .icon-text { color: var(--code-icon-text); }
+.code-theme .icon-config { color: var(--code-icon-config); }
+.code-theme .icon-image { color: var(--code-icon-image); }
+.code-theme .icon-file { color: var(--code-icon-file); }
+
+/* Switching theme is an instant swap; only the colour of hovered rows and buttons eases, and not for people who ask for less motion. */
+.code-theme .code-ease {
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-theme .code-ease {
+    transition: none;
+  }
+}
+
+/* The step chosen on the build map: a heavy outline in the plate's course colour, drawn over the task's own stroke. */
+.bm-selected .djs-visual > rect,
+.bm-selected .djs-visual > circle,
+.bm-selected .djs-visual > polygon {
+  stroke: var(--plate-course) !important;
+  stroke-width: 4px !important;
+}
+
+/* The small "how it runs" label under a Camunda 7 step in the diagram (connector, delegate, external task). */
+.impl-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--plate-haze);
+  border-radius: 8px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* The build map's frame is a container so the step card can answer to its own width. */
+.bm-frame {
+  container-type: inline-size;
+}
+
+/* The decision table drawer: dmn-js draws its own light table; it takes Studio's type and ink. */
+.dmn-viewer .dmn-decision-table-container,
+.dmn-viewer .dmn-literal-expression-container {
+  font-family: inherit;
+  color: var(--plate-ink);
+}
+
+/* Tailwind 4 leaves buttons with the arrow cursor. Anything that can be pressed shows the hand; a disabled control keeps its own
+   not-allowed cursor from the shared control styles. In the base layer, so any utility class still wins. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Printing the guide: the app shell fixes its height and scrolls inside, which would print one screenful; let the page flow. */
+@media print {
+  html, body, #root, #root > div, #main, #main > div { height: auto !important; overflow: visible !important; }
+  body { background: #fff; }
+}

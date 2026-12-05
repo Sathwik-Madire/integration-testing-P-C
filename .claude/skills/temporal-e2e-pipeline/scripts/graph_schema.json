@@ -1,0 +1,565 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Temporal BRD Knowledge Graph — Schema v1.0",
+  "description": "Domain-neutral JSON Schema for the Temporal requirements graph (req-graph) and the project design decisions (design-bindings). Node types model Temporal primitives, never a business domain.",
+
+  "definitions": {
+
+    "sourceRef": {
+      "type": "object",
+      "description": "Provenance pointer to the source document fragment that justified an extraction.",
+      "required": ["ref", "fragment", "confidence", "extractionModel", "extractionModelVersion", "promptVersion"],
+      "properties": {
+        "ref":                   { "type": "string", "description": "Source id from meta.sources[].id" },
+        "page":                  { "type": ["integer", "null"] },
+        "line":                  { "type": ["integer", "null"] },
+        "bbox": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 }
+          ]
+        },
+        "fragment":              { "type": "string", "minLength": 1, "description": "Exact source excerpt used as extraction evidence." },
+        "confidence":            { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "extractionModel":       { "type": "string" },
+        "extractionModelVersion":{ "type": "string" },
+        "promptVersion":         { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "sources":          { "type": "array", "items": { "$ref": "#/definitions/sourceRef" }, "minItems": 1 },
+    "idList":           { "type": "array", "items": { "type": "string" } },
+    "relationshipEnum": { "type": "string", "enum": ["clean", "duplicate", "corroborating", "conflicting"] },
+    "resolutionStatusEnum": { "type": "string", "pattern": "^(clean|unresolved|unverified|resolved-by:[A-Za-z0-9_-]+)$" },
+    "aiTierEnum":       { "type": "string", "enum": ["full-agent", "llm-tool-call", "none"] },
+
+    "openItem": {
+      "type": "object",
+      "required": ["text", "severity"],
+      "properties": {
+        "text":     { "type": "string" },
+        "severity": { "type": "string", "enum": ["blocking", "informational"] }
+      },
+      "additionalProperties": false
+    },
+
+    "actorNode": {
+      "type": "object",
+      "required": ["id", "type", "label", "actorKind", "sourceTerms", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^A[0-9]+$" },
+        "type":             { "type": "string", "enum": ["actor"] },
+        "label":            { "type": "string" },
+        "actorKind":        { "type": "string", "enum": ["human", "internal-system", "external-system", "ai-agent"] },
+        "sourceTerms":      { "type": "array", "items": { "type": "string" } },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "stepNode": {
+      "type": "object",
+      "required": ["id", "type", "seq", "summary", "actors", "rules", "openItems", "executionShape", "requiresHuman", "longRunning", "aiTier", "aiTierRationale", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^R[0-9]+$" },
+        "type":             { "type": "string", "enum": ["step"] },
+        "seq":              { "type": "integer", "minimum": 1 },
+        "summary":          { "type": "string" },
+        "actors":           { "$ref": "#/definitions/idList" },
+        "rules":            { "type": "array", "items": { "type": "string" } },
+        "openItems":        { "type": "array", "items": { "$ref": "#/definitions/openItem" } },
+        "executionShape":   { "type": "string", "enum": ["single", "sequential", "parallel-fanout", "loop", "child-workflow"],
+                              "description": "How the step executes: one unit, an ordered group, concurrent branches, a repeated body, or an independent child workflow." },
+        "requiresHuman":    { "type": "boolean", "description": "The step cannot complete without a human decision or input." },
+        "longRunning":      { "type": "boolean", "description": "The step can outlive a deployment (days or longer) or loops without bound." },
+        "aiTier":           { "$ref": "#/definitions/aiTierEnum" },
+        "aiTierRationale":  { "type": "string" },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "activityNode": {
+      "type": "object",
+      "description": "A unit of non-deterministic work (I/O, side effect, external call) that must run as a Temporal Activity.",
+      "required": ["id", "type", "label", "targetSystem", "sideEffect", "executionHint", "idempotencyRequired", "timeoutHint", "retryHint", "taskQueueHint", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":                  { "type": "string", "pattern": "^ACT[0-9]+$" },
+        "type":                { "type": "string", "enum": ["activity"] },
+        "label":               { "type": "string" },
+        "targetSystem":        { "type": "string", "description": "System or resource the activity talks to; empty when internal." },
+        "sideEffect":          { "type": "string", "enum": ["none", "read", "write", "external-call"] },
+        "executionHint":       { "type": "string", "enum": ["normal", "local"], "description": "local only for short, side-effect-light work." },
+        "idempotencyRequired": { "type": "boolean" },
+        "timeoutHint":         { "type": "string", "description": "Duration stated or implied by the source (e.g. '30s'); empty when absent." },
+        "retryHint":           { "type": "string", "enum": ["retry-transient", "no-retry", "unspecified"] },
+        "taskQueueHint":       { "type": "string", "description": "Task queue or worker pool the source requires; empty when unspecified." },
+        "sources":             { "$ref": "#/definitions/sources" },
+        "relationship":        { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":        { "$ref": "#/definitions/idList" },
+        "resolutionStatus":    { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "interactionNode": {
+      "type": "object",
+      "description": "An external touchpoint into a running workflow: Signal (async event), Query (read state), Update (validated synchronous change).",
+      "required": ["id", "type", "label", "interactionKind", "actors", "payloadHint", "returnHint", "validationRequired", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":                 { "type": "string", "pattern": "^INT[0-9]+$" },
+        "type":               { "type": "string", "enum": ["interaction"] },
+        "label":              { "type": "string" },
+        "interactionKind":    { "type": "string", "enum": ["signal", "query", "update"] },
+        "actors":             { "$ref": "#/definitions/idList" },
+        "payloadHint":        { "type": "string" },
+        "returnHint":         { "type": "string" },
+        "validationRequired": { "type": "boolean", "description": "Input must be validated before it is accepted (implies Update rather than Signal)." },
+        "sources":            { "$ref": "#/definitions/sources" },
+        "relationship":       { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":       { "$ref": "#/definitions/idList" },
+        "resolutionStatus":   { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "timerNode": {
+      "type": "object",
+      "description": "A time-based requirement: delay, deadline, SLA, reminder, activity timeout or recurring schedule.",
+      "required": ["id", "type", "label", "timerKind", "durationHint", "scheduleHint", "onExpiry", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^TMR[0-9]+$" },
+        "type":             { "type": "string", "enum": ["timer"] },
+        "label":            { "type": "string" },
+        "timerKind":        { "type": "string", "enum": ["delay", "deadline", "sla", "reminder", "timeout", "schedule"] },
+        "durationHint":     { "type": "string", "description": "Stated duration (e.g. '3 days'); empty for schedules." },
+        "scheduleHint":     { "type": "string", "description": "Cron expression or recurrence in words; empty for non-schedules." },
+        "onExpiry":         { "type": "string", "description": "What must happen when the time elapses; empty when unstated." },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "compensationNode": {
+      "type": "object",
+      "description": "A saga compensation: the undo action required when a later step fails.",
+      "required": ["id", "type", "label", "compensates", "trigger", "order", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^SAGA[0-9]+$" },
+        "type":             { "type": "string", "enum": ["compensation"] },
+        "label":            { "type": "string" },
+        "compensates":      { "$ref": "#/definitions/idList", "description": "Activity node ids this compensation undoes." },
+        "trigger":          { "type": "string", "description": "Failure condition that triggers compensation." },
+        "order":            { "type": "string", "enum": ["reverse", "parallel", "custom"] },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "decisionNode": {
+      "type": "object",
+      "description": "A branching rule. The classification decides where it lives in a Temporal design.",
+      "required": ["id", "type", "label", "classification", "classificationReason", "inputs", "outputs", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":                   { "type": "string", "pattern": "^D[0-9]+$" },
+        "type":                 { "type": "string", "enum": ["decision"] },
+        "label":                { "type": "string" },
+        "classification":       { "type": "string",
+                                  "enum": ["deterministic-function", "rules-activity", "external-rules-engine", "human-judgment", "blocked"],
+                                  "description": "deterministic-function: pure code in the workflow. rules-activity: needs data lookup, so an activity. external-rules-engine: owned by another system. human-judgment: a Signal or Update. blocked: rules not enumerated in the source." },
+        "classificationReason": { "type": "string" },
+        "inputs":               { "type": "array", "items": { "type": "string" } },
+        "outputs":              { "type": "array", "items": { "type": "string" } },
+        "sources":              { "$ref": "#/definitions/sources" },
+        "relationship":         { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":         { "$ref": "#/definitions/idList" },
+        "resolutionStatus":     { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "entityNode": {
+      "type": "object",
+      "description": "A business record the source requires to be persisted beyond workflow event history.",
+      "required": ["id", "type", "label", "fields", "lifecycle", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^ENT[0-9]+$" },
+        "type":             { "type": "string", "enum": ["entity"] },
+        "label":            { "type": "string" },
+        "fields":           { "type": "array", "items": { "type": "string" } },
+        "lifecycle":        { "type": "string", "description": "Create/update/retention behaviour stated by the source; empty when unstated." },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "openQuestionNode": {
+      "type": "object",
+      "required": ["id", "type", "text", "severity", "sources", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^Q[0-9]+$" },
+        "type":             { "type": "string", "enum": ["open-question"] },
+        "text":             { "type": "string" },
+        "severity":         { "type": "string", "enum": ["blocking", "informational"] },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "rel"],
+      "properties": {
+        "from": { "type": "string" },
+        "to":   { "type": "string" },
+        "rel":  { "type": "string", "enum": [
+          "performed-by", "executes-activity", "handled-by-interaction", "has-timer",
+          "compensated-by", "requires-decision", "persists-entity", "has-open-question",
+          "input-from", "depends-on", "conflicts-with", "corroborates"
+        ]}
+      },
+      "additionalProperties": false
+    },
+
+    "capabilityFlags": {
+      "type": "object",
+      "required": [
+        "has.activities", "has.localActivities", "has.childWorkflows", "has.signals", "has.queries",
+        "has.updates", "has.timers", "has.schedules", "has.sagaCompensation", "has.humanInTheLoop",
+        "has.aiAgentSubprocess", "has.persistence", "has.multiTaskQueue", "has.versioning"
+      ],
+      "properties": {
+        "has.activities":        { "type": "boolean" },
+        "has.localActivities":   { "type": "boolean" },
+        "has.childWorkflows":    { "type": "boolean" },
+        "has.signals":           { "type": "boolean" },
+        "has.queries":           { "type": "boolean" },
+        "has.updates":           { "type": "boolean" },
+        "has.timers":            { "type": "boolean" },
+        "has.schedules":         { "type": "boolean" },
+        "has.sagaCompensation":  { "type": "boolean" },
+        "has.humanInTheLoop":    { "type": "boolean" },
+        "has.aiAgentSubprocess": { "type": "boolean" },
+        "has.persistence":       { "type": "boolean" },
+        "has.multiTaskQueue":    { "type": "boolean" },
+        "has.versioning":        { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+
+    "reqGraph": {
+      "type": "object",
+      "required": ["meta", "nodes", "edges", "aiHints", "capabilityFlags"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["schemaVersion", "engine", "slug", "sources", "graphVersion", "lastModified"],
+          "properties": {
+            "schemaVersion": { "type": "string", "enum": ["1.0"] },
+            "engine":        { "type": "string", "enum": ["temporal"] },
+            "slug":          { "type": "string" },
+            "projectName":   { "type": "string", "minLength": 1 },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "file", "sha256", "extractedAt", "extractionModel", "extractionModelVersion", "promptVersion"],
+                "properties": {
+                  "id":                    { "type": "string" },
+                  "file":                  { "type": "string" },
+                  "sha256":                { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                  "pages":                 { "type": "string" },
+                  "extractedAt":           { "type": "string", "format": "date-time" },
+                  "extractionModel":       { "type": "string" },
+                  "extractionModelVersion":{ "type": "string" },
+                  "promptVersion":         { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            },
+            "graphVersion": { "type": "integer", "minimum": 1 },
+            "lastModified": { "type": "string", "format": "date-time" }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/actorNode" },
+              { "$ref": "#/definitions/stepNode" },
+              { "$ref": "#/definitions/activityNode" },
+              { "$ref": "#/definitions/interactionNode" },
+              { "$ref": "#/definitions/timerNode" },
+              { "$ref": "#/definitions/compensationNode" },
+              { "$ref": "#/definitions/decisionNode" },
+              { "$ref": "#/definitions/entityNode" },
+              { "$ref": "#/definitions/openQuestionNode" }
+            ]
+          }
+        },
+        "edges":   { "type": "array", "items": { "$ref": "#/definitions/edge" } },
+        "aiHints": {
+          "type": "object",
+          "required": ["tier", "rationale", "evidenceNodes"],
+          "properties": {
+            "tier":          { "$ref": "#/definitions/aiTierEnum" },
+            "rationale":     { "type": "string" },
+            "evidenceNodes": { "$ref": "#/definitions/idList" }
+          },
+          "additionalProperties": false
+        },
+        "capabilityFlags": { "$ref": "#/definitions/capabilityFlags" }
+      },
+      "additionalProperties": false
+    },
+
+    "retryPolicy": {
+      "type": "object",
+      "properties": {
+        "initialInterval":        { "type": "string" },
+        "backoffCoefficient":     { "type": "number", "minimum": 1 },
+        "maximumInterval":        { "type": "string" },
+        "maximumAttempts":        { "type": "integer", "minimum": 0 },
+        "nonRetryableErrorTypes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+
+    "designBindings": {
+      "type": "object",
+      "required": ["meta", "workflowBindings", "activityBindings", "interactionBindings", "stepBindings", "openQuestionResolutions", "capabilityOverrides", "testScenarios"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["schemaVersion", "engine", "slug", "reqGraphVersion", "lastModified"],
+          "properties": {
+            "schemaVersion":   { "type": "string", "enum": ["1.0"] },
+            "engine":          { "type": "string", "enum": ["temporal"] },
+            "slug":            { "type": "string" },
+            "projectName":     { "type": "string", "minLength": 1 },
+            "reqGraphVersion": { "type": "integer", "minimum": 1 },
+            "targetSDK":       { "type": "string", "enum": ["typescript", "python", "java", "go", ""] },
+            "lastModified":    { "type": "string", "format": "date-time" }
+          }
+        },
+
+        "workflowBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["workflowType", "workflowId", "taskQueue", "inputInterface", "returnInterface", "isChildWorkflow", "sourceFile"],
+            "properties": {
+              "workflowType":        { "type": "string" },
+              "workflowId":          { "type": "string", "description": "Business-scoped id pattern, e.g. 'order-${orderId}'." },
+              "taskQueue":           { "type": "string" },
+              "inputInterface":      { "type": "string" },
+              "returnInterface":     { "type": "string" },
+              "isChildWorkflow":     { "type": "boolean" },
+              "parentWorkflowType":  { "type": "string" },
+              "stepNodeIds":         { "$ref": "#/definitions/idList" },
+              "sourceFile":          { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "activityBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["activityNodeId", "activityType", "taskQueue", "isLocalActivity", "retryPolicy", "status", "sourceFile", "decisionRationale"],
+            "properties": {
+              "activityNodeId":         { "type": "string" },
+              "activityType":           { "type": "string" },
+              "taskQueue":              { "type": "string" },
+              "startToCloseTimeout":    { "type": "string" },
+              "scheduleToCloseTimeout": { "type": "string" },
+              "scheduleToStartTimeout": { "type": "string" },
+              "heartbeatTimeout":       { "type": "string" },
+              "retryPolicy":            { "$ref": "#/definitions/retryPolicy" },
+              "isLocalActivity":        { "type": "boolean" },
+              "idempotencyKey":         { "type": "string" },
+              "status":                 { "type": "string", "enum": ["bound", "pending-user-input"] },
+              "sourceFile":             { "type": "string" },
+              "decisionRationale":      { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "interactionBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["interactionNodeId", "name", "kind", "payloadType", "returnType", "handlerFunction"],
+            "properties": {
+              "interactionNodeId": { "type": "string" },
+              "name":              { "type": "string" },
+              "kind":              { "type": "string", "enum": ["signal", "query", "update"] },
+              "workflowType":      { "type": "string" },
+              "payloadType":       { "type": "string" },
+              "returnType":        { "type": "string" },
+              "handlerFunction":   { "type": "string" },
+              "validatorFunction": { "type": "string", "description": "Update validator, when kind is update." }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "timerBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["timerNodeId", "mechanism", "workflowType"],
+            "properties": {
+              "timerNodeId":  { "type": "string" },
+              "mechanism":    { "type": "string", "enum": ["sleep", "condition-timeout", "activity-timeout", "schedule"] },
+              "workflowType": { "type": "string" },
+              "duration":     { "type": "string" },
+              "cron":         { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "compensationBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["compensationNodeId", "compensatesActivityNodeIds", "compensationActivityType"],
+            "properties": {
+              "compensationNodeId":         { "type": "string" },
+              "compensatesActivityNodeIds": { "$ref": "#/definitions/idList" },
+              "compensationActivityType":   { "type": "string" },
+              "order":                      { "type": "string", "enum": ["reverse", "parallel", "custom"] }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "entityBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["entityNodeId", "table"],
+            "properties": {
+              "entityNodeId":  { "type": "string" },
+              "table":         { "type": "string" },
+              "migrationFile": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "stepBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stepNodeId", "implementationType", "boundTarget", "status"],
+            "properties": {
+              "stepNodeId":         { "type": "string" },
+              "implementationType": { "type": "string", "enum": ["workflow-logic", "activity", "signal", "query", "update", "timer", "child-workflow", "compensation"] },
+              "boundTarget":        { "type": "string", "description": "Workflow, activity or handler that implements the step." },
+              "status":             { "type": "string", "enum": ["bound", "pending-user-input"] },
+              "notes":              { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "openQuestionResolutions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["questionNodeId", "resolution", "kind", "resolvedAt", "resolvedBy"],
+            "properties": {
+              "questionNodeId": { "type": "string" },
+              "resolution":     { "type": "string" },
+              "kind":           { "type": "string", "enum": ["answered", "assumption", "deferred"] },
+              "resolvedAt":     { "type": "string" },
+              "resolvedBy":     { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "llm": {
+          "type": "object",
+          "description": "Model-provider failover. Names only: providers are in order (entry 0 is the primary), secretName is the NAME of an environment variable, never a key. exhaustedWait is how long the workflow waits when every provider is out of quota; maxWaitCycles 0 means keep waiting for ever.",
+          "required": ["providers", "exhaustedWait", "maxWaitCycles"],
+          "properties": {
+            "providers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["provider", "model", "secretName"],
+                "properties": {
+                  "provider":   { "type": "string", "minLength": 1 },
+                  "model":      { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$" },
+                  "secretName": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$" },
+                  "baseUrl":    { "type": "string", "pattern": "^https?://[^/?#@ ]+(/[^?# ]*)?$" }
+                },
+                "additionalProperties": false
+              }
+            },
+            "exhaustedWait": { "type": "string", "pattern": "^P(?=\\d|T\\d)(\\d+D)?(T(\\d+H)?(\\d+M)?(\\d+S)?)?$" },
+            "maxWaitCycles": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+
+        "capabilityOverrides": {
+          "type": "object",
+          "propertyNames": { "pattern": "^has\\." },
+          "additionalProperties": { "type": "boolean" }
+        },
+
+        "testScenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scenarioId", "description", "testType", "coveredStepNodeIds", "inputPayload", "expectedOutcome"],
+            "properties": {
+              "scenarioId":               { "type": "string" },
+              "description":              { "type": "string" },
+              "testType":                 { "type": "string", "enum": ["unit-mocked", "time-skipping", "integration", "replay"] },
+              "coveredStepNodeIds":       { "$ref": "#/definitions/idList" },
+              "coveredActivityNodeIds":   { "$ref": "#/definitions/idList" },
+              "coveredInteractionNodeIds":{ "$ref": "#/definitions/idList" },
+              "coveredTimerNodeIds":      { "$ref": "#/definitions/idList" },
+              "inputPayload":             { "type": "object" },
+              "expectedOutcome":          { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "oneOf": [
+    { "$ref": "#/definitions/reqGraph" },
+    { "$ref": "#/definitions/designBindings" }
+  ]
+}

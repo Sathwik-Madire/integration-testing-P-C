@@ -1,0 +1,33 @@
+[project]
+name = "orkest-ai"
+version = "0.1.0"
+description = "Orkest-AI workflow application platform"
+license = { text = "Proprietary. Copyright (c) 2026 Truviq Systems Pvt. Ltd. All rights reserved. See the LICENSE file at the repository root." }
+requires-python = ">=3.13"
+dependencies = [
+    "pymupdf==1.28.2",
+    "pdfplumber==0.11.10",
+    "python-docx==1.2.0",
+    "Pillow==13.0.0",
+    "pytesseract==0.3.13",
+    "html2text==2025.4.15",
+    "jsonschema==4.26.0",
+    "scikit-learn==1.9.1",
+    "numpy==2.5.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+]
+migrate = [
+    "lxml==6.1.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = [".claude/skills/orkest-core/scripts"]
+testpaths = [".claude/skills"]
+addopts = "-p orkest_pytest_plugin"

@@ -1,0 +1,27 @@
+# Shared Python dependencies for the skill scripts under .claude/skills.
+# Every package is pinned with '==' (the versions the tools are tested with); change a pin only together with a test run.
+# Install: pip install -r .claude/skills/orkest-core/scripts/requirements.txt
+
+# PDF parsing
+pymupdf==1.28.2
+pdfplumber==0.11.10
+
+# DOCX parsing
+python-docx==1.2.0
+
+# OCR (images / legacy .doc fallback)
+Pillow==13.0.0
+pytesseract==0.3.13
+
+# HTML/RTF embedded in DOCX
+html2text==2025.4.15
+
+# JSON Schema validation
+jsonschema==4.26.0
+
+# Cosine similarity for multi-source merge (Layer 6)
+scikit-learn==1.9.1
+numpy==2.5.4
+
+# Test suites (.claude/skills/*/scripts/tests/)
+pytest==9.1.1

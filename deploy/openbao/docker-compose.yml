@@ -1,0 +1,61 @@
+# Central OpenBao for Orkest-AI (production). Run it on the shared server (the DGX), not on developers' PCs.
+# Read README.md in this folder first: it has the exact order of steps (certificates, start, initialise, unseal, bootstrap).
+services:
+  openbao:
+    # Pinned on purpose: change the version deliberately (README, "Upgrading"), never with a floating tag.
+    image: ${OPENBAO_IMAGE:-ghcr.io/openbao/openbao:2.7.3}
+    container_name: orkest-openbao
+    command: ["bao", "server", "-config=/openbao/config/config.hcl"]
+    restart: unless-stopped
+    # The server runs as the image's own unprivileged user and needs no extra privileges.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp
+    # Bind to the address people reach the server on (for example the Tailscale address), never to every interface by accident.
+    ports:
+      - "${BAO_BIND_IP:-127.0.0.1}:${BAO_PORT:-9765}:8200"
+    environment:
+      # The address clients are told to use. Must match a name or address in the TLS certificate (make-tls.sh).
+      BAO_API_ADDR: "https://${BAO_PUBLIC_HOST:?set BAO_PUBLIC_HOST in .env}:${BAO_PORT:-9765}"
+      BAO_CLUSTER_ADDR: "https://127.0.0.1:8201"
+      # For the CLI inside the container (healthcheck, bootstrap).
+      BAO_ADDR: "https://127.0.0.1:8200"
+      BAO_CACERT: "/openbao/tls/ca.pem"
+    volumes:
+      - ./config/config.hcl:/openbao/config/config.hcl:ro
+      # Only the three files the server needs. The certificate authority's private key lives in ca-private/ and is never mounted.
+      - ./tls/ca.pem:/openbao/tls/ca.pem:ro
+      - ./tls/server.pem:/openbao/tls/server.pem:ro
+      - ./tls/server.key:/openbao/tls/server.key:ro
+      - ./policies:/openbao/bootstrap/policies:ro
+      - ./bootstrap.sh:/openbao/bootstrap/bootstrap.sh:ro
+      # /openbao/file, /openbao/logs already exist in the image owned by its user, so the volumes inherit that ownership.
+      - openbao-data:/openbao/file
+      - openbao-logs:/openbao/logs
+      - openbao-backups:/openbao/backups
+    healthcheck:
+      # Healthy only when unsealed. While the store waits for its unseal keys the container shows "unhealthy": that is expected.
+      test: ["CMD", "bao", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          # Compose v5 allows the process limit only here, not also as a top-level pids_limit.
+          pids: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  openbao-data:
+  openbao-logs:
+  openbao-backups:

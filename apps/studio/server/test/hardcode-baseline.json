@@ -1,0 +1,76 @@
+{
+  "_comment": "Ratchet for no-hardcoded-literals.test.ts: per file and rule, how many hard-coded literals exist today. A count may only go down. Update deliberately with `npm run hardcode:baseline` (in apps/studio).",
+  "counts": {
+    "server/src/agents/cursor/index.ts": {
+      "stage": 1
+    },
+    "server/src/agents/opencode/index.ts": {
+      "stage": 1
+    },
+    "server/src/app.ts": {
+      "engine": 6
+    },
+    "server/src/artifacts.ts": {
+      "stage": 2
+    },
+    "server/src/bootstrap.ts": {
+      "stage": 1,
+      "folder": 2
+    },
+    "server/src/checks-report.ts": {
+      "engine": 1
+    },
+    "server/src/connector-choices.ts": {
+      "engine": 1
+    },
+    "server/src/data-model.ts": {
+      "stage": 3
+    },
+    "server/src/guardrails.ts": {
+      "engine": 5
+    },
+    "server/src/migration-report.ts": {
+      "engine": 1,
+      "stage": 12
+    },
+    "server/src/migration.ts": {
+      "engine": 1
+    },
+    "server/src/open-interview.ts": {
+      "folder": 1
+    },
+    "server/src/pega-chat.ts": {
+      "folder": 4
+    },
+    "server/src/pega-edge.ts": {
+      "folder": 2
+    },
+    "server/src/pega-interview.ts": {
+      "folder": 1
+    },
+    "server/src/pega-plan-import.ts": {
+      "folder": 3
+    },
+    "server/src/pega-stages.ts": {
+      "folder": 2
+    },
+    "server/src/preflight.ts": {
+      "folder": 2
+    },
+    "server/src/routes-pega.ts": {
+      "folder": 4
+    },
+    "server/src/runtime.ts": {
+      "version": 1
+    },
+    "server/src/security-report.ts": {
+      "stage": 1
+    },
+    "server/src/stages.ts": {
+      "stage": 1
+    },
+    "server/src/verification-report.ts": {
+      "engine": 1
+    }
+  }
+}

@@ -1,0 +1,21 @@
+package @@PKG@@.api;
+
+import @@PKG@@.camunda.ProcessInvocationException;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Service errors. Pega answers a failed service activity with the service-error response of the rule; a rule export does
+ * not contain it, so these statuses are a choice of this project: 504 when the process did not finish in time or its job
+ * failed, 503 when the process is not deployed, 500 otherwise.
+ */
+@RestControllerAdvice
+public class ApiExceptionHandler {
+    @ExceptionHandler(ProcessInvocationException.class)
+    public ResponseEntity<Map<String, Object>> processFailed(ProcessInvocationException e) {
+        int status = e.getStatus() == 504 ? 504 : e.getStatus() == 404 ? 503 : 500;
+        return ResponseEntity.status(status).body(Map.of("error", String.valueOf(e.getMessage())));
+    }
+}

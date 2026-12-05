@@ -1,0 +1,28 @@
+{
+    "id": "25",
+    "label": "Pega Infinity '25",
+    "releases": [
+        "25.1"
+    ],
+    "differences": [
+        {
+            "text": "Platform change, not an export change: Hazelcast is no longer shipped, and Tomcat 10.1 requires Jakarta EE instead of Java EE 8.",
+            "source": "https://support.pega.com/node/654421",
+            "read": "2026-11-24"
+        },
+        {
+            "text": "Platform change, not an export change: 25.1.2 removes Java Security Manager support.",
+            "source": "https://support.pega.com/support-doc/third-party-vendor-platform-q2-2026",
+            "read": "2026-11-24"
+        }
+    ],
+    "notes": "No change to the product-rule export format is documented publicly. Behaviour on a real 25.x export is recorded in evidence/pega-25.json.",
+    "internalVersions": [
+        {
+            "major": 8,
+            "minor": 25,
+            "text": "Extends the documented 8.23 and 8.24 pattern: Infinity '25 is expected to stamp its rules as 8.25.<build>. No public source states this yet; it is listed so an 8.25 export is read as this line instead of being treated as an unknown release.",
+            "statedBy": "project owner, 2026-11-26 (requested coverage of 8.23 to 8.26); not confirmed against a real export"
+        }
+    ]
+}

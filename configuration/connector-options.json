@@ -1,0 +1,376 @@
+{
+  "layoutConfigFile": ".claude/skills/camunda-bpmn/scripts/layout-config.json",
+  "_about": "The ONE source of the integration options of Camunda 7, Kogito and Temporal (Camunda 8 stays code-defined). Studio shows them (server/src/connector-profile.ts), the tools read the same ids and `mechanism` (the kind of binding graph_check [3b] checks) through .claude/skills/orkest-core/scripts/connector_options.py. Which profile an engine uses is `connectorProfile` in .claude/skills/orkest-core/scripts/generation-state/engine.js. .claude/skills/orkest-core/scripts/tests/test_connector_options.py keeps every copy equal. `badgeProfiles` holds the Camunda 8 badge vocabulary (how a step runs); it is not a choice profile.",
+  "profiles": {
+    "camunda7": {
+      "canSkip": true,
+      "heading": "Which connector or code should each of these steps use?",
+      "headingDone": "Your connector and code choices",
+      "scopeNote": "These are the Camunda 7 options only. No Camunda 8 connectors are offered or used for this project.",
+      "optionsHeading": "Camunda 7 options",
+      "agentDecideNote": "The agent picks the best of the Camunda 7 options above for this step: a Java delegate by default, Camunda Connect only for a plain REST or SOAP call, an external task when the work must run outside the engine. It uses the mail connector only if you chose it.",
+      "options": [
+        {
+          "id": "delegate",
+          "label": "JavaDelegate (Spring bean)",
+          "explanation": "Your own Java code does the work for this step. Simple and quick, and the best choice for short, reliable work such as a database call.",
+          "requirements": [],
+          "badge": "Code, runs inside the engine",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "The engine calls a Java class (a Spring bean) inside its own transaction; if the work fails, the whole step is rolled back.",
+          "mechanism": "delegate",
+          "shortLabel": "Delegate",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4\"/></svg>"
+        },
+        {
+          "id": "external-task",
+          "label": "External task worker",
+          "explanation": "A separate program picks up this step, does the work and reports back. It suits slow calls or calls that sometimes fail, because they can be retried without holding up the process.",
+          "requirements": [],
+          "badge": "Code, runs outside the engine",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "The engine does not run it: a worker fetches the job by topic from the engine and completes it.",
+          "mechanism": "external-task",
+          "shortLabel": "External task",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><path d=\"M9 2h5v5M14 2L7.5 8.5M12 10v4H2V4h4\"/></svg>"
+        },
+        {
+          "id": "c7-http-connect",
+          "label": "HTTP/REST connector (Camunda Connect)",
+          "explanation": "Calls a web service straight from the process model, with no code to write. Best for a step that calls a REST API.",
+          "requirements": [
+            "Adds the Camunda Connect HTTP library to the project"
+          ],
+          "badge": "Camunda Connect",
+          "appliesTo": [
+            "rest"
+          ],
+          "mechanism": "connect",
+          "shortLabel": "HTTP connector",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4\"/></svg>",
+          "connectorIds": [
+            "http-connector"
+          ]
+        },
+        {
+          "id": "c7-soap-connect",
+          "label": "SOAP connector (Camunda Connect)",
+          "explanation": "Calls a SOAP web service straight from the process model, with no code to write.",
+          "requirements": [
+            "Adds the Camunda Connect SOAP library to the project"
+          ],
+          "badge": "Camunda Connect",
+          "appliesTo": [
+            "soap"
+          ],
+          "mechanism": "connect",
+          "shortLabel": "SOAP connector",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><path d=\"M3 1.5h7l3 3v10H3zM10 1.5v3h3M5.5 8h5M5.5 11h5\"/></svg>",
+          "connectorIds": [
+            "soap-http-connector"
+          ]
+        },
+        {
+          "id": "c7-mail",
+          "label": "Mail connector (community extension)",
+          "explanation": "Sends, reads or deletes e-mails from the process (the camunda-platform-7-mail extension: mail-send, mail-poll, mail-delete). It is maintained by the community and is not part of Camunda's product.",
+          "requirements": [
+            "Camunda 7.20 or later",
+            "Java 17 or later",
+            "Community-maintained, not part of Camunda's product"
+          ],
+          "badge": "Community extension · Java 17+",
+          "minVersion": "7.20",
+          "appliesTo": [
+            "mail"
+          ],
+          "mechanism": "mail",
+          "settingsEnvPrefix": "MAIL_",
+          "shortLabel": "Mail connector",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"3.5\" width=\"13\" height=\"9\" rx=\"1\"/><path d=\"M2 4.5l6 4.5 6-4.5\"/></svg>",
+          "connectorIds": [
+            "mail-send",
+            "mail-poll",
+            "mail-delete"
+          ]
+        },
+        {
+          "id": "c7-custom-connect",
+          "label": "Custom Connect connector",
+          "explanation": "The agent builds a reusable connector for this kind of call, then uses it from the diagram. More work than your own code, so it pays off only when several steps share it.",
+          "requirements": [
+            "Java",
+            "Listed in the project's Connect provider file"
+          ],
+          "badge": "Camunda Connect · custom",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "Written with the Camunda Connect extension API, and listed in the project's Connect provider file (META-INF/services).",
+          "mechanism": "connect",
+          "shortLabel": "Custom connector",
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><path d=\"M6 1.5v4M10 1.5v4M4 5.5h8v3a4 4 0 0 1-8 0zM8 12.5v2\"/></svg>"
+        }
+      ],
+      "recommended": {
+        "rest": "c7-http-connect",
+        "soap": "c7-soap-connect",
+        "default": "delegate"
+      },
+      "nodeTypes": [
+        "connector"
+      ],
+      "label": "Connectors",
+      "noun": "connector",
+      "templateIndex": ".claude/skills/camunda7-bpmn/assets/element-templates/index.json",
+      "source": "engine",
+      "intro": "Connector choice for this Camunda 7 project.",
+      "agentRules": "Never use or offer a Camunda 8 connector, element template or zeebe: attribute. On a decision agent you may pick any option except c7-mail, which you use only where the person chose it (it is a community extension, not part of Camunda's product); the default is delegate, Camunda Connect only for a plain REST or SOAP call, external-task when the work must run outside the engine. A JavaDelegate runs inside the engine's transaction; an external task worker is fetched and completed by a separate worker and suits slow or failure-prone calls.",
+      "family": "c7",
+      "bindingKinds": [
+        "delegate",
+        "external-task",
+        "expression",
+        "connect",
+        "mail"
+      ]
+    },
+    "kogito": {
+      "heading": "How should each of these integration steps be built?",
+      "headingDone": "Your integration choices",
+      "scopeNote": "These are the options for this project. Each step is built in the project's own code or model.",
+      "optionsHeading": "Options",
+      "agentDecideNote": "The agent picks the best of the options above for this step: a service task on a bean by default, a REST client for an HTTP service, messaging only when your requirements name a broker.",
+      "nodeTypes": [
+        "integration"
+      ],
+      "options": [
+        {
+          "id": "kogito-bean",
+          "label": "Service task on a bean",
+          "explanation": "Your own code does the work for this step. The usual choice.",
+          "requirements": [
+            "The project's Quarkus or Spring runtime"
+          ],
+          "badge": "Code",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "A service task that calls a method on a class (CDI or Spring bean) of the application.",
+          "mechanism": "service-bean"
+        },
+        {
+          "id": "kogito-rest-client",
+          "label": "REST client bean",
+          "explanation": "Your own code calls the web service for this step, through a typed client.",
+          "requirements": [
+            "A REST client library",
+            "The service must be reachable"
+          ],
+          "badge": "Code",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "A bean that wraps a typed REST client.",
+          "mechanism": "rest-client"
+        },
+        {
+          "id": "kogito-rest-work-item",
+          "label": "REST work item",
+          "explanation": "The call to the web service is set up in the process model itself, with no code. You get less control over errors.",
+          "requirements": [
+            "The Kogito REST work item library"
+          ],
+          "badge": "In the model",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "The REST work item library: URL and method are set in data assignments.",
+          "mechanism": "rest-work-item"
+        },
+        {
+          "id": "kogito-work-item-handler",
+          "label": "Custom task with a handler",
+          "explanation": "A named, reusable kind of step that your own code runs, with full control over how it behaves.",
+          "requirements": [
+            "A task definition file and a registered handler"
+          ],
+          "badge": "Code",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "A custom task with a work item handler registered by the application (a task definition file).",
+          "mechanism": "work-item-handler"
+        },
+        {
+          "id": "kogito-messaging",
+          "label": "Message over a broker",
+          "explanation": "This step sends or receives a message through a message broker.",
+          "requirements": [
+            "A named message broker",
+            "The messaging add-on"
+          ],
+          "badge": "Messaging",
+          "appliesTo": [
+            "messaging",
+            "inbound"
+          ],
+          "details": "Messaging through the Kogito messaging library (CloudEvents).",
+          "mechanism": "messaging"
+        }
+      ],
+      "recommended": {
+        "messaging": "kogito-messaging",
+        "rest-client": "kogito-rest-client",
+        "rest-work-item": "kogito-rest-work-item",
+        "work-item-handler": "kogito-work-item-handler",
+        "default": "kogito-bean"
+      },
+      "label": "Integrations",
+      "noun": "integration",
+      "source": "engine",
+      "intro": "Integration choice for this Kogito project.",
+      "agentRules": "Build each step in this project's own code or model, from these options only.",
+      "family": "integration"
+    },
+    "temporal": {
+      "heading": "How should each of these activities run?",
+      "headingDone": "Your activity choices",
+      "scopeNote": "These are the options for this project. Every call is made by your own code.",
+      "optionsHeading": "Options",
+      "agentDecideNote": "The agent picks the best of the options above for this step: a normal activity by default, a local activity only for short calls.",
+      "nodeTypes": [
+        "activity"
+      ],
+      "options": [
+        {
+          "id": "temporal-activity",
+          "label": "Activity",
+          "explanation": "A small piece of your own code runs this step, and Temporal retries it for you if it fails. The usual choice.",
+          "requirements": [
+            "A worker in the chosen language"
+          ],
+          "badge": "Code",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "An activity function in a worker, with retry policy and timeouts.",
+          "mechanism": "activity"
+        },
+        {
+          "id": "temporal-local-activity",
+          "label": "Short local activity",
+          "explanation": "The same, but for very quick calls, run right next to the workflow instead of through the server.",
+          "requirements": [
+            "Short duration only"
+          ],
+          "badge": "Code",
+          "appliesTo": [
+            "any"
+          ],
+          "details": "A local activity: no server round trip, so it must be short.",
+          "mechanism": "local-activity"
+        },
+        {
+          "id": "temporal-signal",
+          "label": "Signal or update in",
+          "explanation": "An outside system tells the workflow that something happened, and the workflow carries on from there.",
+          "requirements": [
+            "A caller that can use the Temporal client"
+          ],
+          "badge": "Incoming",
+          "appliesTo": [
+            "inbound"
+          ],
+          "details": "A signal or update sent to the running workflow through the Temporal client.",
+          "mechanism": "signal"
+        }
+      ],
+      "recommended": {
+        "inbound": "temporal-signal",
+        "default": "temporal-activity"
+      },
+      "label": "Activities",
+      "noun": "activity",
+      "source": "engine",
+      "intro": "Activity choice for this Temporal project.",
+      "agentRules": "Build each step as an activity in the worker's own code, from these options only.",
+      "family": "activity"
+    }
+  },
+  "badgeChoiceProfiles": ["camunda7"],
+  "badgeProfiles": {
+    "camunda8": {
+      "_about": "Badge vocabulary of Camunda 8 steps, read only by the viewers (implementation-badges.mjs) and graph_check [3c]. The FIRST option whose `match` fits a task's zeebe:taskDefinition type or zeebe:modelerTemplate wins, so order is most specific first. Not offered to the person as choices.",
+      "options": [
+        {
+          "id": "c8-agent",
+          "mechanism": "agent",
+          "shortLabel": "AI agent",
+          "label": "AI Agent connector",
+          "match": {
+            "taskTypePrefixes": [
+              "io.camunda.agenticai:"
+            ],
+            "templateContains": [
+              "agenticai"
+            ]
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><path d=\"M8 1.5l1.4 4.1 4.1 1.4-4.1 1.4L8 12.5 6.6 8.4 2.5 7l4.1-1.4zM12.5 11l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/></svg>"
+        },
+        {
+          "id": "c8-rest",
+          "mechanism": "connector",
+          "shortLabel": "REST connector",
+          "label": "REST connector",
+          "match": {
+            "taskTypePrefixes": [
+              "io.camunda:http-json:"
+            ]
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4\"/></svg>"
+        },
+        {
+          "id": "c8-email",
+          "mechanism": "connector",
+          "shortLabel": "Email connector",
+          "label": "Email connector",
+          "match": {
+            "taskTypePrefixes": [
+              "io.camunda:email:",
+              "io.camunda:sendgrid:"
+            ]
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"3.5\" width=\"13\" height=\"9\" rx=\"1\"/><path d=\"M2 4.5l6 4.5 6-4.5\"/></svg>"
+        },
+        {
+          "id": "c8-connector",
+          "mechanism": "connector",
+          "shortLabel": "Connector",
+          "label": "Camunda connector",
+          "match": {
+            "taskTypePrefixes": [
+              "io.camunda:"
+            ],
+            "anyTemplate": true
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><path d=\"M6 1.5v4M10 1.5v4M4 5.5h8v3a4 4 0 0 1-8 0zM8 12.5v2\"/></svg>"
+        },
+        {
+          "id": "c8-worker",
+          "mechanism": "worker",
+          "shortLabel": "Job worker",
+          "label": "Job worker",
+          "match": {
+            "anyTaskType": true
+          },
+          "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"vertical-align:-1px;margin-right:3px\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4\"/></svg>"
+        }
+      ]
+    }
+  }
+}

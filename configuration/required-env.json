@@ -1,0 +1,8 @@
+{
+  "_comment": "The one place that names how Studio keeps the values a person types into the card 'Settings this project needs from you'. Each project gets one file, <studioFolder>/<folderName>/<project slug><fileSuffix>, in the person's own Studio folder (the folder of settings.json, ~/.orkest-studio unless STUDIO_SETTINGS_FILE moves it), outside the repository so it can never be committed. maxValueLength is the longest value accepted (the card reads it from the server). fileModeOctal is the permission set on POSIX; Windows inherits the permissions of the user's profile. Studio (apps/studio/server/src/openbao/required-env.ts) reads this file; a test reads it too. A typed value now goes to the local OpenBao (configuration/openbao.json); these files are only read, and emptied by Remove and the move command.",
+  "folderName": "env",
+  "fileSuffix": ".env",
+  "maxValueLength": 4096,
+  "fileModeOctal": "600",
+  "folderModeOctal": "700"
+}

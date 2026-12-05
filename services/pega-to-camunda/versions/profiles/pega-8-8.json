@@ -1,0 +1,15 @@
+{
+    "id":  "8.8",
+    "label":  "Pega 8.8",
+    "releases":  [
+                     "8.8"
+                 ],
+    "differences":  [
+                        {
+                            "text":  "Traditional and Constellation UI architectures move toward parity; some capabilities (Primary Fields, Promoted Actions) are Constellation-only.",
+                            "source":  "https://community.pega.com/node/2460241",
+                            "read":  "2026-11-24"
+                        }
+                    ],
+    "notes":  "No change to the product-rule export format between 8.7 and 8.8 is documented publicly. Behaviour on a real 8.8 export is recorded in evidence/pega-8-8.json."
+}

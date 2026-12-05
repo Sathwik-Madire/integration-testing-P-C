@@ -1,0 +1,3 @@
+# Orkest-Migrate tooling: pip install -r .claude/skills/migrate-pipeline/scripts/requirements.txt
+lxml==6.1.3
+jsonschema==4.26.0

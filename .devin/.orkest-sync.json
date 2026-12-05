@@ -1,0 +1,7 @@
+{
+  "tool": "orkest-agent-sync",
+  "agent": "devin",
+  "files": [
+    ".devin/config.json"
+  ]
+}

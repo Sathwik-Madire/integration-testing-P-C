@@ -1,0 +1,1263 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Camunda 7 BRD Knowledge Graph - Schema v1.2",
+  "description": "Same req-graph and design-bindings as the Camunda 8 schema (.claude/skills/camunda-e2e-pipeline/scripts/graph_schema.json), with the Camunda 7 differences: workerBindings[].decision is delegate, external-task, expression, connect (Camunda Connect: http-connector or soap-http-connector) or mail (the community mail connector: mail-send, mail-poll, mail-delete); workerType is the bean name, the topic, the expression or the connectorId; testScenarios[] may name the JUnit class and method that executes them (testClass, testMethod) and the Pega matrix rows they prove (pegaIds); connectorBindings[] must stay empty (that array holds Camunda 8 element templates, which Camunda 7 never uses; graph_check.py enforces it).",
+  "definitions": {
+    "sourceRef": {
+      "type": "object",
+      "description": "Provenance pointer to the source document fragment that justified an extraction.",
+      "required": [
+        "ref",
+        "fragment",
+        "confidence",
+        "extractionModel",
+        "extractionModelVersion",
+        "promptVersion"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "description": "Source id from meta.sources[].id"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "bbox": {
+          "description": "[x0, y0, x1, y1] in PDF points or image pixels. null for non-positional sources (.md, .doc plain text).",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "fragment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact text excerpt from source used as extraction evidence."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "extractionModel": {
+          "type": "string",
+          "description": "LLM model id used for this extraction (e.g. claude-3-5-sonnet-20241022) or 'heuristic'."
+        },
+        "extractionModelVersion": {
+          "type": "string",
+          "description": "Model version string, or 'n/a' for heuristic extraction."
+        },
+        "promptVersion": {
+          "type": "string",
+          "description": "doc_to_graph prompt template version string."
+        }
+      },
+      "additionalProperties": false
+    },
+    "openItem": {
+      "type": "object",
+      "required": [
+        "text",
+        "severity"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "informational"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "relationshipEnum": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "duplicate",
+        "corroborating",
+        "conflicting"
+      ]
+    },
+    "resolutionStatusEnum": {
+      "type": "string",
+      "pattern": "^(clean|unresolved|unverified|resolved-by:[A-Za-z0-9_-]+)$"
+    },
+    "aiTierEnum": {
+      "type": "string",
+      "enum": [
+        "full-agent",
+        "llm-tool-call",
+        "none"
+      ]
+    },
+    "actorNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "label",
+        "sourceTerms",
+        "sources",
+        "relationship",
+        "relatedNodes",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^A[0-9]+"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "actor"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "sourceTerms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sourceRef"
+          },
+          "minItems": 1
+        },
+        "relationship": {
+          "$ref": "#/definitions/relationshipEnum"
+        },
+        "relatedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolutionStatus": {
+          "$ref": "#/definitions/resolutionStatusEnum"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stepNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "seq",
+        "summary",
+        "actors",
+        "rules",
+        "openItems",
+        "sources",
+        "aiTier",
+        "aiTierRationale",
+        "relationship",
+        "relatedNodes",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R[0-9]+"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "step"
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "openItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/openItem"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sourceRef"
+          },
+          "minItems": 1
+        },
+        "aiTier": {
+          "$ref": "#/definitions/aiTierEnum"
+        },
+        "aiTierRationale": {
+          "type": "string"
+        },
+        "relationship": {
+          "$ref": "#/definitions/relationshipEnum"
+        },
+        "relatedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolutionStatus": {
+          "$ref": "#/definitions/resolutionStatusEnum"
+        }
+      },
+      "additionalProperties": false
+    },
+    "decisionNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "label",
+        "classification",
+        "classificationReason",
+        "inputs",
+        "outputs",
+        "hitPolicyHint",
+        "sources",
+        "relationship",
+        "relatedNodes",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^D[0-9]+"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "decision"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "required",
+            "candidate",
+            "not-required",
+            "blocked"
+          ]
+        },
+        "classificationReason": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hitPolicyHint": {
+          "type": "string",
+          "enum": [
+            "UNIQUE",
+            "ANY",
+            "FIRST",
+            "RULE ORDER",
+            "COLLECT",
+            ""
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sourceRef"
+          },
+          "minItems": 1
+        },
+        "relationship": {
+          "$ref": "#/definitions/relationshipEnum"
+        },
+        "relatedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolutionStatus": {
+          "$ref": "#/definitions/resolutionStatusEnum"
+        }
+      },
+      "additionalProperties": false
+    },
+    "connectorNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "protocol",
+        "direction",
+        "targetSystem",
+        "sources",
+        "relationship",
+        "relatedNodes",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^C[0-9]+"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "connector"
+          ]
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "outbound",
+            "inbound"
+          ]
+        },
+        "targetSystem": {
+          "type": "string"
+        },
+        "ootbTemplateHint": {
+          "type": "string",
+          "description": "Camunda 8 only and inert here: a Camunda 7 graph (doc_to_graph --connector-profile camunda7) omits it. Kept so a graph written earlier still validates."
+        },
+        "pathHint": {
+          "type": "string",
+          "description": "Camunda 8 only and inert here: a Camunda 7 graph omits it. Kept so a graph written earlier still validates.",
+          "enum": [
+            "ootb",
+            "custom-template",
+            "custom-java",
+            "app-local-worker",
+            "job-worker"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sourceRef"
+          },
+          "minItems": 1
+        },
+        "relationship": {
+          "$ref": "#/definitions/relationshipEnum"
+        },
+        "relatedNodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolutionStatus": {
+          "$ref": "#/definitions/resolutionStatusEnum"
+        }
+      },
+      "additionalProperties": false
+    },
+    "openQuestionNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "text",
+        "severity",
+        "sources",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^Q[0-9]+"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "open-question"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "informational"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sourceRef"
+          },
+          "minItems": 1
+        },
+        "resolutionStatus": {
+          "$ref": "#/definitions/resolutionStatusEnum"
+        }
+      },
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "rel"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "rel": {
+          "type": "string",
+          "enum": [
+            "performed-by",
+            "triggers-connector",
+            "requires-decision",
+            "has-open-question",
+            "input-from",
+            "depends-on",
+            "conflicts-with",
+            "corroborates"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilityFlags": {
+      "type": "object",
+      "required": [
+        "has.dmn",
+        "has.feelAuthoring",
+        "has.camundaForms",
+        "has.aiAgentSubprocess",
+        "has.integrationCandidates",
+        "has.ootbConnectors",
+        "has.customConnectors",
+        "has.multiInstance",
+        "has.embeddedSubprocess",
+        "has.callActivity",
+        "has.eventSubprocess",
+        "has.adHocSubprocess",
+        "has.serviceWorkers",
+        "has.userTasks",
+        "has.persistence",
+        "has.messageCatch"
+      ],
+      "properties": {
+        "has.dmn": {
+          "type": "boolean"
+        },
+        "has.feelAuthoring": {
+          "type": "boolean"
+        },
+        "has.camundaForms": {
+          "type": "boolean"
+        },
+        "has.aiAgentSubprocess": {
+          "type": "boolean"
+        },
+        "has.integrationCandidates": {
+          "type": "boolean"
+        },
+        "has.ootbConnectors": {
+          "type": "boolean",
+          "description": "Camunda 8 flag, always false on Camunda 7 (inert)."
+        },
+        "has.customConnectors": {
+          "type": "boolean",
+          "description": "Camunda 8 flag, always false on Camunda 7 (inert)."
+        },
+        "has.multiInstance": {
+          "type": "boolean"
+        },
+        "has.embeddedSubprocess": {
+          "type": "boolean"
+        },
+        "has.callActivity": {
+          "type": "boolean"
+        },
+        "has.eventSubprocess": {
+          "type": "boolean"
+        },
+        "has.adHocSubprocess": {
+          "type": "boolean"
+        },
+        "has.serviceWorkers": {
+          "type": "boolean"
+        },
+        "has.userTasks": {
+          "type": "boolean"
+        },
+        "has.persistence": {
+          "type": "boolean"
+        },
+        "has.messageCatch": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reqGraph": {
+      "type": "object",
+      "required": [
+        "meta",
+        "nodes",
+        "edges",
+        "aiHints",
+        "capabilityFlags"
+      ],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": [
+            "schemaVersion",
+            "slug",
+            "sources",
+            "graphVersion",
+            "lastModified"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "enum": [
+                "1.2"
+              ]
+            },
+            "slug": {
+              "type": "string"
+            },
+            "projectName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "file",
+                  "sha256",
+                  "extractedAt",
+                  "extractionModel",
+                  "extractionModelVersion",
+                  "promptVersion"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "pages": {
+                    "type": "string"
+                  },
+                  "extractedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "extractionModel": {
+                    "type": "string"
+                  },
+                  "extractionModelVersion": {
+                    "type": "string"
+                  },
+                  "promptVersion": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "graphVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lastModified": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/definitions/actorNode"
+              },
+              {
+                "$ref": "#/definitions/stepNode"
+              },
+              {
+                "$ref": "#/definitions/decisionNode"
+              },
+              {
+                "$ref": "#/definitions/connectorNode"
+              },
+              {
+                "$ref": "#/definitions/openQuestionNode"
+              }
+            ]
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/edge"
+          }
+        },
+        "aiHints": {
+          "type": "object",
+          "required": [
+            "tier",
+            "rationale",
+            "evidenceNodes"
+          ],
+          "properties": {
+            "tier": {
+              "$ref": "#/definitions/aiTierEnum"
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "evidenceNodes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "capabilityFlags": {
+          "$ref": "#/definitions/capabilityFlags"
+        }
+      },
+      "additionalProperties": false
+    },
+    "designBindings": {
+      "type": "object",
+      "required": [
+        "meta",
+        "stepBindings",
+        "connectorBindings",
+        "workerBindings",
+        "decisionBindings",
+        "openQuestionResolutions",
+        "capabilityOverrides",
+        "testScenarios"
+      ],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": [
+            "schemaVersion",
+            "slug",
+            "reqGraphVersion",
+            "lastModified"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "enum": [
+                "1.2"
+              ]
+            },
+            "slug": {
+              "type": "string"
+            },
+            "projectName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reqGraphVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lastModified": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "stepBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "stepNodeId",
+              "implementationType",
+              "bpmnElementIds",
+              "status"
+            ],
+            "properties": {
+              "stepNodeId": {
+                "type": "string"
+              },
+              "implementationType": {
+                "type": "string",
+                "enum": [
+                  "userTask",
+                  "serviceTask",
+                  "businessRuleTask",
+                  "scriptTask",
+                  "sendTask",
+                  "subProcess",
+                  "callActivity",
+                  "gateway"
+                ]
+              },
+              "bpmnElementIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "bound",
+                  "pending-user-input"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "connectorBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "connectorNodeId",
+              "decision",
+              "decisionReason",
+              "templateId",
+              "templateVersion",
+              "modelerTemplateVersion",
+              "confirmedAt",
+              "bpmnElementId"
+            ],
+            "properties": {
+              "connectorNodeId": {
+                "type": "string"
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "ootb",
+                  "custom-template",
+                  "custom-java"
+                ]
+              },
+              "decisionReason": {
+                "type": "string"
+              },
+              "templateId": {
+                "type": "string"
+              },
+              "templateVersion": {
+                "type": "integer"
+              },
+              "modelerTemplateVersion": {
+                "type": "integer",
+                "description": "Camunda 8 element template field; connectorBindings[] stays empty on Camunda 7 (graph_check refuses an entry), so this is inert."
+              },
+              "sdkVersion": {
+                "type": "string"
+              },
+              "confirmedAt": {
+                "type": "string"
+              },
+              "bpmnElementId": {
+                "type": "string"
+              },
+              "chosenBy": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ],
+                "description": "Who picked this template. A pick the person made always wins; check [3b] enforces it."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "orkest",
+                  "hub",
+                  "builtin",
+                  "marketplace"
+                ],
+                "description": "Camunda 8 element templates only (orkest, hub, builtin, marketplace). Inert on Camunda 7: there is no Hub, Marketplace or template library, and connectorBindings[] stays empty."
+              },
+              "userChoice": {
+                "type": "string",
+                "description": "What the person chose, in their words (required when chosenBy is user)."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "workerBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "stepNodeId",
+              "decision",
+              "decisionReason",
+              "workerType",
+              "bpmnElementId"
+            ],
+            "properties": {
+              "stepNodeId": {
+                "type": "string",
+                "description": "Requirement step node this worker implements (mandatory)."
+              },
+              "connectorNodeId": {
+                "type": "string",
+                "description": "Optional: only set when the worker also handles an external-integration connector node."
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "delegate",
+                  "external-task",
+                  "expression",
+                  "connect",
+                  "mail"
+                ]
+              },
+              "decisionReason": {
+                "type": "string"
+              },
+              "owningClass": {
+                "type": "string"
+              },
+              "workerType": {
+                "type": "string",
+                "description": "The bean name of the delegateExpression, the camunda:topic of an external task, the camunda:expression text, or the camunda:connectorId of a Camunda Connect or mail connector step."
+              },
+              "chosenBy": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ],
+                "description": "Who picked this mechanism. A pick the person made in Studio (recorded in the signed connector-choices file) always wins; check [3b] enforces it."
+              },
+              "bpmnElementId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "decisionBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "decisionNodeId",
+              "classification",
+              "dmnFile",
+              "bpmnElementId"
+            ],
+            "properties": {
+              "decisionNodeId": {
+                "type": "string"
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "candidate",
+                  "not-required",
+                  "blocked"
+                ]
+              },
+              "dmnFile": {
+                "type": "string"
+              },
+              "bpmnElementId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "openQuestionResolutions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "questionNodeId",
+              "resolution",
+              "resolvedAt",
+              "resolvedBy"
+            ],
+            "properties": {
+              "questionNodeId": {
+                "type": "string"
+              },
+              "resolution": {
+                "type": "string"
+              },
+              "resolvedAt": {
+                "type": "string"
+              },
+              "resolvedBy": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "llm": {
+          "type": "object",
+          "description": "Model-provider failover. Names only: providers are in order (entry 0 is the primary), secretName is the NAME of an environment variable, never a key. exhaustedWait is how long the workflow waits when every provider is out of quota; maxWaitCycles 0 means keep waiting for ever.",
+          "required": [
+            "providers",
+            "exhaustedWait",
+            "maxWaitCycles"
+          ],
+          "properties": {
+            "providers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": [
+                  "provider",
+                  "model",
+                  "secretName"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$"
+                  },
+                  "secretName": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+                  },
+                  "baseUrl": {
+                    "type": "string",
+                    "pattern": "^https?://[^/?#@ ]+(/[^?# ]*)?$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "exhaustedWait": {
+              "type": "string",
+              "pattern": "^P(?=\\d|T\\d)(\\d+D)?(T(\\d+H)?(\\d+M)?(\\d+S)?)?$"
+            },
+            "maxWaitCycles": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "capabilityOverrides": {
+          "type": "object",
+          "properties": {
+            "has.integrationCandidates": {
+              "type": "boolean"
+            },
+            "has.ootbConnectors": {
+              "type": "boolean"
+            },
+            "has.customConnectors": {
+              "type": "boolean"
+            },
+            "has.serviceWorkers": {
+              "type": "boolean"
+            },
+            "has.aiAgentSubprocess": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "testScenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scenarioId",
+              "description",
+              "coveredStepNodeIds",
+              "coveredBpmnElementIds",
+              "coveredSequenceFlowIds",
+              "inputVariables",
+              "expectedOutcome"
+            ],
+            "properties": {
+              "scenarioId": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "coveredStepNodeIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "coveredBpmnElementIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "coveredSequenceFlowIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "inputVariables": {
+                "type": "object"
+              },
+              "expectedOutcome": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": "string",
+                "description": "Why this test exists, in the words of the BRD rule it protects."
+              },
+              "requirementIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Step node ids (R-ids) of the requirements this test proves."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "happy-path",
+                  "gateway-branch",
+                  "dmn-rule",
+                  "error-boundary",
+                  "negative",
+                  "pega-coverage"
+                ]
+              },
+              "assertions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Plain sentences naming what the test proves."
+              },
+              "decisionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Decision node ids (D-ids) whose rules the test exercises."
+              },
+              "testClass": {
+                "type": "string",
+                "description": "JUnit class (simple or qualified) that executes this scenario."
+              },
+              "testMethod": {
+                "type": "string",
+                "description": "JUnit method of testClass; omit when the whole class is the scenario."
+              },
+              "pegaIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "pegaId rows of the Pega mapping matrix this scenario proves."
+              },
+              "execution": {
+                "type": "object",
+                "description": "Optional. Makes the scenario executable at Stage 2 (.claude/skills/camunda-e2e-pipeline/scripts/scenario_run.py runs it against the local Camunda Run with every worker mocked and compares what ran with coveredBpmnElementIds, coveredSequenceFlowIds and expect). A scenario without it is checked statically only.",
+                "properties": {
+                  "processId": {
+                    "type": "string",
+                    "description": "The process to start; omit when the model holds exactly one executable process."
+                  },
+                  "timeoutSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "substituteDelegates": {
+                    "type": "boolean",
+                    "description": "Camunda 7 only: for the run, service and send tasks that name a delegate, class or expression are turned into external tasks (topic = that name) in a temporary copy, so they can be mocked without the application."
+                  },
+                  "mocks": {
+                    "type": "object",
+                    "properties": {
+                      "jobs": {
+                        "type": "object",
+                        "description": "By job type (Camunda 8) or topic / delegate name (Camunda 7). Value: {variables}, {bpmnError:{code,message}}, {fail:'text'}, or a list of those answered in turn (the last repeats).",
+                        "additionalProperties": {
+                          "type": [
+                            "object",
+                            "array"
+                          ]
+                        }
+                      },
+                      "userTasks": {
+                        "type": "object",
+                        "description": "By user task element id. Value: {variables} or a list answered in turn. A user task with no mock is left waiting.",
+                        "additionalProperties": {
+                          "type": [
+                            "object",
+                            "array"
+                          ]
+                        }
+                      },
+                      "messages": {
+                        "type": "array",
+                        "description": "Published in order whenever the instance is otherwise waiting.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "correlationKey": {
+                              "type": "string"
+                            },
+                            "variables": {
+                              "type": "object"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "expect": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "completed",
+                          "waiting",
+                          "incident"
+                        ],
+                        "description": "Default completed."
+                      },
+                      "notExecuted": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Element or sequence flow ids that must not run."
+                      },
+                      "variables": {
+                        "type": "object",
+                        "description": "Variables the instance must hold at the end."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/definitions/reqGraph"
+    },
+    {
+      "$ref": "#/definitions/designBindings"
+    }
+  ]
+}

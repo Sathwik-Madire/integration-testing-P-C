@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "text": "# Loan review",
+      "type": "text",
+      "layout": { "row": "Row_0", "columns": null },
+      "id": "Field_heading"
+    },
+    {
+      "label": "Applicant name",
+      "type": "textfield",
+      "layout": { "row": "Row_1", "columns": null },
+      "id": "Field_applicantName",
+      "key": "applicantName",
+      "readonly": true
+    },
+    {
+      "label": "Decision",
+      "type": "select",
+      "layout": { "row": "Row_2", "columns": null },
+      "id": "Field_decision",
+      "key": "decision",
+      "validate": { "required": true },
+      "values": [
+        { "label": "Approve", "value": "approve" },
+        { "label": "Reject", "value": "reject" }
+      ]
+    },
+    {
+      "label": "Comments",
+      "type": "textarea",
+      "layout": { "row": "Row_3", "columns": null },
+      "id": "Field_comments",
+      "key": "comments",
+      "validate": { "required": true },
+      "conditional": { "hide": "=decision != \"reject\"" }
+    }
+  ],
+  "type": "default",
+  "id": "loan-review",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "exporter": { "name": "Camunda Modeler", "version": "5.0.0" },
+  "schemaVersion": 16
+}

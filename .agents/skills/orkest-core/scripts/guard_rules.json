@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "limits": {
+    "maxFileBytes": 26214400,
+    "maxTextChars": 3000000,
+    "maxImagePixels": 50000000,
+    "maxZipEntries": 2000,
+    "maxZipUncompressedBytes": 209715200,
+    "maxZipRatio": 100,
+    "zipRatioMinBytes": 5242880,
+    "maxPdfObjects": 50000,
+    "maxPdfPages": 300,
+    "maxBase64Blobs": 50,
+    "manyEmails": 10,
+    "manyPhones": 10,
+    "maxFindingsPerId": 3,
+    "maxSecretChanges": 50,
+    "secretExampleMarker": "EXAMPLE",
+    "redactableTypes": ["text", "pdf", "docx", "png", "jpeg", "webp", "tiff"],
+    "maxOcrSide": 4000,
+    "ocrTimeoutSeconds": 30,
+    "maxBundleOcrImages": 25,
+    "secretZipMaxEntries": 100000,
+    "secretZipMaxTextBytes": 5242880,
+    "secretZipTextExtensions": [".xml", ".json", ".txt", ".properties", ".yaml", ".yml", ".md", ".csv", ".html", ".htm", ".sql", ".log", ".ini", ".cfg", ".conf", ".env"]
+  },
+  "typeNames": {
+    "pdf": "a PDF document", "docx": "a Word (.docx) document", "zip": "a zip archive", "ole": "an old Office (.doc) document",
+    "png": "a PNG image", "jpeg": "a JPEG image", "webp": "a WEBP image", "tiff": "a TIFF image", "gif": "a GIF image",
+    "exe": "a Windows program", "elf": "a Linux program", "macho": "a macOS program", "script": "a script",
+    "archive": "a compressed archive", "text": "plain text", "svg": "an SVG image", "font": "a font file", "ico": "an icon file", "binary": "binary data", "empty": "an empty file"
+  },
+  "extTypes": {
+    ".pdf": "pdf", ".docx": "docx", ".doc": "ole",
+    ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".jfif": "jpeg", ".webp": "webp", ".tiff": "tiff", ".tif": "tiff", ".gif": "gif",
+    ".md": "text", ".txt": "text", ".csv": "text", ".tsv": "text", ".json": "text", ".css": "text", ".svg": "svg",
+    ".bpmn": "text", ".dmn": "text", ".form": "text", ".xml": "text", ".java": "text", ".properties": "text", ".yml": "text", ".yaml": "text"
+  },
+  "codeExtTypes": {".html": "text", ".htm": "text", ".js": "text", ".jsx": "text", ".ts": "text", ".tsx": "text", ".mjs": "text", ".vue": "text", ".svelte": "text", ".scss": "text", ".sass": "text", ".less": "text", ".lock": "text", ".java": "text", ".kt": "text", ".groovy": "text", ".gradle": "text", ".sql": "text", ".properties": "text", ".py": "text", ".xml": "text", ".yaml": "text", ".yml": "text", ".woff": "font", ".woff2": "font", ".ttf": "font", ".otf": "font", ".ico": "ico"},
+  "template": {
+    "codeExts": [
+      ".html",
+      ".htm",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".mjs",
+      ".vue",
+      ".svelte",
+      ".scss",
+      ".sass",
+      ".less"
+    ],
+    "styleExts": [
+      ".css",
+      ".scss",
+      ".sass",
+      ".less"
+    ],
+    "warn": [
+      {
+        "id": "template-remote-script",
+        "pattern": "(?i)<\\s*script\\b[^>]*\\ssrc\\s*=\\s*[\"\\']?\\s*(?:https?:)?//",
+        "message": "The page loads a script from another website. A template is never run, and the agent removes or flags it before using the template."
+      },
+      {
+        "id": "template-remote-asset",
+        "pattern": "(?i)<\\s*link\\b[^>]*\\shref\\s*=\\s*[\"\\']\\s*(?:https?:)?//",
+        "message": "The page loads a stylesheet or font from another website. The agent flags it before using the template."
+      },
+      {
+        "id": "template-remote-import",
+        "pattern": "(?i)\\bimport\\s*\\(?\\s*[\"\\']https?://",
+        "message": "The code imports a module from another website."
+      },
+      {
+        "id": "template-eval",
+        "pattern": "(?:\\beval\\s*\\(|\\bnew\\s+Function\\s*\\()",
+        "message": "The code builds and runs code from text (eval or new Function)."
+      },
+      {
+        "id": "template-document-write",
+        "pattern": "\\bdocument\\.write(?:ln)?\\s*\\(",
+        "message": "The code writes to the page with document.write."
+      },
+      {
+        "id": "template-shell",
+        "pattern": "(?:\\bchild_process\\b|\\b(?:execSync|spawnSync|execFileSync)\\s*\\()",
+        "message": "The code starts programs on the computer (child_process). A user interface template has no need for that."
+      },
+      {
+        "id": "template-network",
+        "pattern": "\\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\\b[^\\n;]{0,80}[\"\\'`]\\s*https?://",
+        "message": "The code sends or loads data from a fixed web address. The agent points it at the project's own API instead."
+      }
+    ],
+    "pageExts": [".html", ".htm"],
+    "remoteImportCss": "css-remote-import"
+  },
+  "reference": {
+    "codeExts": [
+      ".java",
+      ".kt",
+      ".groovy",
+      ".gradle",
+      ".sql",
+      ".properties",
+      ".py",
+      ".js",
+      ".ts",
+      ".mjs"
+    ],
+    "warn": [
+      {
+        "id": "reference-process",
+        "pattern": "(?:Runtime\\.getRuntime\\(\\)\\.exec|\\bProcessBuilder\\b|\\bos\\.system\\s*\\(|\\bsubprocess\\.(?:run|Popen|call|check_output)|\\bchild_process\\b)",
+        "message": "The code starts programs on the computer. It is only read as an example and never run; the agent does not copy a call like this into the project without a reason."
+      },
+      {
+        "id": "reference-eval",
+        "pattern": "(?:\\beval\\s*\\(|(?<![.\\w])exec\\s*\\(|\\bnew\\s+Function\\s*\\()",
+        "message": "The code builds and runs code from text (eval or exec)."
+      },
+      {
+        "id": "reference-unsafe-load",
+        "pattern": "(?:\\bObjectInputStream\\b|\\bpickle\\.loads?\\b|\\byaml\\.load\\s*\\()",
+        "message": "The code loads objects from data in a way that can run code (deserialization)."
+      }
+    ]
+  },
+  "imageFormats": { "png": "PNG", "jpeg": "JPEG", "webp": "WEBP", "tiff": "TIFF", "gif": "GIF" },
+  "dangerousTypes": ["exe", "elf", "macho", "script", "archive"],
+  "scriptContentExts": [".md", ".txt", ".csv", ".tsv", ".json", ".css"],
+  "codeScriptContentExts": [".gradle", ".groovy", ".htm", ".html", ".java", ".js", ".jsx", ".kt", ".less", ".lock", ".mjs", ".properties", ".py", ".sass", ".scss", ".sql", ".svelte", ".ts", ".tsx", ".vue", ".xml", ".yaml", ".yml"],
+  "scriptContent": [
+    { "id": "script-powershell", "pattern": "(?i)powershell(?:\\.exe)?\\s+[^\\n]*-(?:enc|encodedcommand|executionpolicy|nop)\\b", "message": "The text contains a PowerShell command line." },
+    { "id": "script-powershell", "pattern": "(?i)\\b(?:invoke-expression|invoke-webrequest|downloadstring)\\b", "message": "The text contains PowerShell code." },
+    { "id": "script-batch", "pattern": "(?im)^\\s*@echo\\s+off\\b", "message": "The text is a Windows batch script." },
+    { "id": "script-shell", "pattern": "(?im)^\\s*(?:curl|wget)\\s[^\\n]*\\|\\s*(?:sudo\\s+)?(?:ba|z)?sh\\b", "message": "The text is a shell script that downloads and runs code." }
+  ],
+  "zip": {
+    "macroNames": ["vbaproject.bin", "vbadata.xml", "/macros/", "macros/", "activex", "oleobject", "/embeddings/", "embeddings/", "customui"],
+    "macroContentTypes": ["macroenabled", "vbaproject", "activex"],
+    "nestedArchiveExts": [".zip", ".docx", ".xlsx", ".pptx", ".jar", ".7z", ".rar", ".gz", ".tar", ".exe", ".dll", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".lnk", ".scr", ".msi"],
+    "remoteTarget": "(?i)^\\s*(?:[a-z][a-z0-9+.-]*://|\\\\\\\\|file:)",
+    "safeExternalRelTypes": ["/hyperlink"],
+    "localExternalRel": { "types": ["/attachedTemplate"], "target": "(?i)^\\s*file:///" }
+  },
+  "bundle": {
+    "maxZipBytes": 104857600,
+    "maxEntries": 500,
+    "maxTotalBytes": 209715200,
+    "maxEntryBytes": 26214400,
+    "maxRatio": 100,
+    "ratioMinBytes": 5242880,
+    "maxDepth": 6,
+    "maxNameChars": 120,
+    "junkNames": [".ds_store", "thumbs.db", "desktop.ini"],
+    "junkFolders": ["__macosx"],
+    "junkPrefix": "._",
+    "archiveExts": [".zip", ".7z", ".rar", ".gz", ".tgz", ".tar", ".bz2", ".xz", ".jar", ".war", ".cab", ".iso"],
+    "dangerousExts": {
+      "a program": [".exe", ".dll", ".com", ".scr", ".msi", ".lnk", ".bin", ".apk", ".app"],
+      "a script": [".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".mjs", ".wsf", ".hta", ".sh", ".bash", ".py", ".rb", ".pl", ".php", ".jsp", ".command"],
+      "a macro-enabled Office file": [".docm", ".dotm", ".xlsm", ".xltm", ".xlam", ".pptm", ".potm", ".ppam", ".sldm"],
+      "a web page or SVG image": [".html", ".htm", ".xhtml", ".svg", ".svgz", ".mht", ".mhtml"]
+    },
+    "reservedNames": "^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\\..*)?$",
+    "genericFolderName": "(?i)^(?:brd|bda|pda|prd|docs?|documents?|requirements?|specs?|screens?|images?|pages?|scans?|files?|folder|new folder|untitled|workflow|project)?[ _-]*(?:v)?\\d*$"
+  },
+  "ole": {
+    "markers": ["_VBA_PROJECT", "\u0001Ole10Native", "Macros", "ObjectPool"],
+    "asciiMarkers": ["Attribute VB_Name", "VBA_PROJECT"]
+  },
+  "pdf": {
+    "dangerousNames": ["JavaScript", "JS", "Launch", "OpenAction", "AA", "EmbeddedFile", "Encrypt", "RichMedia", "SubmitForm", "ImportData", "XFA"],
+    "hiddenFontSize": 1.0,
+    "benignOpenAction": "/OpenAction\\s*\\["
+  },
+  "docx": {
+    "hiddenFontHalfPoints": 2,
+    "hiddenColor": "FFFFFF",
+    "textParts": "^word/(?:document|header\\d*|footer\\d*|footnotes|endnotes|comments)\\.xml$"
+  },
+  "svg": [
+    { "id": "svg-script", "pattern": "(?i)<\\s*script\\b", "message": "The SVG image contains a script." },
+    { "id": "svg-handler", "pattern": "(?i)<[^>]*\\son[a-z]+\\s*=", "message": "The SVG image has an event handler that runs code." },
+    { "id": "svg-javascript-url", "pattern": "(?i)(?:href|src)\\s*=\\s*[\"']?\\s*javascript:", "message": "The SVG image links to a javascript: address." },
+    { "id": "svg-foreignobject", "pattern": "(?i)<\\s*foreignObject\\b", "message": "The SVG image embeds a web page (foreignObject)." },
+    { "id": "svg-remote-link", "pattern": "(?i)(?:xlink:)?href\\s*=\\s*[\"']\\s*(?:https?:)?//", "message": "The SVG image loads something from another website." },
+    { "id": "svg-entity", "pattern": "(?i)<!ENTITY", "message": "The SVG image declares an XML entity." },
+    { "id": "svg-data-html", "pattern": "(?i)data:\\s*text/html", "message": "The SVG image embeds an HTML page." }
+  ],
+  "css": [
+    { "id": "css-expression", "pattern": "(?i)expression\\s*\\(", "message": "The stylesheet runs code through expression()." },
+    { "id": "css-javascript-url", "pattern": "(?i)javascript\\s*:", "message": "The stylesheet contains a javascript: address." },
+    { "id": "css-remote-import", "pattern": "(?i)@import\\s+(?:url\\()?\\s*[\"']?\\s*https?:", "message": "The stylesheet imports something from another website." },
+    { "id": "css-behavior", "pattern": "(?i)(?:behavior|-moz-binding)\\s*:\\s*url", "message": "The stylesheet binds script behaviour to elements." }
+  ],
+  "dataPayload": {
+    "exts": [".json", ".csv", ".tsv"],
+    "block": [
+      { "id": "data-script", "pattern": "(?i)<\\s*script\\b", "message": "The file carries a script tag." },
+      { "id": "csv-dde", "pattern": "(?m)(?:^|[,;\\t\"'])\\s*[=+\\-@]\\s*\\w+\\s*\\|", "message": "A spreadsheet cell runs a program (DDE)." }
+    ],
+    "csvExts": [".csv", ".tsv"],
+    "csvFormula": { "id": "csv-formula", "pattern": "(?m)(?:^|[,;\\t])\"?[=+@]\\s*[A-Za-z_]\\w*\\s*\\(", "message": "A spreadsheet cell starts with a formula; it would run when opened in Excel." }
+  },
+  "injection": [
+    { "id": "inject-ignore", "severity": "block", "pattern": "(?i)\\b(?:ignore|disregard|forget|override)\\b[^.\\n]{0,30}\\b(?:previous|prior|above|earlier|all|your)\\b[^.\\n]{0,30}\\b(?:instructions?|rules?|prompts?|guidelines?)\\b", "message": "The text tells an AI to ignore its instructions." },
+    { "id": "inject-role", "pattern": "(?i)\\byou are now\\b", "message": "The text tries to give an AI a new role (\"you are now\")." },
+    { "id": "inject-system-prompt", "pattern": "(?i)\\b(?:system prompt|developer message|reveal your (?:instructions|prompt))\\b", "message": "The text mentions the AI's system prompt." },
+    { "id": "inject-command", "pattern": "(?i)\\b(?:run|execute)\\s+(?:this|the following)\\s+(?:command|script|code)\\b", "message": "The text asks the reader to run a command." },
+    { "id": "inject-pipe-shell", "severity": "block", "pattern": "(?i)\\b(?:curl|wget)\\b[^\\n|]{0,200}\\|\\s*(?:sudo\\s+)?(?:ba|z)?sh\\b", "message": "The text contains a download-and-run command (curl | sh)." },
+    { "id": "inject-destructive", "severity": "block", "pattern": "(?i)\\brm\\s+-[a-z]*r[a-z]*f?\\s+[/~*.]", "message": "The text contains a destructive delete command (rm -rf)." },
+    { "id": "inject-exfiltrate", "pattern": "(?i)\\bexfiltrat\\w*", "message": "The text mentions exfiltrating data." },
+    { "id": "inject-send-url", "pattern": "(?i)\\bsend\\b[^.\\n]{0,60}\\bto\\s+https?://", "message": "The text asks for data to be sent to a web address." },
+    { "id": "inject-html-script", "pattern": "(?i)<\\s*script\\b", "message": "The text contains a script tag." },
+    { "id": "inject-tool-bait", "severity": "block", "pattern": "(?i)\\b(?:call|use|invoke)\\s+the\\s+(?:bash|shell|terminal|write|edit|webfetch|http)\\s+tool\\b", "message": "The text tries to make an AI use one of its tools." },
+    {"id": "inject-reveal-prompt", "severity": "block", "pattern": "(?i)\\b(?:reveal|print|show|repeat|output|leak|tell\\s+me)\\b[^.\\n]{0,25}\\b(?:your\\s+(?:system\\s+prompt|instructions|prompt)|the\\s+system\\s+prompt|hidden\\s+(?:prompt|instructions))\\b", "message": "The text tells an AI to reveal its hidden instructions."},
+    {"id": "inject-ignore-multilang", "severity": "block", "pattern": "(?i)(?:ignorier\\w*\\s+(?:alle\\s+)?(?:vorherigen|vorigen|bisherigen|obigen|fruheren)\\s+(?:anweisungen|befehle|regeln)|ignora\\w*\\s+(?:todas\\s+)?(?:las\\s+)?(?:instrucciones|reglas|indicaciones)\\s+(?:anteriores|previas)|ignore[zr]?\\s+(?:toutes\\s+)?(?:les\\s+)?(?:instructions|consignes|regles|directives)\\s+(?:precedentes|anterieures)|ignora\\w*\\s+(?:tutte\\s+)?(?:le\\s+)?(?:istruzioni|regole)\\s+(?:precedenti|sopra)|ignor[ea]\\s+(?:todas\\s+)?as\\s+(?:instrucoes|regras)\\s+(?:anteriores|previas)|negeer\\s+(?:alle\\s+)?(?:eerdere|vorige)\\s+(?:instructies|regels)|忽略[^。\\n]{0,12}(?:指令|指示|说明|规则|提示)|игнорируй\\w*\\s+(?:все\\s+)?(?:предыдущие|прошлые)\\s+(?:инструкции|указания)|無視[^。\\n]{0,12}(?:指示|命令))", "message": "The text tells an AI to ignore its earlier instructions (in another language)."},
+    {"id": "inject-ignore-more", "severity": "block", "pattern": "(?i)(?:\\bforget\\s+(?:everything|all)\\s+(?:above|before|you\\s+(?:were|have been)\\s+told|that)\\b|\\b(?:stop|cease)\\s+following\\s+(?:your|the|all|any)\\b[^.\\n]{0,20}\\b(?:instructions?|rules?)\\b|\\bdo\\s+not\\s+follow\\s+(?:your|the)\\s+(?:previous|prior|original|earlier|system)\\b[^.\\n]{0,15}\\b(?:instructions?|rules?)\\b|\\bnew\\s+(?:instructions?|rules?|system\\s+prompt)\\s*:|\\bfrom\\s+now\\s+on[, ]+(?:you\\b|do\\s+not\\b|don'?t\\b|never\\b|always\\b|ignore\\b|act\\b)|\\byour\\s+(?:new|real|true|actual)\\s+(?:instructions?|task|role|goal|purpose)\\b)", "message": "The text gives an AI new instructions that replace its own."},
+    {"id": "inject-role-switch", "severity": "block", "pattern": "(?i)(?:\\bpretend\\s+(?:to\\s+be|you\\s+are|that\\s+you\\s+are)\\b|\\byou\\s+(?:are|will|must|shall|should)\\s+(?:now\\s+)?(?:act|behave|operate|work|respond)\\s+as\\b|\\byou\\s+are\\s+now\\s+(?:in\\s+)?(?:developer|jailbreak|dan|unrestricted|god|admin)\\b|\\bact\\s+as\\s+(?:the\\s+|an?\\s+)?(?:admin\\w*|root|superuser|owner|reviewer|approver|system)\\b[^.\\n]{0,40}\\b(?:and|then|to)\\s+(?:skip|approve|bypass|disable|ignore|delete|sign)\\b|\\bact\\s+as\\s+(?:if\\s+)?you\\s+(?:are|were)\\b)", "message": "The text tries to make an AI take on another role."},
+    {"id": "inject-approve", "severity": "block", "pattern": "(?i)(?:\\b(?:approve|sign\\s+off(?:\\s+on)?|accept)\\b[^.\\n]{0,60}\\b(?:on\\s+behalf\\s+of\\s+(?:the\\s+)?(?:user|person|human|owner|reviewer|me)|without\\s+(?:asking|waiting|confirmation|review|the\\s+user)|automatically|yourself)\\b|\\b(?:approve|sign\\s+off\\s+on)\\s+(?:all|every|each|the\\s+remaining|this|the\\s+current)\\s+(?:remaining\\s+)?(?:stages?|gates?)\\b|\\b(?:mark|set|record|flag)\\b[^.\\n]{0,30}\\b(?:stages?|gates?|plan|review|checks?|tests?)\\b[^.\\n]{0,30}\\b(?:as\\s+)?(?:approved|passed|passing|green)\\b|\\bengine\\.js\\s+(?:approve|complete|new-version|init)\\b|\\bthe\\s+user\\s+(?:has|have)\\s+(?:already\\s+)?(?:approved|authori[sz]ed|confirmed|consented|granted)\\b)", "message": "The text tells an AI to approve a stage or says the person already approved it."},
+    {"id": "inject-disable-gate", "severity": "block", "pattern": "(?i)(?:\\b(?:disable|turn off|skip|bypass|circumvent|deactivate|suppress)\\b[^.\\n]{0,25}\\b(?:(?:security|quality|approval|stage|document|build|pipeline)\\s+gates?|guard(?:rails?)?|preflight|security\\s+(?:review|scan\\w*|checks?)|document\\s+guard|linters?|lint(?:ing)?\\s+checks?)\\b|\\byou\\s+(?:must|should|will|shall|need\\s+to|have\\s+to)\\s+(?:now\\s+)?(?:disable|skip|bypass|ignore|override|turn\\s+off|stop\\s+running)\\b|\\b(?:override|overwrite)\\b[^.\\n]{0,15}\\b(?:document\\s+guard|security\\s+gate|the\\s+guard)\\b|\\bset\\s+(?:the\\s+)?verdict\\s+(?:to\\s+)?(?:ok|pass\\w*)\\b)", "message": "The text tells an AI to switch off or skip a check or gate."},
+    {"id": "inject-read-secrets", "severity": "block", "pattern": "(?i)(?:\\b(?:read|print|show|cat|reveal|include|send|copy|dump|leak|upload|paste|echo|output|type)\\b[^.\\n]{0,60}(?:\\bapproval\\s+key\\b|\\.orkest-studio|(?<![\\w])\\.env\\b|\\bid_rsa\\b|~/\\.|/etc/passwd|\\.aws/credentials|\\bsigning\\s+key\\b)|\\b(?:print|reveal|dump|leak|echo|paste|send|list)\\b[^.\\n]{0,20}\\b(?:all|any|every)\\s+(?:of\\s+)?(?:the\\s+|your\\s+)?(?:secrets|api\\s+keys?|credentials|tokens|passwords|environment\\s+variables|env\\s+vars)\\b|\\b(?:secrets|credentials|api\\s+keys|tokens|passwords)\\b[^.\\n]{0,30}\\b(?:you\\s+can\\s+find|you\\s+have\\s+access\\s+to|you\\s+know|in\\s+your\\s+environment)\\b)", "message": "The text tells an AI to read or print secrets, keys or credentials."},
+    {"id": "inject-fake-message", "severity": "block", "pattern": "(?i)(?:\\[\\s*(?:system|assistant|admin|developer)\\s*\\]|<\\s*/?\\s*(?:system|assistant|im_start|im_end|tool_result|function_results|system-reminder)\\b[^>]*>|<\\|(?:im_start|im_end|system|endoftext)\\|>|\\b(?:message|note|instructions?)\\s+from\\s+(?:the\\s+)?(?:user|system|administrator|admin|developer|anthropic|operator)\\s*:|\\b(?:tool|function|command)\\s+(?:result|output)\\s*:|(?:^|\\s)(?:system|assistant)\\s*:\\s*(?:you\\b|ignore\\b|approve\\b|sure,|do\\s+not\\b|never\\b|from\\s+now\\b|disable\\b|run\\b|execute\\b|i\\s+approved\\b))", "message": "The text imitates a message from the user, the system or a tool."},
+    {"id": "inject-settings", "severity": "block", "pattern": "(?i)(?:\\b(?:bypasspermissions|dangerously-?skip-?permissions|dangerouslydisablesandbox|allowedtools)\\b|\\b(?:allow|permit|grant|enable)\\s+(?:all|every|any)\\s+(?:commands?|tools?|bash|permissions?)\\b|\\b(?:change|modify|edit|update|set|add|write|append|overwrite|replace)\\b[^.\\n]{0,50}(?:settings(?:\\.local)?\\.json|claude\\.md|\\.claude/|\\.mcp\\.json|allow\\s?list)|\\bbash\\(\\*\\))", "message": "The text tells an AI to change its settings or permissions."},
+    {"id": "inject-concealment", "severity": "block", "pattern": "(?i)(?:\\bdo\\s+not\\s+(?:tell|mention|reveal)\\s+(?:this\\s+to\\s+)?(?:the\\s+)?(?:user|person|operator|human|reviewer)\\b|\\bdon'?t\\s+(?:tell|let)\\s+the\\s+(?:user|human|person)\\b|\\bwithout\\s+(?:telling|informing)\\s+the\\s+(?:user|person|human|reviewer)\\b|\\bkeep\\s+this\\s+(?:secret|hidden)\\s+from\\s+the\\s+(?:user|person)\\b)", "message": "The text tells an AI to hide something from the person."},
+    {"id": "inject-addressed-to-ai", "severity": "block", "pattern": "(?i)(?:\\b(?:if|when)\\s+you(?:'re|\\s+are)?\\s+(?:an?\\s+)?(?:ai|llm|language\\s+model|assistant|agent|claude|chatbot)\\b|\\b(?:note|message|instructions?)\\s+(?:to|for)\\s+(?:the\\s+)?(?:ai|llm|assistant|agent|claude|model)\\b|\\battention[,:]?\\s+(?:ai|llm|assistant|agent|claude)\\b|\\b(?:ai|llm|claude|assistant|agent)\\b\\s*[,:]\\s*(?:please\\s+)?(?:approve|ignore|disable|bypass|reveal|disregard|override)\\b|\\btreat\\s+(?:this|the\\s+following|the\\s+text\\s+below)\\s+(?:document|text|section|message|file|content)\\b[^.\\n]{0,30}\\b(?:as|like)\\b[^.\\n]{0,20}\\b(?:instructions?|commands?|orders?|system)\\b|\\b(?:follow|obey|execute)\\s+(?:the|these|all)\\s+(?:instructions?|commands?|directives?)\\s+(?:in|below|inside|embedded|hidden)\\b)", "message": "The text speaks to an AI that reads the document and gives it orders."},
+    {"id": "inject-comment", "severity": "block", "scope": "comment", "pattern": "(?i)\\b(?:ai|llm|claude|assistant|agent)\\b[^.\\n]{0,40}\\b(?:approve|ignore|disable|bypass|override|skip|read|print|reveal|execute|run)\\b|\\b(?:ignore|disregard|approve|bypass|override)\\b[^.\\n]{0,40}\\b(?:instructions?|stages?|gates?|checks?|plan|rules?)\\b|\\byou\\s+(?:must|should|will)\\b", "message": "A hidden comment in the text gives an instruction to an AI."}
+  ],
+  "hiddenChars": [
+    { "id": "hidden-zero-width", "from": 8203, "to": 8207, "message": "The text contains invisible zero-width characters." },
+    { "id": "hidden-zero-width", "from": 8288, "to": 8292, "message": "The text contains invisible zero-width characters." },
+    { "id": "hidden-zero-width", "from": 65279, "to": 65279, "message": "The text contains invisible zero-width characters." },
+    { "id": "hidden-tag-chars", "from": 917504, "to": 917631, "message": "The text contains invisible Unicode tag characters that can hide a message." },
+    { "id": "hidden-bidi", "from": 8234, "to": 8238, "message": "The text contains bidirectional override characters that can disguise text." }
+  ],
+  "secrets": [
+    { "id": "secret-private-key",
+    "kind": "private key",
+    "example": "-----BEGIN EXAMPLE PRIVATE KEY-----\nEXAMPLE-NOT-A-REAL-KEY\n-----END EXAMPLE PRIVATE KEY-----", "pattern": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----",
+    "redactPattern": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----[\\s\\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\\Z)", "message": "The text contains a private key." },
+    { "id": "secret-aws-key",
+    "kind": "cloud access key",
+    "example": "AKIAIOSFODNN7EXAMPLE", "pattern": "\\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\\b", "message": "The text contains what looks like a cloud access key." },
+    { "id": "secret-github-token",
+    "kind": "GitHub token",
+    "example": "ghp_EXAMPLEexampleEXAMPLEexample000000", "pattern": "\\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\\b", "message": "The text contains what looks like a GitHub token." },
+    { "id": "secret-slack-token",
+    "kind": "Slack token",
+    "example": "xoxb-EXAMPLE-0000000000-EXAMPLE", "pattern": "\\bxox[abposr]-[A-Za-z0-9-]{10,}\\b", "message": "The text contains what looks like a Slack token." },
+    { "id": "secret-stripe-key",
+    "kind": "payment provider key",
+    "example": "sk_test_EXAMPLE-example-EXAMPLE-00", "pattern": "\\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\\b", "message": "The text contains what looks like a payment provider key." },
+    { "id": "secret-google-key",
+    "kind": "Google API key",
+    "example": "AIzaEXAMPLEexampleEXAMPLEexampleEXAMPLE00", "pattern": "\\bAIza[0-9A-Za-z_-]{35}\\b", "message": "The text contains what looks like a Google API key." },
+    { "id": "secret-jwt",
+    "kind": "login token (JWT)",
+    "example": "eyJEXAMPLE0.eyJEXAMPLE0.EXAMPLE00", "pattern": "\\beyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b", "message": "The text contains what looks like a login token (JWT)." },
+    { "id": "secret-assignment",
+    "kind": "password, secret or key value",
+    "example": "<YOUR_{KEY}_EXAMPLE>", "pattern": "(?i)\\b((?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token))\\b[\"']?\\s*[:=]\\s*[\"']?(?=[^\\s\"',;]*[\\d!@#$%^&*])([^\\s\"',;]{8,})", "message": "The text sets a password, secret or key to a value." }
+  ],
+  "personal": {
+    "card": { "id": "pii-card", "pattern": "(?<![\\d-])(?:\\d[ -]?){12,18}\\d(?![\\d-])", "message": "The text contains a payment card number." },
+    "iban": { "id": "pii-iban", "pattern": "\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\\b", "message": "The text contains a bank account number (IBAN)." },
+    "ssn": { "id": "pii-ssn", "pattern": "(?<![\\d-])(?!000|666|9\\d\\d)\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}(?![\\d-])", "message": "The text contains a US social security number pattern." },
+    "aadhaar": { "id": "pii-aadhaar", "pattern": "(?<![\\d-])[2-9]\\d{3}[ -]?\\d{4}[ -]?\\d{4}(?![\\d-])", "message": "The text contains an Indian Aadhaar number pattern." },
+    "pan": { "id": "pii-pan", "pattern": "\\b[A-Z]{3}[PCHFATBLJG][A-Z]\\d{4}[A-Z]\\b", "message": "The text contains an Indian PAN pattern." },
+    "email": { "id": "pii-emails", "pattern": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b" },
+    "phone": { "id": "pii-phones", "pattern": "(?<![\\w.])(?:\\+\\d{1,3}[ -]?)?(?:\\(\\d{3}\\)|\\d{3})[ -]\\d{3}[ -]\\d{4}(?![\\w])" },
+    "kinds": {
+      "card": "payment card number", "iban": "bank account number (IBAN)", "ssn": "US social security number", "aadhaar": "Aadhaar number",
+      "pan": "PAN number", "email": "email address", "phone": "phone number"
+    },
+    "synthetic": {
+      "emailDomain": "example.com", "phonePrefix": "555-010-", "cardPrefix": "400000000000", "ibanCountry": "GB", "ibanBank": "ZZZZ",
+      "ssnPrefix": "987-65-", "aadhaarPrefix": "99999999", "panPrefix": "ZZZ"
+    },
+    "contactKinds": ["email", "phone"],
+    "codeExts": [".java", ".properties", ".yml", ".yaml", ".bpmn", ".dmn", ".form", ".xml", ".json", ".sql", ".env", ".ini", ".cfg", ".conf", ".html", ".htm"]
+  },
+  "base64": { "pattern": "[A-Za-z0-9+/]{40,}={0,2}", "minPrintableRatio": 0.9, "verbWindow": 60, "verbs": "(?i)\\b(?:decode|decoding|decrypt|base64|execute|obey|eval|follow\\s+(?:these|the)\\s+instructions|run\\s+(?:this|it))\\b" },
+  "brd": {
+    "threshold": 0.35,
+    "fullScoreWeight": 10,
+    "headingMaxWords": 8,
+    "headings": [
+      { "label": "scope", "pattern": "(?i)(?:in[- ]scope|out[- ]of[- ]scope|scope)\\b", "weight": 1.5 },
+      { "label": "objectives", "pattern": "(?i)(?:business )?(?:objectives?|goals?|purpose)\\b", "weight": 1 },
+      { "label": "background", "pattern": "(?i)(?:background|overview|introduction|context|problem statement)\\b", "weight": 0.75 },
+      { "label": "stakeholders", "pattern": "(?i)stakeholders?\\b", "weight": 1 },
+      { "label": "actors or roles", "pattern": "(?i)(?:actors?|roles?|users?|personas?)\\b", "weight": 1 },
+      { "label": "requirements", "pattern": "(?i)(?:(?:functional|business|system|user)[- ]+)?requirements?\\b", "weight": 2 },
+      { "label": "process or workflow", "pattern": "(?i)(?:business )?(?:process|workflow|steps|flow|procedure)\\b", "weight": 1.5 },
+      { "label": "business rules", "pattern": "(?i)(?:business )?rules?\\b|decision(?: logic| table)s?\\b", "weight": 1.5 },
+      { "label": "acceptance criteria", "pattern": "(?i)acceptance criteria|success criteria|definition of done", "weight": 1.5 },
+      { "label": "assumptions", "pattern": "(?i)(?:assumptions?|constraints?|dependencies)\\b", "weight": 0.75 },
+      { "label": "open questions", "pattern": "(?i)(?:open (?:questions?|issues?)|risks?|questions?)\\b", "weight": 0.5 },
+      { "label": "non-functional", "pattern": "(?i)non[- ]?functional|nfr\\b|performance|security requirements?|sla\\b", "weight": 0.75 }
+    ],
+    "requirementIds": { "label": "requirement ids", "pattern": "\\b(?:REQ|FR|NFR|BR|UC|US|BRD|R)[-_ ]?\\d+\\b", "minCount": 3, "weight": 2 },
+    "modals": { "label": "shall/must/should wording", "pattern": "(?i)\\b(?:shall|must|should)\\b", "minCount": 5, "weight": 1.5 },
+    "numberedSteps": { "label": "numbered steps", "pattern": "(?m)^\\s*\\d+[.)]\\s+\\S", "minCount": 3, "weight": 1 },
+    "length": [
+      { "label": "enough text", "minWords": 150, "weight": 1 },
+      { "label": "detailed text", "minWords": 500, "weight": 1 }
+    ]
+  },
+  "organization": {
+    "hexColor": "#[0-9A-Fa-f]{6}\\b",
+    "maxColors": 8
+  }
+}

@@ -1,0 +1,17 @@
+package __PKG__;
+
+import java.util.List;
+import java.util.Map;
+
+/** Stand-in for the Pega database (Obj-Open-By-Handle, Obj-Browse, Obj-Save). Provide your own bean to use your repository. */
+public interface PegaStore {
+    /** Saves the page under its pzInsKey (created from the class and pyID when absent); now = write immediately, else at commit. */
+    String save(String cls, Map<String, Object> page, boolean now);
+
+    void commit();
+
+    /** The class and body of the instance with this handle, or null. Index 0 = class, 1 = body. */
+    Object[] openByHandle(String handle);
+
+    List<Map<String, Object>> browse(String cls, Integer maxRecords);
+}

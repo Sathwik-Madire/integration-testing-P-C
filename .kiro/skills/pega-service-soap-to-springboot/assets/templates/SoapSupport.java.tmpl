@@ -1,0 +1,118 @@
+package @@PKG@@.soap;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Iterator;
+import java.util.Map;
+import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.springframework.ws.context.MessageContext;
+import org.springframework.ws.soap.SoapHeader;
+import org.springframework.ws.soap.SoapHeaderElement;
+import org.springframework.ws.soap.SoapMessage;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+
+/** Reading the request and building the response of the migrated SOAP operations (namespace-agnostic for the parameters). */
+public final class SoapSupport {
+    private SoapSupport() { }
+
+    static Element child(Element parent, String local) {
+        for (Node n = parent.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n instanceof Element e && local.equals(e.getLocalName() != null ? e.getLocalName() : e.getNodeName())) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /** The value of a parameter element converted to its Pega data type; dates and times stay ISO-8601 text. Bad input is a Client fault. */
+    static Object value(Element parent, String local, String javaType) {
+        Element e = child(parent, local);
+        if (e == null) {
+            return null;
+        }
+        String text = e.getTextContent() == null ? "" : e.getTextContent().trim();
+        if (text.isEmpty() && !"String".equals(javaType)) {
+            return null;
+        }
+        try {
+            return switch (javaType) {
+                case "Long" -> Long.valueOf(text);
+                case "Integer" -> Integer.valueOf(text);
+                case "Short" -> Short.valueOf(text);
+                case "BigDecimal" -> new BigDecimal(text);
+                case "Double" -> Double.valueOf(text);
+                case "Float" -> Float.valueOf(text);
+                case "Boolean" -> parseBoolean(text);
+                case "LocalDate" -> LocalDate.parse(text).toString();
+                case "OffsetDateTime" -> OffsetDateTime.parse(text).toString();
+                default -> text;
+            };
+        } catch (RuntimeException ex) {
+            throw new MappingFaultException("invalid value for " + local + " (" + javaType + "): " + text);
+        }
+    }
+
+    private static Boolean parseBoolean(String t) {
+        if (t.equals("true") || t.equals("1")) {
+            return Boolean.TRUE;
+        }
+        if (t.equals("false") || t.equals("0")) {
+            return Boolean.FALSE;
+        }
+        throw new IllegalArgumentException(t);
+    }
+
+    /** A SOAP header element of the request by local name, or null. */
+    static String header(MessageContext ctx, String local) {
+        if (ctx == null || !(ctx.getRequest() instanceof SoapMessage sm) || sm.getSoapHeader() == null) {
+            return null;
+        }
+        Iterator<SoapHeaderElement> it = sm.getSoapHeader().examineAllHeaderElements();
+        while (it.hasNext()) {
+            SoapHeaderElement h = it.next();
+            if (local.equals(h.getName().getLocalPart())) {
+                return h.getText();
+            }
+        }
+        return null;
+    }
+
+    static void setHeader(MessageContext ctx, String ns, String local, Object value) {
+        if (ctx == null || value == null || !(ctx.getResponse() instanceof SoapMessage sm)) {
+            return;
+        }
+        SoapHeader h = sm.getSoapHeader();
+        if (h != null) {
+            h.addHeaderElement(new QName(ns, local)).setText(String.valueOf(value));
+        }
+    }
+
+    /** The response wrapper element in the service namespace, one unqualified child per value (null values are left out). */
+    static Element response(String ns, String name, Map<String, Object> values) {
+        try {
+            DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+            f.setNamespaceAware(true);
+            Document d = f.newDocumentBuilder().newDocument();
+            Element root = d.createElementNS(ns, name);
+            d.appendChild(root);
+            values.forEach((k, v) -> {
+                if (v != null) {
+                    Element c = d.createElementNS(null, k);
+                    c.setTextContent(String.valueOf(v));
+                    root.appendChild(c);
+                }
+            });
+            return root;
+        } catch (javax.xml.parsers.ParserConfigurationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static boolean truthy(Object v) {
+        return v instanceof Boolean b ? b : v != null && "true".equalsIgnoreCase(String.valueOf(v));
+    }
+}

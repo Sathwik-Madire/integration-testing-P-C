@@ -1,0 +1,10 @@
+{
+  "$comment": "What the agent's protected environment can see of this repository. The repository is mounted out of the agent's reach and only the entries below are shown to it. Anything not listed (.git, .env, backups, apps, graphify-out and so on) does not exist for the agent. `ro` entries are read-only, `rw` entries are folders it may write (made when missing). Paths are relative to the repository root.",
+  "schema": 1,
+  "ro": [
+    ".agents", ".claude", "configuration", "docs", "services",
+    "BRD",
+    "AGENTS.md", "CLAUDE.md", "README.md", ".bpmnlintrc", ".dmnlintrc", "pyproject.toml", "uv.lock", ".python-version", ".nvmrc"
+  ],
+  "rw": ["projects", ".run-logs", ".security-work"]
+}

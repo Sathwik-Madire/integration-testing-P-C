@@ -1,0 +1,1093 @@
+{
+  "_doc": "Deterministic stage-local skill resolution for /build-camunda-e2e and /migrate-c7-to-c8. Read engines.<engine>.stages.<stage-N> for the engine recorded in the project's generation state. Capabilities come from the approved implementation plan and design bindings; standards live in .claude/standards/<name>.md.",
+  "capabilityMergeOrder": [
+    "req-graph.capabilityFlags",
+    "design-bindings.capabilityOverrides",
+    "stage-resolution"
+  ],
+  "engines": {
+    "camunda": {
+      "capabilityModel": [
+        "has.dmn",
+        "has.feelAuthoring",
+        "has.camundaForms",
+        "has.aiAgentSubprocess",
+        "has.integrationCandidates",
+        "has.ootbConnectors",
+        "has.customConnectors",
+        "has.multiInstance",
+        "has.embeddedSubprocess",
+        "has.callActivity",
+        "has.eventSubprocess",
+        "has.adHocSubprocess",
+        "has.serviceWorkers",
+        "has.userTasks",
+        "has.persistence",
+        "has.messageCatch"
+      ],
+      "_capabilityMergeNote": "Layer 2 (capabilityOverrides) wins over Layer 1 (req-graph flags). Stage 2 is split: Phase 1 uses camunda-development matrix to populate overrides; Phase 2 re-resolves skills from effective merged flags. Phase 2 skill list supersedes the provisional Phase 1 list for connector skills.",
+      "dmnClassificationPolicy": {
+        "required": "bpmn:businessRuleTask + .dmn file mandatory. Run npx dmnlint. Block approval if lint fails.",
+        "candidate": "Blocking: NO BPMN placeholder. stepBinding status=pending-user-input. Stage 8 WARNING. Informational: same treatment + advisory note.",
+        "not-required": "XOR gateway + FEEL expression. No DMN file.",
+        "blocked": "bpmn:userTask (manual step). No DMN file."
+      },
+      "stages": {
+        "preflight": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [],
+          "_note": "Validate manifest syntax, phase1-conditional/phase2-conditional entries, referenced skills, standards, graph tools installed, engine state, and project structure."
+        },
+        "stage-1": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "organization-inputs",
+            "security-preflight",
+            "plan-interview",
+            "intake-and-prefill"
+          ],
+          "_note": "Run doc_to_graph.py. Query graph via graph_query.py. Produce implementation plan with capability flags. Register and await approval. No skills loaded — graph tools only."
+        },
+        "stage-2": {
+          "resolutionSource": "bootstrap-implementation-plan",
+          "required": [
+            "camunda-bpmn"
+          ],
+          "phase1-conditional": [
+            {
+              "skill": "camunda-development",
+              "capability": "has.integrationCandidates"
+            }
+          ],
+          "phase2-conditional": [
+            {
+              "skill": "camunda-connectors",
+              "capability": "has.ootbConnectors"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            },
+            {
+              "skill": "camunda-dmn",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda-feel",
+              "capability": "has.feelAuthoring"
+            },
+            {
+              "skill": "camunda-forms",
+              "capability": "has.camundaForms"
+            },
+            {
+              "skill": "camunda-ai-agents",
+              "capability": "has.aiAgentSubprocess"
+            },
+            {
+              "skill": "camunda-agentic-ai-governance",
+              "capability": "has.aiAgentSubprocess"
+            }
+          ],
+          "standards": [
+            "bpmn",
+            "camunda-artifacts",
+            "security-preflight",
+            "intake-and-prefill"
+          ],
+          "_note": "Phase 1 resolves connector/worker bindings. Phase 2 authors raw .bpmn XML under <project>/resources, applies business-phase decomposition, creates separate called-process files only for genuine Call Activities, then requires BPMN lint, layout audit, .claude/skills/camunda-bpmn/scripts/bpmn_quality_gate.py, rendered review, and governance when applicable. has.aiAgentSubprocess follows the person's agentic choice (generation state agentic, seeded as a bindings override by doc_to_graph.py); Yes also needs governance and a governance report."
+        },
+        "stage-3": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-springboot-app",
+            "tdd"
+          ],
+          "conditional": [
+            {
+              "skill": "camunda-job-workers",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-development",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            }
+          ],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "security-preflight",
+            "plan-interview"
+          ],
+          "_note": "Plan only workers from workerBindings[]. tdd: the plan must name test seams and an ordered test list per worker/endpoint. camunda-connectors NOT here. camunda-connectors-development for custom connector JAR plan. camunda-job-workers for worker binding plan."
+        },
+        "stage-4": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-springboot-app",
+            "new-api",
+            "tdd",
+            "spring-boot-testing"
+          ],
+          "conditional": [
+            {
+              "skill": "camunda-job-workers",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-ai-agents",
+              "capability": "has.aiAgentSubprocess"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            }
+          ],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "security-preflight"
+          ],
+          "_note": "Implement workers from workerBindings[] only, test-first (tdd + spring-boot-testing). Custom connector code when customConnectors=true."
+        },
+        "stage-5": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "plan-interview"
+          ],
+          "skipCapability": "has.persistence",
+          "skipWhen": false,
+          "skipReason": "no-persistence",
+          "_note": "Database design; skip when has.persistence=false."
+        },
+        "stage-6": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database",
+            "spring-boot-testing"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-implementation"
+          ],
+          "skipWhenStageskipped": "stage-5",
+          "_note": "Database implementation; skip when stage-5 skipped. spring-boot-testing for Testcontainers repository and migration tests."
+        },
+        "stage-7": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-react-app",
+            "vercel-react-best-practices",
+            "tdd"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "organization-inputs",
+            "live-urls",
+            "intake-and-prefill"
+          ],
+          "_note": "Frontend UI derived from approved BPMN user tasks and backend API DTOs. vercel-react-best-practices applies client-side rules only (Vite SPA, no server-* rules). tdd for hooks/form payload logic."
+        },
+        "security": {
+          "resolutionSource": "generated-project",
+          "required": [
+            "camunda-security-review"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation"
+          ],
+          "_note": "Stage 7b. Runs after the code phase of Stage 8 (graph_check.py --phase code) has passed and before the tests are run: the gate refuses until then. Security review of the finished project with camunda-security-review (full coverage: Java workers, BPMN, DMN, forms, settings, front end). Run .claude/skills/camunda-security-review/scripts/security_gate.py; triage every finding into projects/<slug>/security/triage.json; the stage completes only when the gate exits 0. Authentication rules are off by default (owner decision: no login). Stage 8 and 9 numbering is unchanged."
+        },
+        "stage-8": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda-process-test"
+          ],
+          "conditional": [],
+          "standards": [
+            "bpmn",
+            "camunda-implementation"
+          ],
+          "_note": "Two phases around Stage 7b. Code phase first: graph_check.py --phase code (10 directions without test execution) and bpmn_quality_gate.py against project-local artifacts, lint, compile. Then Stage 7b (security). Then the tests phase: backend and process tests, graph_check.py --phase tests, and a complete graph_check.py run as the final result. No governance skill re-invocation -- governance is validated via its report file. Stage 9 is blocked until all of it exits 0."
+        },
+        "stage-9": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "live-urls"
+          ],
+          "_note": "Runtime health and representative-path verification."
+        }
+      }
+    },
+    "migration": {
+      "capabilityModel": [
+        "has.bpmn",
+        "has.dmn",
+        "has.cmmn",
+        "has.forms",
+        "has.generatedForms",
+        "has.embeddedForms",
+        "has.camundaForms",
+        "has.externalForms",
+        "has.juel",
+        "has.juelMethodCalls",
+        "has.scripts",
+        "has.javaDelegates",
+        "has.externalTasks",
+        "has.executionListeners",
+        "has.taskListeners",
+        "has.connectors",
+        "has.multiInstance",
+        "has.callActivity",
+        "has.timers",
+        "has.messages",
+        "has.signals",
+        "has.compensation",
+        "has.unsupportedElements",
+        "has.userTasks",
+        "has.javaCode",
+        "has.springBoot",
+        "has.engineApiCalls",
+        "has.c7Tests",
+        "has.businessKey",
+        "has.httpTopology",
+        "has.incidentHandler",
+        "has.processEnginePlugin",
+        "has.startEventStartListener",
+        "has.eventualConsistencyQueries"
+      ],
+      "_capabilityMergeNote": "Capabilities come from the inventory (capabilityFlags) merged with bindings.capabilityOverrides; the overrides win. The stage keys follow the other engines (preflight, stage-1 to stage-9) and add two named steps, optimize and finish, that are not engine stages.",
+      "stages": {
+        "preflight": {
+          "required": [
+            "c7-intake"
+          ],
+          "conditional": [],
+          "standards": [],
+          "resolutionSource": "none",
+          "_note": "Inventory is not written yet: run c7_inventory.py, then engine init (--engine migration --engine-version <target>), then check Java and c8ctl (no Docker: tests run against the local Camunda 8 Run)."
+        },
+        "stage-0b": {
+          "name": "inventory-graph",
+          "required": [],
+          "conditional": [],
+          "standards": [],
+          "resolutionSource": "inventory-and-bindings",
+          "_note": "Deterministic: no skill. The inventory is the graph; engine.js complete runs .claude/skills/migrate-pipeline/scripts/graph_gate.py."
+        },
+        "stage-1": {
+          "name": "assessment",
+          "required": [
+            "c7-assessment"
+          ],
+          "conditional": [],
+          "standards": [
+            "migration",
+            "plan-interview"
+          ],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-2": {
+          "name": "models",
+          "required": [
+            "c7-bpmn-conversion",
+            "camunda-bpmn",
+            "view-process"
+          ],
+          "conditional": [
+            {
+              "skill": "juel-to-feel",
+              "capability": "has.juel"
+            },
+            {
+              "skill": "camunda-feel",
+              "capability": "has.scripts"
+            },
+            {
+              "skill": "camunda-feel",
+              "capability": "has.juel"
+            },
+            {
+              "skill": "c7-dmn-conversion",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda-dmn",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda-connectors",
+              "capability": "has.connectors"
+            }
+          ],
+          "standards": [
+            "migration"
+          ],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-3": {
+          "name": "forms",
+          "required": [
+            "c7-forms-migration",
+            "camunda-forms"
+          ],
+          "conditional": [
+            {
+              "skill": "camunda-feel",
+              "capability": "has.camundaForms"
+            }
+          ],
+          "standards": [
+            "migration"
+          ],
+          "skipCapability": "has.forms",
+          "skipReason": "no-forms",
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-4": {
+          "name": "code-plan",
+          "required": [
+            "c7-delegate-to-worker",
+            "c8-worker-app"
+          ],
+          "conditional": [
+            {
+              "skill": "c7-api-to-camundaclient",
+              "capability": "has.engineApiCalls"
+            },
+            {
+              "skill": "c7-test-to-cpt",
+              "capability": "has.c7Tests"
+            }
+          ],
+          "standards": [
+            "migration",
+            "migration-implementation",
+            "plan-interview"
+          ],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-5": {
+          "name": "code-migration",
+          "required": [
+            "c8-worker-app",
+            "c7-delegate-to-worker",
+            "camunda-job-workers",
+            "tdd"
+          ],
+          "conditional": [
+            {
+              "skill": "c7-api-to-camundaclient",
+              "capability": "has.engineApiCalls"
+            }
+          ],
+          "standards": [
+            "migration-implementation"
+          ],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-6": {
+          "name": "test-migration",
+          "required": [
+            "c7-test-to-cpt",
+            "camunda-process-test",
+            "spring-boot-testing"
+          ],
+          "conditional": [],
+          "standards": [
+            "migration-implementation"
+          ],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-7": {
+          "name": "parity",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "migration"
+          ],
+          "resolutionSource": "none"
+        },
+        "stage-8": {
+          "name": "runtime",
+          "required": [
+            "start",
+            "camunda-process-mgmt",
+            "camunda-c8ctl"
+          ],
+          "conditional": [],
+          "standards": [],
+          "resolutionSource": "inventory-and-bindings"
+        },
+        "stage-9": {
+          "name": "readiness",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "migration"
+          ],
+          "resolutionSource": "none",
+          "_note": "Readiness (engine stage 'readiness'): the engine refuses completion unless .claude/skills/migrate-pipeline/scripts/readiness.py reports READY."
+        },
+        "optimize": {
+          "name": "optimization",
+          "optional": true,
+          "optIn": "--optimize",
+          "required": [
+            "c8-optimize",
+            "camunda-docs"
+          ],
+          "conditional": [],
+          "standards": [
+            "migration"
+          ],
+          "resolutionSource": "inventory-and-bindings",
+          "_note": "Opt-in after readiness (--optimize); not an engine stage."
+        },
+        "remediate": {
+          "name": "remediation",
+          "optional": true,
+          "optIn": "the person accepts the offer at Finish",
+          "required": [
+            "c7-remediation",
+            "camunda-docs"
+          ],
+          "conditional": [],
+          "standards": [
+            "migration"
+          ],
+          "resolutionSource": "inventory-and-bindings",
+          "_note": "Opt-in after the outcome report; not an engine stage. Builds an editable plan from what is not converted, then follows it with hard stops."
+        },
+        "finish": {
+          "required": [
+            "c7-data-migration",
+            "c7-outcome-report",
+            "c8-deploy"
+          ],
+          "conditional": [],
+          "standards": [],
+          "resolutionSource": "inventory-and-bindings",
+          "_note": "Mandatory end step (also with --auto); not an engine stage."
+        }
+      }
+    },
+    "camunda7": {
+      "capabilityModel": [
+        "has.dmn",
+        "has.camundaForms",
+        "has.multiInstance",
+        "has.embeddedSubprocess",
+        "has.callActivity",
+        "has.eventSubprocess",
+        "has.adHocSubprocess",
+        "has.serviceWorkers",
+        "has.userTasks",
+        "has.persistence",
+        "has.messageCatch"
+      ],
+      "_capabilityMergeNote": "Layer 2 (capabilityOverrides) wins over Layer 1 (req-graph flags). Camunda 7 has no connector matrix (its integration options are delegate, external task, Camunda Connect and the community mail connector, see camunda7-development) and no AI agent: stage 2 resolves its skills once, from the effective merged flags.",
+      "dmnClassificationPolicy": {
+        "required": "bpmn:businessRuleTask + .dmn file mandatory. Run npx dmnlint. Block approval if lint fails.",
+        "candidate": "Blocking: NO BPMN placeholder. stepBinding status=pending-user-input. Stage 8 WARNING. Informational: same treatment + advisory note.",
+        "not-required": "XOR gateway + JUEL (or Groovy script) condition. No DMN file.",
+        "blocked": "bpmn:userTask (manual step). No DMN file."
+      },
+      "stages": {
+        "preflight": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [],
+          "_note": "Validate manifest syntax, conditional entries, referenced skills, standards, graph tools installed, engine state, and project structure."
+        },
+        "stage-1": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "organization-inputs",
+            "security-preflight",
+            "plan-interview",
+            "intake-and-prefill"
+          ],
+          "_note": "Extract the BRD graph, query it via graph_query.py and produce the implementation plan with capability flags. Register and await approval. No skills loaded, graph tools only."
+        },
+        "stage-2": {
+          "resolutionSource": "bootstrap-implementation-plan",
+          "required": [
+            "camunda7-bpmn"
+          ],
+          "phase2-conditional": [
+            {
+              "skill": "camunda7-dmn-forms",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda7-dmn-forms",
+              "capability": "has.camundaForms"
+            }
+          ],
+          "standards": [
+            "camunda7-bpmn",
+            "security-preflight",
+            "intake-and-prefill"
+          ],
+          "_note": "Authors raw Camunda 7 .bpmn XML under <project>/backend/src/main/resources (the Spring Boot classpath auto-deploys it), with JUEL or Groovy expressions and camunda: extension attributes. Requires XML parse, complete BPMN DI, lint, layout audit and rendered review. The Camunda 8 connector matrix, FEEL and AI-agent skills do not apply."
+        },
+        "stage-3": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-development"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "security-preflight",
+            "plan-interview"
+          ],
+          "_note": "Plan JavaDelegates, external task workers and listeners from the approved BPMN. tdd: the plan must name test seams and an ordered test list per delegate/endpoint. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-4": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-development"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "security-preflight"
+          ],
+          "_note": "Implement delegates, workers and the REST API test-first (tdd + spring-boot-testing) in the embedded Spring Boot application. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-5": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "plan-interview"
+          ],
+          "skipCapability": "has.persistence",
+          "skipWhen": false,
+          "skipReason": "no-persistence",
+          "_note": "Database design; skip when has.persistence=false."
+        },
+        "stage-6": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation"
+          ],
+          "skipWhenStageskipped": "stage-5",
+          "_note": "Database implementation; skip when stage-5 skipped. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-7": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-react-app",
+            "vercel-react-best-practices",
+            "tdd"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "organization-inputs",
+            "live-urls",
+            "intake-and-prefill"
+          ],
+          "_note": "Frontend UI derived from approved BPMN user tasks and backend API DTOs. vercel-react-best-practices applies client-side rules only."
+        },
+        "security": {
+          "resolutionSource": "generated-project",
+          "required": [
+            "camunda-security-review"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation"
+          ],
+          "_note": "Stage 7b. Runs after the code phase of Stage 8 and before the tests; run .claude/skills/camunda-security-review/scripts/security_gate.py and triage every finding; the stage completes only when the gate exits 0."
+        },
+        "stage-8": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-process-test"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-bpmn",
+            "camunda7-implementation"
+          ],
+          "_note": "Two phases around Stage 7b: code phase first (compile, lint), then security, then the tests phase (process tests and backend tests). Stage 9 is blocked until all of it passes."
+        },
+        "stage-9": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "live-urls"
+          ],
+          "_note": "Runtime health and representative-path verification on the embedded engine started from the Spring Boot application."
+        }
+      }
+    },
+    "pega-camunda7": {
+      "capabilityModel": [
+        "has.dmn",
+        "has.camundaForms",
+        "has.multiInstance",
+        "has.embeddedSubprocess",
+        "has.callActivity",
+        "has.eventSubprocess",
+        "has.adHocSubprocess",
+        "has.serviceWorkers",
+        "has.userTasks",
+        "has.persistence",
+        "has.messageCatch"
+      ],
+      "_capabilityMergeNote": "Layer 2 (capabilityOverrides) wins over Layer 1 (req-graph flags). Camunda 7 has no connector matrix (its integration options are delegate, external task, Camunda Connect and the community mail connector, see camunda7-development) and no AI agent: stage 2 resolves its skills once, from the effective merged flags.",
+      "dmnClassificationPolicy": {
+        "required": "bpmn:businessRuleTask + .dmn file mandatory. Run npx dmnlint. Block approval if lint fails.",
+        "candidate": "Blocking: NO BPMN placeholder. stepBinding status=pending-user-input. Stage 8 WARNING. Informational: same treatment + advisory note.",
+        "not-required": "XOR gateway + JUEL (or Groovy script) condition. No DMN file.",
+        "blocked": "bpmn:userTask (manual step). No DMN file."
+      },
+      "stages": {
+        "preflight": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [],
+          "_note": "Validate manifest syntax, conditional entries, referenced skills, standards, graph tools installed, engine state, and project structure."
+        },
+        "stage-1": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "organization-inputs",
+            "security-preflight",
+            "plan-interview",
+            "intake-and-prefill"
+          ],
+          "_note": "Stage `mapping`: after hand-over from Studio, write the Pega-to-Camunda 7 mapping matrix from the Pega graph, with a planning interview (plan-interview standard). Register and await approval. No skills loaded, graph tools only."
+        },
+        "stage-2": {
+          "resolutionSource": "bootstrap-implementation-plan",
+          "required": [
+            "camunda7-bpmn"
+          ],
+          "phase2-conditional": [
+            {
+              "skill": "pega-decision-table-to-dmn-camunda7",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-decision-tree-to-dmn-camunda7",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-casematch-to-camunda7",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-scorecard-to-camunda7",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda7-dmn-forms",
+              "capability": "has.camundaForms"
+            }
+          ],
+          "standards": [
+            "camunda7-bpmn",
+            "security-preflight",
+            "intake-and-prefill"
+          ],
+          "_note": "Authors raw Camunda 7 .bpmn XML under <project>/backend/src/main/resources (the Spring Boot classpath auto-deploys it), with JUEL or Groovy expressions and camunda: extension attributes. Requires XML parse, complete BPMN DI, lint, layout audit and rendered review. The Camunda 8 connector matrix, FEEL and AI-agent skills do not apply."
+        },
+        "stage-3": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-development",
+            "pega-case-attachments"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "security-preflight",
+            "plan-interview"
+          ],
+          "_note": "Plan JavaDelegates, external task workers and listeners from the approved BPMN. tdd: the plan must name test seams and an ordered test list per delegate/endpoint. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-4": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-development",
+            "pega-case-attachments"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "security-preflight"
+          ],
+          "_note": "Implement delegates, workers and the REST API test-first (tdd + spring-boot-testing) in the embedded Spring Boot application. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-5": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database",
+            "pega-case-attachments"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "plan-interview"
+          ],
+          "skipCapability": "has.persistence",
+          "skipWhen": false,
+          "skipReason": "no-persistence",
+          "_note": "Database design; skip when has.persistence=false."
+        },
+        "stage-6": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database",
+            "pega-case-attachments"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation"
+          ],
+          "skipWhenStageskipped": "stage-5",
+          "_note": "Database implementation; skip when stage-5 skipped. Camunda 7 guidance only: camunda7-development/references/boot-api-tests.md replaces the Camunda 8 scaffold, API and testing skills."
+        },
+        "stage-7": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-react-app",
+            "pega-case-attachments",
+            "vercel-react-best-practices",
+            "tdd"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation",
+            "organization-inputs",
+            "live-urls",
+            "intake-and-prefill"
+          ],
+          "_note": "Frontend UI derived from approved BPMN user tasks and backend API DTOs. vercel-react-best-practices applies client-side rules only."
+        },
+        "security": {
+          "resolutionSource": "generated-project",
+          "required": [
+            "camunda-security-review"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-implementation"
+          ],
+          "_note": "Stage 7b. Runs after the code phase of Stage 8 and before the tests; run .claude/skills/camunda-security-review/scripts/security_gate.py and triage every finding; the stage completes only when the gate exits 0."
+        },
+        "stage-8": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda7-process-test"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda7-bpmn",
+            "camunda7-implementation"
+          ],
+          "_note": "Two phases around Stage 7b: code phase first (compile, lint), then security, then the tests phase (process tests and backend tests). Stage 9 is blocked until all of it passes."
+        },
+        "stage-9": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "live-urls"
+          ],
+          "_note": "Runtime health and representative-path verification on the embedded engine started from the Spring Boot application."
+        }
+      }
+    },
+    "pega-camunda8": {
+      "capabilityModel": [
+        "has.dmn",
+        "has.feelAuthoring",
+        "has.camundaForms",
+        "has.aiAgentSubprocess",
+        "has.integrationCandidates",
+        "has.ootbConnectors",
+        "has.customConnectors",
+        "has.multiInstance",
+        "has.embeddedSubprocess",
+        "has.callActivity",
+        "has.eventSubprocess",
+        "has.adHocSubprocess",
+        "has.serviceWorkers",
+        "has.userTasks",
+        "has.persistence",
+        "has.messageCatch"
+      ],
+      "_capabilityMergeNote": "Layer 2 (capabilityOverrides) wins over Layer 1 (req-graph flags). Stage 2 is split: Phase 1 uses camunda-development matrix to populate overrides; Phase 2 re-resolves skills from effective merged flags. Phase 2 skill list supersedes the provisional Phase 1 list for connector skills.",
+      "dmnClassificationPolicy": {
+        "required": "bpmn:businessRuleTask + .dmn file mandatory. Run npx dmnlint. Block approval if lint fails.",
+        "candidate": "Blocking: NO BPMN placeholder. stepBinding status=pending-user-input. Stage 8 WARNING. Informational: same treatment + advisory note.",
+        "not-required": "XOR gateway + FEEL expression. No DMN file.",
+        "blocked": "bpmn:userTask (manual step). No DMN file."
+      },
+      "stages": {
+        "preflight": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [],
+          "_note": "Validate manifest syntax, phase1-conditional/phase2-conditional entries, referenced skills, standards, graph tools installed, engine state, and project structure."
+        },
+        "stage-1": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "organization-inputs",
+            "security-preflight",
+            "plan-interview",
+            "intake-and-prefill"
+          ],
+          "_note": "Run doc_to_graph.py. Query graph via graph_query.py. Produce implementation plan with capability flags. Register and await approval. No skills loaded — graph tools only."
+        },
+        "stage-2": {
+          "resolutionSource": "bootstrap-implementation-plan",
+          "required": [
+            "camunda-bpmn"
+          ],
+          "phase1-conditional": [
+            {
+              "skill": "camunda-development",
+              "capability": "has.integrationCandidates"
+            }
+          ],
+          "phase2-conditional": [
+            {
+              "skill": "camunda-connectors",
+              "capability": "has.ootbConnectors"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            },
+            {
+              "skill": "pega-decision-table-to-dmn-camunda8",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-decision-tree-to-dmn-camunda8",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-casematch-to-camunda8",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "pega-scorecard-to-camunda8",
+              "capability": "has.dmn"
+            },
+            {
+              "skill": "camunda-feel",
+              "capability": "has.feelAuthoring"
+            },
+            {
+              "skill": "camunda-forms",
+              "capability": "has.camundaForms"
+            },
+            {
+              "skill": "camunda-ai-agents",
+              "capability": "has.aiAgentSubprocess"
+            },
+            {
+              "skill": "camunda-agentic-ai-governance",
+              "capability": "has.aiAgentSubprocess"
+            }
+          ],
+          "standards": [
+            "bpmn",
+            "camunda-artifacts",
+            "security-preflight",
+            "intake-and-prefill"
+          ],
+          "_note": "Phase 1 resolves connector/worker bindings. Phase 2 authors raw .bpmn XML under <project>/resources, applies business-phase decomposition, creates separate called-process files only for genuine Call Activities, then requires BPMN lint, layout audit, .claude/skills/camunda-bpmn/scripts/bpmn_quality_gate.py, rendered review, and governance when applicable. has.aiAgentSubprocess follows the person's agentic choice (generation state agentic, seeded as a bindings override by doc_to_graph.py); Yes also needs governance and a governance report."
+        },
+        "stage-3": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-springboot-app",
+            "pega-case-attachments",
+            "tdd"
+          ],
+          "conditional": [
+            {
+              "skill": "camunda-job-workers",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-development",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            }
+          ],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "security-preflight",
+            "plan-interview"
+          ],
+          "_note": "Plan only workers from workerBindings[]. tdd: the plan must name test seams and an ordered test list per worker/endpoint. camunda-connectors NOT here. camunda-connectors-development for custom connector JAR plan. camunda-job-workers for worker binding plan."
+        },
+        "stage-4": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-springboot-app",
+            "new-api",
+            "pega-case-attachments",
+            "tdd",
+            "spring-boot-testing"
+          ],
+          "conditional": [
+            {
+              "skill": "camunda-job-workers",
+              "capability": "has.serviceWorkers"
+            },
+            {
+              "skill": "camunda-ai-agents",
+              "capability": "has.aiAgentSubprocess"
+            },
+            {
+              "skill": "camunda-connectors-development",
+              "capability": "has.customConnectors"
+            }
+          ],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "security-preflight"
+          ],
+          "_note": "Implement workers from workerBindings[] only, test-first (tdd + spring-boot-testing). Custom connector code when customConnectors=true."
+        },
+        "stage-5": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database",
+            "pega-case-attachments"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "plan-interview"
+          ],
+          "skipCapability": "has.persistence",
+          "skipWhen": false,
+          "skipReason": "no-persistence",
+          "_note": "Database design; skip when has.persistence=false."
+        },
+        "stage-6": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-database",
+            "pega-case-attachments",
+            "spring-boot-testing"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-implementation"
+          ],
+          "skipWhenStageskipped": "stage-5",
+          "_note": "Database implementation; skip when stage-5 skipped. spring-boot-testing for Testcontainers repository and migration tests."
+        },
+        "stage-7": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "new-react-app",
+            "pega-case-attachments",
+            "vercel-react-best-practices",
+            "tdd"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation",
+            "organization-inputs",
+            "live-urls",
+            "intake-and-prefill"
+          ],
+          "_note": "Frontend UI derived from approved BPMN user tasks and backend API DTOs. vercel-react-best-practices applies client-side rules only (Vite SPA, no server-* rules). tdd for hooks/form payload logic."
+        },
+        "security": {
+          "resolutionSource": "generated-project",
+          "required": [
+            "camunda-security-review"
+          ],
+          "conditional": [],
+          "standards": [
+            "camunda-artifacts",
+            "camunda-implementation"
+          ],
+          "_note": "Stage 7b. Runs after the code phase of Stage 8 (graph_check.py --phase code) has passed and before the tests are run: the gate refuses until then. Security review of the finished project with camunda-security-review (full coverage: Java workers, BPMN, DMN, forms, settings, front end). Run .claude/skills/camunda-security-review/scripts/security_gate.py; triage every finding into projects/<slug>/security/triage.json; the stage completes only when the gate exits 0. Authentication rules are off by default (owner decision: no login). Stage 8 and 9 numbering is unchanged."
+        },
+        "stage-8": {
+          "resolutionSource": "approved-bpmn",
+          "required": [
+            "camunda-process-test"
+          ],
+          "conditional": [],
+          "standards": [
+            "bpmn",
+            "camunda-implementation"
+          ],
+          "_note": "Two phases around Stage 7b. Code phase first: graph_check.py --phase code (10 directions without test execution) and bpmn_quality_gate.py against project-local artifacts, lint, compile. Then Stage 7b (security). Then the tests phase: backend and process tests, graph_check.py --phase tests, and a complete graph_check.py run as the final result. No governance skill re-invocation -- governance is validated via its report file. Stage 9 is blocked until all of it exits 0."
+        },
+        "stage-9": {
+          "resolutionSource": "none",
+          "required": [],
+          "conditional": [],
+          "standards": [
+            "live-urls"
+          ],
+          "_note": "Runtime health and representative-path verification."
+        }
+      }
+    }
+  }
+}

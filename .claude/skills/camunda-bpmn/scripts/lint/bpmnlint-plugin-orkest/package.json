@@ -1,0 +1,15 @@
+{
+  "name": "bpmnlint-plugin-orkest",
+  "version": "1.0.0",
+  "description": "The 50 Orkest governance rules (GOV-001 to GOV-050) for Camunda 8 BPMN, as a bpmnlint plugin.",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "peerDependencies": {
+    "bpmnlint": ">=11",
+    "bpmnlint-utils": "^1.1.1"
+  }
+}

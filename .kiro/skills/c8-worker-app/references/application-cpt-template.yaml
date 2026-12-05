@@ -1,0 +1,13 @@
+# Camunda Process Test against the local Camunda 8 Run cluster. No container is started and Docker is not used.
+# For <slug>/app/src/test/resources/application-cpt.yaml. The pom turns this profile on for every `mvn test`
+# (surefire sets spring.profiles.active=cpt). Start Camunda 8 Run first (skill start).
+# CPT deletes the data of the cluster between tests: point it only at a throwaway local cluster, never a shared one.
+camunda:
+  process-test:
+    runtime-mode: remote
+    remote:
+      client:
+        rest-address: ${CAMUNDA_REST_ADDRESS:http://localhost:8080}
+        grpc-address: ${CAMUNDA_GRPC_ADDRESS:http://localhost:26500}
+      camunda-monitoring-api-address: ${CAMUNDA_MONITORING_ADDRESS:http://localhost:9600}
+      connectors-rest-api-address: ${CAMUNDA_CONNECTORS_ADDRESS:http://localhost:8086}

@@ -1,0 +1,105 @@
+package @@PKG@@.mail;
+
+import @@PKG@@.engine.EngineClient;
+import @@PKG@@.engine.EngineProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * What the Pega service does with one message: Request tab (fields to process variables), then the service activity (the process is
+ * started in Camunda 7 through the engine REST API). The start is accepted by the engine or an exception says it was not: the caller
+ * (MailPoller) marks, moves or deletes the mail only after handle() returned.
+ *
+ * A mail is started at most once: its business key is a hash of the Message-ID, and before starting the engine is asked (running and
+ * historic instances) whether that business key exists. A redelivered or duplicated mail is acknowledged without a second start.
+ */
+@Service
+public class EmailService {
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+
+    public enum Outcome { STARTED, DUPLICATE }
+
+    private final EngineClient engine;
+    private final EngineProperties props;
+    private final ObjectMapper json = new ObjectMapper();
+    private final Map<String, Instant> seen = new ConcurrentHashMap<>();
+    private final Object[] locks = new Object[64];
+
+    public EmailService(EngineClient engine, EngineProperties props) {
+        this.engine = engine;
+        this.props = props;
+        for (int i = 0; i < locks.length; i++) {
+            locks[i] = new Object();
+        }
+    }
+
+    /** Stable id of a mail: the same Message-ID always gives the same key; a mail without Message-ID is keyed by its content. */
+    public static String businessKey(InboundEmail mail) {
+        String id = mail.messageId() == null ? "" : mail.messageId().trim();
+        String basis = id.isEmpty() ? "content|" + mail.from() + "|" + mail.date() + "|" + mail.subject() + "|" + mail.body()
+                : "id|" + id.replaceAll("^<|>$", "");
+        try {
+            return "mail-" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(basis.getBytes(StandardCharsets.UTF_8))).substring(0, 40);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public Outcome handle(InboundEmail mail) {
+        String key = businessKey(mail);
+        Instant now = Instant.now();
+        seen.values().removeIf(t -> t.isBefore(now));
+        synchronized (locks[Math.floorMod(key.hashCode(), locks.length)]) {
+            if (seen.containsKey(key) || engine.instanceExists(props.processKey(), key)) {
+                seen.put(key, now.plus(props.dedupeWindow()));
+                log.info("mail {} was already started (business key {}): acknowledged without a second start", mail.messageId(), key);
+                return Outcome.DUPLICATE;
+            }
+            engine.start(props.processKey(), props.messageName(), key, variables(mail));
+            seen.put(key, now.plus(props.dedupeWindow()));
+            log.info("mail {} started process {} (business key {})", mail.messageId(), props.processKey(), key);
+            return Outcome.STARTED;
+        }
+    }
+
+    /** Activity parameters, messageId, the Request-tab rows, the body and the attachments, as typed REST variables. */
+    Map<String, Map<String, Object>> variables(InboundEmail mail) {
+        Map<String, Map<String, Object>> vars = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> p : EmailMapping.ACTIVITY_PARAMS.entrySet()) {
+            put(vars, p.getKey(), p.getValue());
+        }
+        put(vars, "messageId", mail.messageId());
+        for (String[] header : EmailMapping.HEADERS) {
+            put(vars, header[1], mail.field(header[0]));
+        }
+        put(vars, EmailMapping.BODY_VARIABLE, mail.body());
+        if (!mail.attachments().isEmpty()) {
+            try {
+                put(vars, "attachments", json.writeValueAsString(mail.attachments()));  // JSON text: no Spin needed on the engine
+            } catch (JsonProcessingException e) {
+                throw new MalformedMailException("attachments cannot be described: " + e.getMessage(), e);
+            }
+        }
+        return vars;
+    }
+
+    private static void put(Map<String, Map<String, Object>> vars, String name, Object value) {
+        if (name != null && value != null) {
+            Map<String, Object> typed = new LinkedHashMap<>();
+            typed.put("value", value);
+            typed.put("type", "String");
+            vars.put(name, typed);
+        }
+    }
+}

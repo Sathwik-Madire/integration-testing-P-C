@@ -1,0 +1,17 @@
+{
+  "$comment": "Price per million tokens in US dollars for models whose own provider list gives no price (OpenRouter's does, so it has no rows). Studio's model list (apps/studio/server/src/models.ts) reads this file. Refresh by hand from each row's sourceUrl and change 'date'; set verified to false for a row that was not read from the provider's own page; a model without a row shows 'Price not listed'. Rows hold the lowest published tier (for example prompts up to 200K tokens). OpenAI and Groq have no rows: their pricing pages could not be read when this table was made (2026-10-25). Never invent a price.",
+  "checkedAt": "2026-10-25",
+  "rows": [
+    { "provider": "gemini", "model": "gemini-2.5-pro", "inputPerMillion": 1.25, "outputPerMillion": 10.0, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true, "note": "prompts up to 200K tokens" },
+    { "provider": "gemini", "model": "gemini-2.5-flash", "inputPerMillion": 0.3, "outputPerMillion": 2.5, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "gemini", "model": "gemini-2.5-flash-lite", "inputPerMillion": 0.1, "outputPerMillion": 0.4, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "gemini", "model": "gemini-3-flash-preview", "inputPerMillion": 0.5, "outputPerMillion": 3.0, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "gemini", "model": "gemini-3.1-flash-lite", "inputPerMillion": 0.25, "outputPerMillion": 1.5, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "gemini", "model": "gemini-3.1-pro-preview", "inputPerMillion": 2.0, "outputPerMillion": 12.0, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true, "note": "prompts up to 200K tokens" },
+    { "provider": "gemini", "model": "gemini-3.5-flash-lite", "inputPerMillion": 0.3, "outputPerMillion": 2.5, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "gemini", "model": "gemini-3.6-flash", "inputPerMillion": 0.75, "outputPerMillion": 3.75, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true, "note": "the page lists a higher price from 2027-01-01" },
+    { "provider": "gemini", "model": "gemini-3.8-flash", "inputPerMillion": 0.75, "outputPerMillion": 3.75, "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing", "date": "2026-10-25", "verified": true, "note": "the page lists a higher price from 2027-01-01" },
+    { "provider": "anthropic", "model": "claude-opus-5-5", "inputPerMillion": 4.0, "outputPerMillion": 20.0, "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "date": "2026-10-25", "verified": true },
+    { "provider": "anthropic", "model": "claude-sonnet-5-5", "inputPerMillion": 2.0, "outputPerMillion": 10.0, "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "date": "2026-10-25", "verified": true }
+  ]
+}

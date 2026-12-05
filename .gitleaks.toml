@@ -1,0 +1,17 @@
+# Gitleaks configuration (CI job "secret-scan" and the pre-commit hook). Extends the built-in rules.
+# There is NO path allowlist for tests or fixtures: fake secrets in tests are built at runtime (for example
+# 'AKIA' + 'ABCDEFGHIJKLMNOP') so no scanner sees a literal key. Never add a path here to hide a real credential:
+# rotate the credential instead. Findings in OLD commits cannot be fixed without rewriting history; they are listed by
+# commit fingerprint in .gitleaksignore, not by path.
+title = "Orkest-AI gitleaks config"
+
+[extend]
+useDefault = true
+
+# The Algolia application id and search-only key below are PUBLIC: docs.camunda.io ships them in its browser bundle so
+# anyone can query the documentation index. The camunda-docs skill (and its copies for other agents) sends them in a
+# curl call. They are not a credential of this project and grant no write access. Only this one script is allowed.
+[[allowlists]]
+description = "Public, search-only Algolia key of docs.camunda.io in the camunda-docs search script"
+paths = ['''^\.(claude|agents|kiro)/skills/camunda-docs/scripts/docs-search\.sh$''']
+targetRules = ["generic-api-key", "algolia-api-key"]

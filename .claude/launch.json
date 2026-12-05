@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Orkest AI Studio — Web UI (127.0.0.1:4100)",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/apps/studio"
+    },
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Camunda App — Spring Boot Backend",
+      "command": "mvn spring-boot:run",
+      "cwd": "${workspaceFolder}/projects/${input:projectSlug}/${input:backendModule}"
+    },
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Camunda App — React UI",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/projects/${input:projectSlug}/${input:frontendModule}"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "projectSlug",
+      "type": "promptString",
+      "description": "Generated project directory (the projects/<project-slug>/ folder, e.g. money-transfer)"
+    },
+    {
+      "id": "backendModule",
+      "type": "promptString",
+      "default": "backend",
+      "description": "Camunda backend module folder inside the project"
+    },
+    {
+      "id": "frontendModule",
+      "type": "promptString",
+      "default": "frontend",
+      "description": "Frontend module folder inside the project"
+    }
+  ]
+}

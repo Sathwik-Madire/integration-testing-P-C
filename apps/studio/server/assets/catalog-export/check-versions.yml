@@ -1,0 +1,50 @@
+name: Check template versions
+
+# On every pull request: a template whose content changed must also have a higher "version".
+# Camunda Hub refuses a changed template that keeps its old version, so this finds the mistake before it is merged.
+
+on:
+  pull_request:
+    paths:
+      - 'templates/**'
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the templates, with their history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare with the main branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          base="origin/${BASE_REF}"
+          failed=0
+          while IFS= read -r file; do
+            [ -f "$file" ] || continue
+            if ! jq empty "$file" 2>/dev/null; then
+              echo "::error file=$file::This is not valid JSON."
+              failed=1
+              continue
+            fi
+            if git cat-file -e "${base}:${file}" 2>/dev/null; then
+              old=$(git show "${base}:${file}" | jq -S 'del(.version)')
+              new=$(jq -S 'del(.version)' "$file")
+              if [ "$old" != "$new" ]; then
+                old_version=$(git show "${base}:${file}" | jq '.version')
+                new_version=$(jq '.version' "$file")
+                if [ "$new_version" -le "$old_version" ]; then
+                  echo "::error file=$file::The template changed but its version is still $new_version. Raise it above $old_version."
+                  failed=1
+                fi
+              fi
+            fi
+          done < <(git diff --name-only "${base}...HEAD" -- 'templates/*/*.json')
+          exit $failed

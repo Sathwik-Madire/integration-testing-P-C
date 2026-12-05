@@ -1,0 +1,253 @@
+---
+trigger: always_on
+description: Shell commands this project does not allow
+---
+
+# Commands that are not allowed here
+
+Never run these, whatever the task. Change files with the editing tools and leave version control, publishing and removing files to the person.
+
+- `apk`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `apt`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `apt-get`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `aptitude`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `awk`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `bao`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `brew`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `bun --eval`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `bun --print`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `bun -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `bun -p`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `cargo install`: Install or download software needs the person's decision in the Studio chat first.
+- `choco`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `composer install`: Install or download software needs the person's decision in the Studio chat first.
+- `composer require`: Install or download software needs the person's decision in the Studio chat first.
+- `curl`: Only requests to this machine (localhost) are allowed here.
+- `dd`: Writing to devices is not allowed here.
+- `del`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `deno eval`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `dnf`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `docker build`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker compose`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker cp`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker exec`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker kill`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker login`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker network`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker pull`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker push`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker rm`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker rmi`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker run`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker start`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker stop`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker system`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `docker volume`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `dotnet add`: Install or download software needs the person's decision in the Studio chat first.
+- `dotnet restore`: Install or download software needs the person's decision in the Studio chat first.
+- `dpkg`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `erase`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `eval`: eval is not allowed here.
+- `find -delete`: find may only list files here. Use Read or Glob.
+- `find -exec`: find may only list files here. Use Read or Glob.
+- `find -execdir`: find may only list files here. Use Read or Glob.
+- `find -ok`: find may only list files here. Use Read or Glob.
+- `format`: Formatting is not allowed here.
+- `ftp`: Reaching other machines is not allowed here.
+- `gawk`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `gem install`: Install or download software needs the person's decision in the Studio chat first.
+- `git add`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git am`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git apply`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git branch`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git checkout`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git cherry-pick`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git clean`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git clone`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git commit`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git config`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git fetch`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git gc`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git init`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git merge`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git mv`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git pull`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git push`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git rebase`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git remote`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git reset`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git restore`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git revert`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git rm`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git stash`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git submodule`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git switch`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git tag`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `git worktree`: Version control is left to the person. Only status, diff, log and show are allowed here.
+- `go get`: Install or download software needs the person's decision in the Studio chat first.
+- `go install`: Install or download software needs the person's decision in the Studio chat first.
+- `go mod download`: Install or download software needs the person's decision in the Studio chat first.
+- `gradle --refresh-dependencies`: Install or download software needs the person's decision in the Studio chat first.
+- `gradlew --refresh-dependencies`: Install or download software needs the person's decision in the Studio chat first.
+- `groovy -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `icacls`: Changing permissions is not allowed here.
+- `Invoke-RestMethod`: Use the internet needs the person's decision in the Studio chat first.
+- `Invoke-WebRequest`: Use the internet needs the person's decision in the Studio chat first.
+- `irm`: Use the internet needs the person's decision in the Studio chat first.
+- `iwr`: Use the internet needs the person's decision in the Studio chat first.
+- `julia --eval`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `julia --print`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `julia -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `julia -E`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `kill`: Stopping processes is not allowed here. Use the tool's own stop command.
+- `killall`: Stopping processes is not allowed here. Use the tool's own stop command.
+- `lua -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `mawk`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `mkfs`: Formatting is not allowed here.
+- `mvn dependency:copy-dependencies`: Install or download software needs the person's decision in the Studio chat first.
+- `mvn dependency:get`: Install or download software needs the person's decision in the Studio chat first.
+- `mvn dependency:go-offline`: Install or download software needs the person's decision in the Studio chat first.
+- `mvn dependency:resolve`: Install or download software needs the person's decision in the Studio chat first.
+- `mvn deploy`: Publishing build output is not allowed here.
+- `mvnw dependency:get`: Install or download software needs the person's decision in the Studio chat first.
+- `mvnw dependency:resolve`: Install or download software needs the person's decision in the Studio chat first.
+- `mvnw deploy`: Publishing build output is not allowed here.
+- `nawk`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `nc`: Reaching other machines is not allowed here.
+- `ncat`: Reaching other machines is not allowed here.
+- `net`: Changing accounts or shares is not allowed here.
+- `netsh`: Changing the network setup is not allowed here.
+- `node --eval`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `node --print`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `node -e`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `node -p`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `npm add`: Install or download software needs the person's decision in the Studio chat first.
+- `npm adduser`: Publishing and account changes are not allowed here.
+- `npm audit`: Use the internet needs the person's decision in the Studio chat first.
+- `npm ci`: Install or download software needs the person's decision in the Studio chat first.
+- `npm deprecate`: Publishing and account changes are not allowed here.
+- `npm exec`: Install or download software needs the person's decision in the Studio chat first.
+- `npm i`: Install or download software needs the person's decision in the Studio chat first.
+- `npm info`: Use the internet needs the person's decision in the Studio chat first.
+- `npm init`: Install or download software needs the person's decision in the Studio chat first.
+- `npm install`: Install or download software needs the person's decision in the Studio chat first.
+- `npm login`: Publishing and account changes are not allowed here.
+- `npm outdated`: Use the internet needs the person's decision in the Studio chat first.
+- `npm owner`: Publishing and account changes are not allowed here.
+- `npm ping`: Use the internet needs the person's decision in the Studio chat first.
+- `npm publish`: Publishing and account changes are not allowed here.
+- `npm run secrets:move`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `npm run secrets:move:apply`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `npm run secrets:setup`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `npm run secrets:start`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `npm run secrets:status`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `npm search`: Use the internet needs the person's decision in the Studio chat first.
+- `npm show`: Use the internet needs the person's decision in the Studio chat first.
+- `npm token`: Publishing and account changes are not allowed here.
+- `npm unpublish`: Publishing and account changes are not allowed here.
+- `npm update`: Install or download software needs the person's decision in the Studio chat first.
+- `npm view`: Use the internet needs the person's decision in the Studio chat first.
+- `npx`: Install or download software needs the person's decision in the Studio chat first.
+- `openbao`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `osascript -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `pacman`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `perl -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `perl -E`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `php -r`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `pip download`: Install or download software needs the person's decision in the Studio chat first.
+- `pip index`: Use the internet needs the person's decision in the Studio chat first.
+- `pip install`: Install or download software needs the person's decision in the Studio chat first.
+- `pip3 index`: Use the internet needs the person's decision in the Studio chat first.
+- `pip3 install`: Install or download software needs the person's decision in the Studio chat first.
+- `pkill`: Stopping processes is not allowed here. Use the tool's own stop command.
+- `pnpm add`: Install or download software needs the person's decision in the Studio chat first.
+- `pnpm adduser`: Publishing and account changes are not allowed here.
+- `pnpm deprecate`: Publishing and account changes are not allowed here.
+- `pnpm dlx`: Install or download software needs the person's decision in the Studio chat first.
+- `pnpm i`: Install or download software needs the person's decision in the Studio chat first.
+- `pnpm install`: Install or download software needs the person's decision in the Studio chat first.
+- `pnpm login`: Publishing and account changes are not allowed here.
+- `pnpm owner`: Publishing and account changes are not allowed here.
+- `pnpm publish`: Publishing and account changes are not allowed here.
+- `pnpm token`: Publishing and account changes are not allowed here.
+- `pnpm unpublish`: Publishing and account changes are not allowed here.
+- `podman build`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman compose`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman cp`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman exec`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman kill`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman login`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman network`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman pull`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman push`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman rm`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman rmi`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman run`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman start`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman stop`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman system`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `podman volume`: Only read-only container checks (version, info, ps, images) are allowed here.
+- `py -c`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `py -m pip install`: Install or download software needs the person's decision in the Studio chat first.
+- `py .claude/skills/orkest-core/scripts/secrets_run.py`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `python -c`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `python -m pip install`: Install or download software needs the person's decision in the Studio chat first.
+- `python .claude/skills/orkest-core/scripts/secrets_run.py`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `python3 -c`: Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.
+- `python3 -m pip install`: Install or download software needs the person's decision in the Studio chat first.
+- `python3 .claude/skills/orkest-core/scripts/secrets_run.py`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `rd`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `reboot`: Restarting the machine is not allowed here.
+- `reg`: Changing the registry is not allowed here.
+- `regedit`: Changing the registry is not allowed here.
+- `rm`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `rmdir`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `rscript -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `ruby -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `schtasks`: Scheduled tasks are not allowed here.
+- `scoop`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `scp`: Reaching other machines is not allowed here.
+- `sftp`: Reaching other machines is not allowed here.
+- `shred`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `shutdown`: Shutting the machine down is not allowed here.
+- `snap`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `ssh`: Reaching other machines is not allowed here.
+- `su`: Elevated rights are not allowed here.
+- `sudo`: Elevated rights are not allowed here.
+- `takeown`: Changing ownership is not allowed here.
+- `taskkill`: Stopping processes is not allowed here. Use the tool's own stop command.
+- `telnet`: Reaching other machines is not allowed here.
+- `ts-node --eval`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `ts-node --print`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `ts-node -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `ts-node -p`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `tsx --eval`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `tsx --print`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `tsx -e`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `tsx -p`: Inline code for this interpreter is not allowed here. Use a script file under tools/.
+- `unlink`: Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person.
+- `uv add`: Install or download software needs the person's decision in the Studio chat first.
+- `uv pip install`: Install or download software needs the person's decision in the Studio chat first.
+- `uv sync`: Install or download software needs the person's decision in the Studio chat first.
+- `uv tool install`: Install or download software needs the person's decision in the Studio chat first.
+- `vault`: The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token.
+- `wget`: Downloading is not allowed here. Only requests to this machine are.
+- `winget`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `xargs`: Piping into other commands is not allowed here. Name the files directly.
+- `yarn add`: Install or download software needs the person's decision in the Studio chat first.
+- `yarn adduser`: Publishing and account changes are not allowed here.
+- `yarn deprecate`: Publishing and account changes are not allowed here.
+- `yarn dlx`: Install or download software needs the person's decision in the Studio chat first.
+- `yarn install`: Install or download software needs the person's decision in the Studio chat first.
+- `yarn login`: Publishing and account changes are not allowed here.
+- `yarn owner`: Publishing and account changes are not allowed here.
+- `yarn publish`: Publishing and account changes are not allowed here.
+- `yarn token`: Publishing and account changes are not allowed here.
+- `yarn unpublish`: Publishing and account changes are not allowed here.
+- `yum`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- `zypper`: System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested.
+- The same commands are not allowed by their full path (`/bin/rm`, `/usr/bin/sudo`), nor behind a wrapper that starts another program (`env`, `nohup`, `command`, `exec`, `time`, `timeout`, `nice`, `xargs`, `setsid`, `stdbuf` and the like). Run a command directly or not at all.
+- `curl` and other network requests are only allowed to localhost (127.0.0.1, ::1).
+- `c8ctl` only with the local profile.
+- Installing or downloading anything, using the internet, or writing outside the project folder needs the decision of the person in the Studio chat first: when a command above is refused, say so in one plain sentence and carry on without it.
+- Never run, suggest or mention git or GitHub (commits, init, push, pull requests).

@@ -1,0 +1,12 @@
+{
+  "_comment": "The one place that names the ports Orkest AI listens on (all on 127.0.0.1), and the port the local Camunda 8 Run and Camunda 7 Run answer on (camundaRun, the same for both because they run one at a time; connectorsRun is the Camunda 8 connectors runtime beside it, used by tools/pega-validation; C8RUN_PORT and C7RUN_PORT override it for one of them), the port of the local OpenBao secret store (openbao; BAO_ADDR overrides the whole address), and the port of the local PostgreSQL server Studio's Database panel opens (postgres; ORKEST_PG_ADMIN_PORT overrides it for the administrator connection). The Camunda 7 to 8 migration tools use two more: c7BaselineRun, a Camunda 7 engine that runs beside the Camunda 8 cluster (so it is deliberately not camundaRun) for .claude/skills/c7-test-to-cpt/scripts/c7_baseline.py, and migrationRun, the port .claude/skills/c7-delegate-to-worker/scripts/code_gate.py starts the migrated application on for its run check. Python tools read all of them through .claude/skills/orkest-core/scripts/ports.py, which honours C8RUN_PORT, C7RUN_PORT, C7BASELINE_PORT and MIGRATION_RUN_PORT. Studio (apps/studio/server/src/config.ts), the web dev server (apps/studio/vite.config.ts), the Pega service start script and Studio's link to it all read it. STUDIO_PORT, STUDIO_WEB_PORT and PEGA_SERVICE_PORT in the environment or the repository's .env override it.",
+  "studio": 4100,
+  "studioWeb": 5173,
+  "pegaService": 8765,
+  "camundaRun": 8080,
+  "connectorsRun": 8086,
+  "c7BaselineRun": 8081,
+  "migrationRun": 8095,
+  "postgres": 5432,
+  "openbao": 8200
+}

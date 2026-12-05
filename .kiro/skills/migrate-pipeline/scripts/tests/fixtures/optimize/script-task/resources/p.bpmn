@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Defs" targetNamespace="http://example.com">
+  <bpmn:process id="P_script" isExecutable="true">
+    <bpmn:startEvent id="Start"/>
+    <bpmn:scriptTask id="Calc" name="Calc">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="script"/>
+        <zeebe:taskHeaders><zeebe:header key="c7ScriptFormat" value="javascript"/><zeebe:header key="c7Script" value="x = 1"/></zeebe:taskHeaders>
+      </bpmn:extensionElements>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="End"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Calc"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Calc" targetRef="End"/>
+  </bpmn:process>
+</bpmn:definitions>

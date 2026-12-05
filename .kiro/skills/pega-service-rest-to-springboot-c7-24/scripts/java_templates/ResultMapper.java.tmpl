@@ -1,0 +1,15 @@
+package @@PKG@@.api;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import org.springframework.http.ResponseEntity;
+
+/** A controller that can build its response from the result variables of a finished process (used by the status endpoint of asynchronous services). */
+public interface ResultMapper {
+    record Mapping(List<String> fetch, Function<Map<String, Object>, ResponseEntity<Object>> response) {
+    }
+
+    /** process key to mapping, for the asynchronous methods of the controller. */
+    Map<String, Mapping> mappings();
+}

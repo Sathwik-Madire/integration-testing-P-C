@@ -1,0 +1,242 @@
+package @@PKG@@.camunda;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.stereotype.Component;
+
+/**
+ * Starts the process through the Camunda 7 engine REST API and waits for it, as a synchronous Pega service waits for its activity:
+ * POST /process-definition/key/{key}/start with typed variables, then poll /history/process-instance/{id} until COMPLETED and read the
+ * result from /history/variable-instance. An incident (the activity failed) and the timeout both end as ProcessInvocationException
+ * (the endpoint turns it into a SOAP Server fault); a process the caller was told failed by timeout is cancelled. An engine that
+ * does not answer is a 503; an engine that lost its deployments (in-memory database restarted) gets the BPMN files deployed again.
+ */
+@Component
+public class EngineProcessInvoker implements ProcessInvoker {
+    private static final Logger LOG = LoggerFactory.getLogger(EngineProcessInvoker.class);
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private final ObjectMapper json = new ObjectMapper();
+    private final String base;
+    private final String authorization;
+    private final Duration timeout;
+    private final Duration poll;
+    private final boolean cancelOnTimeout;
+
+    @Autowired
+    public EngineProcessInvoker(@Value("${pega.engine-rest-url}") String base, @Value("${pega.engine-rest-user:}") String user, @Value("${pega.engine-rest-password:}") String password,
+                                @Value("${pega.engine.request-timeout:PT30S}") Duration timeout,
+                                @Value("${pega.engine.poll-interval:PT0.2S}") Duration poll,
+                                @Value("${pega.engine.cancel-on-timeout:true}") boolean cancelOnTimeout) {
+        this.base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+        this.authorization = user != null && !user.isBlank()
+                ? "Basic " + Base64.getEncoder().encodeToString((user + ":" + (password == null ? "" : password)).getBytes(StandardCharsets.UTF_8)) : null;
+        this.timeout = timeout;
+        this.poll = poll;
+        this.cancelOnTimeout = cancelOnTimeout;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    void deployAtStartup() {
+        try {
+            deploy();
+        } catch (RuntimeException e) {
+            LOG.warn("BPMN not deployed at start-up ({}); it is deployed on the first call", e.getMessage());
+        }
+    }
+
+    @Override
+    public Map<String, Object> invoke(String processId, Map<String, Object> variables, List<String> fetchVariables) {
+        ObjectNode body = json.createObjectNode();
+        ObjectNode vars = body.putObject("variables");
+        variables.forEach((k, v) -> vars.set(k, typed(v)));
+        String startPath = "/process-definition/key/" + enc(processId) + "/start";
+        JsonNode started = send("POST", startPath, body.toString(), "application/json");
+        if (started.has("__status") && started.get("__status").asInt() == 404) {
+            deploy();
+            started = send("POST", startPath, body.toString(), "application/json");
+        }
+        failOnError(processId, started);
+        String id = started.path("id").asText();
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (true) {
+            JsonNode h = send("GET", "/history/process-instance/" + enc(id), null, null);
+            failOnError(processId, h);
+            String state = h.path("state").asText();
+            if ("COMPLETED".equals(state)) {
+                return result(processId, id, fetchVariables);
+            }
+            if (state.endsWith("TERMINATED")) {
+                throw new ProcessInvocationException(500, processId + ": the process instance was terminated (" + state + ")", null);
+            }
+            JsonNode inc = send("GET", "/incident?processInstanceId=" + enc(id), null, null);
+            if (inc.isArray() && inc.size() > 0) {
+                throw new ProcessInvocationException(500, processId + ": " + inc.get(0).path("incidentMessage").asText("the activity failed"), null);
+            }
+            if (System.nanoTime() > deadline) {
+                if (cancelOnTimeout) {
+                    send("DELETE", "/process-instance/" + enc(id) + "?skipCustomListeners=true", null, null);
+                }
+                throw new ProcessInvocationException(504, processId + ": timeout after " + timeout + " waiting for the process result", null);
+            }
+            try {
+                Thread.sleep(Math.max(10, poll.toMillis()));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ProcessInvocationException(500, processId + ": interrupted", e);
+            }
+        }
+    }
+
+    private Map<String, Object> result(String processId, String id, List<String> fetch) {
+        JsonNode list = send("GET", "/history/variable-instance?deserializeValues=false&processInstanceId=" + enc(id), null, null);
+        failOnError(processId, list);
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (list.isArray()) {
+            for (JsonNode v : list) {
+                String name = v.path("name").asText();
+                if (!fetch.isEmpty() && !fetch.contains(name)) {
+                    continue;
+                }
+                JsonNode val = v.get("value");
+                String type = v.path("type").asText();
+                if (val == null || val.isNull()) {
+                    out.put(name, null);
+                } else if ("Json".equalsIgnoreCase(type)) {
+                    try {
+                        out.put(name, json.readValue(val.asText(), Object.class));
+                    } catch (IOException e) {
+                        out.put(name, val.asText());
+                    }
+                } else if (val.isIntegralNumber()) {
+                    out.put(name, val.canConvertToInt() ? (Object) val.asInt() : (Object) val.asLong());
+                } else if (val.isNumber()) {
+                    out.put(name, val.asDouble());
+                } else if (val.isBoolean()) {
+                    out.put(name, val.asBoolean());
+                } else {
+                    out.put(name, val.asText());
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Engine variable type of a Java value (the types of service_soap parameters); anything else travels as text. */
+    static ObjectNode typed(Object v) {
+        ObjectNode n = new ObjectMapper().createObjectNode();
+        if (v instanceof Boolean b) {
+            n.put("value", b).put("type", "Boolean");
+        } else if (v instanceof Short s) {
+            n.put("value", s.intValue()).put("type", "Short");
+        } else if (v instanceof Integer i) {
+            n.put("value", i).put("type", "Integer");
+        } else if (v instanceof Long l) {
+            n.put("value", l).put("type", "Long");
+        } else if (v instanceof Number d) {
+            n.put("value", d.doubleValue()).put("type", "Double");
+        } else {
+            n.put("value", String.valueOf(v)).put("type", "String");
+        }
+        return n;
+    }
+
+    private void failOnError(String processId, JsonNode r) {
+        if (r.has("__status")) {
+            int st = r.get("__status").asInt();
+            throw new ProcessInvocationException(st, processId + ": engine REST API answered " + st + " " + r.path("message").asText(""), null);
+        }
+    }
+
+    /** Deploys classpath bpmn/*.bpmn (duplicate filtering: an unchanged deployment is not repeated). */
+    synchronized void deploy() {
+        try {
+            Resource[] files = new PathMatchingResourcePatternResolver().getResources("classpath*:bpmn/*.bpmn");
+            String boundary = "----pega" + System.nanoTime();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            part(out, boundary, "deployment-name", "pega-service-soap");
+            part(out, boundary, "enable-duplicate-filtering", "true");
+            int n = 0;
+            for (Resource f : files) {  // each file needs its own part name: the REST API keeps one file per name
+                out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"data" + (n++) + "\"; filename=\"" + f.getFilename()
+                        + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                out.write(f.getInputStream().readAllBytes());
+                out.write("\r\n".getBytes(StandardCharsets.UTF_8));
+            }
+            out.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+            HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(base + "/deployment/create")).timeout(Duration.ofSeconds(30))
+                    .header("Content-Type", "multipart/form-data; boundary=" + boundary).POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()));
+            if (authorization != null) {
+                rb.header("Authorization", authorization);
+            }
+            HttpResponse<String> r = http.send(rb.build(), HttpResponse.BodyHandlers.ofString());
+            if (r.statusCode() / 100 != 2) {
+                throw new ProcessInvocationException(r.statusCode(), "deployment failed: " + r.statusCode() + " " + r.body(), null);
+            }
+            LOG.info("deployed {} BPMN file(s) to {}", files.length, base);
+        } catch (IOException e) {
+            throw new ProcessInvocationException(503, "engine REST API not reachable at " + base + ": " + e.getMessage(), e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ProcessInvocationException(500, "interrupted", e);
+        }
+    }
+
+    private static void part(ByteArrayOutputStream out, String boundary, String name, String value) throws IOException {
+        out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + name + "\"\r\n\r\n" + value + "\r\n").getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** One REST call; a non-2xx answer comes back as {"__status": code, "message": ...}; an engine that does not answer is a 503. */
+    private JsonNode send(String method, String path, String body, String contentType) {
+        try {
+            HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(30));
+            if (contentType != null) {
+                rb.header("Content-Type", contentType);
+            }
+            if (authorization != null) {
+                rb.header("Authorization", authorization);
+            }
+            rb.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+            HttpResponse<String> r = http.send(rb.build(), HttpResponse.BodyHandlers.ofString());
+            JsonNode parsed = r.body() == null || r.body().isBlank() ? json.createObjectNode() : json.readTree(r.body());
+            if (r.statusCode() / 100 != 2) {
+                ObjectNode e = json.createObjectNode();
+                e.put("__status", r.statusCode());
+                e.put("message", parsed.path("message").asText(""));
+                return e;
+            }
+            return parsed;
+        } catch (IOException e) {
+            throw new ProcessInvocationException(503, "engine REST API not reachable at " + base + ": " + e.getMessage(), e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ProcessInvocationException(500, "interrupted", e);
+        }
+    }
+
+    private static String enc(String s) {
+        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
+}

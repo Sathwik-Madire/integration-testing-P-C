@@ -1,0 +1,20 @@
+{
+  "name": "orkest-camunda-lint",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Toolchain for the Orkest BPMN lint rules: bpmnlint, the camunda-compat rules and the bpmnlint-plugin-orkest plugin (50 governance rules).",
+  "scripts": {
+    "test": "node --test \"bpmnlint-plugin-orkest/test/*.test.js\" \"test/*.test.mjs\"",
+    "sync-rc": "node sync-rc.mjs",
+    "lint": "node run-lint.mjs"
+  },
+  "dependencies": {
+    "bpmn-moddle": "10.3.1",
+    "bpmnlint": "12.0.0",
+    "bpmnlint-plugin-camunda-compat": "2.63.0",
+    "bpmnlint-plugin-orkest": "file:bpmnlint-plugin-orkest",
+    "bpmnlint-utils": "1.1.1",
+    "dmnlint": "2.0.0",
+    "zeebe-bpmn-moddle": "2.0.0"
+  }
+}

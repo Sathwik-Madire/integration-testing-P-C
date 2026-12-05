@@ -1,0 +1,467 @@
+{
+  "extends": [
+    "bpmnlint:recommended",
+    "plugin:camunda-compat/camunda-cloud-8-9",
+    "plugin:orkest/recommended"
+  ],
+  "moddleExtensions": {
+    "zeebe": "zeebe-bpmn-moddle/resources/zeebe.json"
+  },
+  "rules": {
+    "camunda-compat/user-task-definition": "off",
+    "fake-join": "error",
+    "orkest/join-deadlock": "error",
+    "orkest/unreachable-element": "error",
+    "orkest/token-limit-guardrail": "error",
+    "orkest/pii-redaction-check": "error",
+    "orkest/model-version-locking": "warn",
+    "orkest/semantic-cache-toggle": "warn",
+    "orkest/system-prompt-versioning": [
+      "error",
+      {
+        "promptRegistryPattern": "PR-[0-9]+"
+      }
+    ],
+    "orkest/output-schema-validation": "error",
+    "orkest/temperature-bound": [
+      "warn",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        },
+        "deterministicTemperatureMax": 0.3
+      }
+    ],
+    "orkest/context-window-warning": [
+      "error",
+      {
+        "maxContextWindowSize": 20
+      }
+    ],
+    "orkest/agent-identity-audit": "warn",
+    "orkest/tool-use-authorization": [
+      "error",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        }
+      }
+    ],
+    "orkest/job-retries-backoff": "error",
+    "orkest/compensation-handler": [
+      "error",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        },
+        "mutationVerbs": [
+          "create",
+          "update",
+          "delete",
+          "post",
+          "put",
+          "patch",
+          "charge",
+          "send",
+          "insert",
+          "remove",
+          "write",
+          "pay",
+          "refund",
+          "cancel",
+          "submit"
+        ]
+      }
+    ],
+    "orkest/variable-scoping-guard": "warn",
+    "orkest/multi-region-cluster-pinning": [
+      "error",
+      {
+        "regions": [
+          "eu-central-1",
+          "eu-west-1",
+          "us-east-1",
+          "us-west-2",
+          "ap-southeast-1"
+        ]
+      }
+    ],
+    "orkest/signal-start-restriction": [
+      "warn",
+      {
+        "adminProcessIdPrefixes": [
+          "admin-"
+        ]
+      }
+    ],
+    "orkest/mandatory-boundary-error": "error",
+    "orkest/timeout-guardrail": "error",
+    "orkest/safe-loop-counter": [
+      "error",
+      {
+        "loopCounterVariables": [
+          "loopCount",
+          "waitCycles",
+          "providerIdx"
+        ]
+      }
+    ],
+    "orkest/message-correlation-key": "error",
+    "orkest/user-task-candidate-groups": "error",
+    "orkest/zeebe-job-type-check": "error",
+    "orkest/private-connector-enforcement": [
+      "warn",
+      {
+        "approvedConnectorTemplatePrefixes": [
+          "io.camunda.connectors.",
+          "io.camunda:"
+        ],
+        "approvedConnectorTemplates": []
+      }
+    ],
+    "orkest/idempotency-header": [
+      "error",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        },
+        "mutationVerbs": [
+          "create",
+          "update",
+          "delete",
+          "post",
+          "put",
+          "patch",
+          "charge",
+          "send",
+          "insert",
+          "remove",
+          "write",
+          "pay",
+          "refund",
+          "cancel",
+          "submit"
+        ]
+      }
+    ],
+    "orkest/call-activity-versioning": "warn",
+    "orkest/secret-management": "error",
+    "orkest/verb-noun-naming": [
+      "warn",
+      {
+        "verbs": [
+          "accept",
+          "access",
+          "add",
+          "adjust",
+          "alert",
+          "analyze",
+          "announce",
+          "answer",
+          "apply",
+          "approve",
+          "archive",
+          "ask",
+          "assess",
+          "assign",
+          "attach",
+          "audit",
+          "authenticate",
+          "authorize",
+          "book",
+          "build",
+          "calculate",
+          "call",
+          "cancel",
+          "capture",
+          "categorize",
+          "change",
+          "charge",
+          "check",
+          "classify",
+          "clean",
+          "clear",
+          "close",
+          "collect",
+          "compare",
+          "compile",
+          "complete",
+          "compute",
+          "configure",
+          "confirm",
+          "connect",
+          "convert",
+          "copy",
+          "count",
+          "create",
+          "decide",
+          "decline",
+          "define",
+          "delete",
+          "deliver",
+          "deploy",
+          "describe",
+          "detect",
+          "determine",
+          "disable",
+          "dispatch",
+          "display",
+          "document",
+          "download",
+          "draft",
+          "edit",
+          "email",
+          "enable",
+          "enrich",
+          "enter",
+          "escalate",
+          "evaluate",
+          "examine",
+          "execute",
+          "expire",
+          "export",
+          "extract",
+          "fetch",
+          "file",
+          "fill",
+          "filter",
+          "find",
+          "finish",
+          "fix",
+          "flag",
+          "follow",
+          "forward",
+          "generate",
+          "get",
+          "grant",
+          "group",
+          "handle",
+          "hold",
+          "identify",
+          "import",
+          "increase",
+          "initialize",
+          "inspect",
+          "install",
+          "issue",
+          "label",
+          "launch",
+          "link",
+          "list",
+          "load",
+          "locate",
+          "lock",
+          "log",
+          "look",
+          "maintain",
+          "map",
+          "mark",
+          "match",
+          "merge",
+          "monitor",
+          "move",
+          "normalize",
+          "notify",
+          "obtain",
+          "open",
+          "order",
+          "pay",
+          "perform",
+          "pick",
+          "place",
+          "post",
+          "prepare",
+          "print",
+          "prioritize",
+          "process",
+          "produce",
+          "provision",
+          "publish",
+          "pull",
+          "push",
+          "put",
+          "query",
+          "raise",
+          "rank",
+          "rate",
+          "read",
+          "receive",
+          "reconcile",
+          "record",
+          "refund",
+          "register",
+          "reject",
+          "release",
+          "remind",
+          "remove",
+          "rename",
+          "reopen",
+          "repair",
+          "reply",
+          "report",
+          "request",
+          "reserve",
+          "reset",
+          "resolve",
+          "respond",
+          "restore",
+          "retrieve",
+          "return",
+          "review",
+          "revoke",
+          "route",
+          "run",
+          "save",
+          "schedule",
+          "score",
+          "search",
+          "select",
+          "send",
+          "set",
+          "settle",
+          "sign",
+          "start",
+          "stop",
+          "store",
+          "submit",
+          "summarize",
+          "suspend",
+          "switch",
+          "sync",
+          "tag",
+          "take",
+          "test",
+          "track",
+          "transfer",
+          "transform",
+          "translate",
+          "trigger",
+          "try",
+          "unlock",
+          "update",
+          "upload",
+          "use",
+          "validate",
+          "verify",
+          "view",
+          "wait",
+          "warn",
+          "write"
+        ]
+      }
+    ],
+    "orkest/xor-gateway-labeling": "error",
+    "orkest/complexity-threshold": [
+      "warn",
+      {
+        "complexityLimit": 35
+      }
+    ],
+    "orkest/agent-confidence-check": "error",
+    "orkest/hitl-fallback": "error",
+    "orkest/parallel-gateway-balance": "error",
+    "orkest/terminate-end-event-guard": "error",
+    "orkest/start-event-type-restriction": "error",
+    "orkest/process-versioning-tag": [
+      "error",
+      {
+        "processVersionPattern": "^v?\\d+\\.\\d+\\.\\d+$"
+      }
+    ],
+    "orkest/link-event-pair-validation": "error",
+    "orkest/subprocess-boundary-check": "warn",
+    "orkest/dead-lane-detection": "warn",
+    "orkest/call-activity-input-mapping": "warn",
+    "orkest/escalation-handler-required": "warn",
+    "orkest/dead-letter-queue-binding": "error",
+    "orkest/incident-notification-hook": "error",
+    "orkest/sla-metadata-declaration": "error",
+    "orkest/process-observability-tags": [
+      "error",
+      {
+        "observabilityTagKeys": [
+          "tenantId",
+          "productLine",
+          "region",
+          "owner_team"
+        ],
+        "ownerTeams": []
+      }
+    ],
+    "orkest/circuit-breaker-pattern": [
+      "error",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        },
+        "externalApiJobTypePrefixes": [
+          "io.camunda:"
+        ]
+      }
+    ],
+    "orkest/worker-health-tag": [
+      "warn",
+      {
+        "ownerTeams": []
+      }
+    ],
+    "orkest/batch-size-guard": [
+      "warn",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        },
+        "batchJobTypeMarkers": [
+          "batch",
+          "bulk"
+        ]
+      }
+    ],
+    "orkest/clock-sensitive-timer-audit": "warn",
+    "orkest/graceful-shutdown-signal": [
+      "warn",
+      {
+        "markers": {
+          "mutationHeader": "is_mutation",
+          "externalApiHeader": "external_api",
+          "longRunningHeader": "long_running",
+          "deterministicHeader": "deterministic",
+          "agentToolUseHeader": "agent_tool_use",
+          "batchHeader": "batch"
+        }
+      }
+    ],
+    "orkest/provider-fallback-declared": "warn",
+    "orkest/exhausted-state-non-terminal": "error"
+  }
+}

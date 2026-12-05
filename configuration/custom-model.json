@@ -1,0 +1,12 @@
+{
+  "_comment": "How Studio connects a coding agent to a person's own OpenAI-compatible model server (vLLM, Ollama, LM Studio, LiteLLM or any gateway). Studio runs OpenCode and hands it a provider block built from the person's own entry (apps/studio/server/src/custom-model.ts reads this file; a test reads it too). providerId is the name OpenCode gives the provider; npmPackage is the provider package OpenCode documents for any OpenAI-compatible server; envFolderPseudoProject is the name of the file in the Studio env folder where the key the person types is kept (outside the repository); timeouts are in milliseconds; toolProbe is the tiny request that finds out whether the model accepts tools.",
+  "agentId": "custom",
+  "agentLabel": "Custom model",
+  "providerId": "orkest-custom",
+  "npmPackage": "@ai-sdk/openai-compatible",
+  "envFolderPseudoProject": "studio-custom-model",
+  "listTimeoutMs": 8000,
+  "toolProbeTimeoutMs": 20000,
+  "maxModelsListed": 200,
+  "toolProbe": { "prompt": "Reply with the word ok.", "toolName": "get_time", "toolDescription": "Returns the current time.", "maxTokens": 8 }
+}

@@ -1,0 +1,40 @@
+{
+  "$comment": "Single source for the LLM providers the agentic option offers. engine.js validates against 'id' and 'secretName'; Studio (server/src/models.ts) reads 'modelsUrl' and 'auth' to list models, and the Camunda skill reads 'camundaProvider' and 'baseUrl'. 'verified' says what was read in the provider's own documentation on 2026-10-25 (see docs/agentic-option.md for the sources); a false value means the field was not confirmed and must be checked before relying on it. Never put a key in this file.",
+  "providers": [
+    {
+      "id": "openai", "label": "OpenAI", "secretName": "OPENAI_API_KEY",
+      "modelsUrl": "https://api.openai.com/v1/models", "auth": "bearer", "local": false,
+      "camundaProvider": "openai", "baseUrl": null, "verified": { "modelsUrl": true, "baseUrl": true }
+    },
+    {
+      "id": "gemini", "label": "Gemini", "secretName": "GEMINI_API_KEY",
+      "modelsUrl": "https://generativelanguage.googleapis.com/v1beta/models", "auth": "x-goog-api-key", "local": false,
+      "camundaProvider": "openai-compatible", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai/", "verified": { "modelsUrl": true, "baseUrl": true }
+    },
+    {
+      "id": "groq", "label": "Groq", "secretName": "GROQ_API_KEY",
+      "modelsUrl": "https://api.groq.com/openai/v1/models", "auth": "bearer", "local": false,
+      "camundaProvider": "openai-compatible", "baseUrl": "https://api.groq.com/openai/v1", "verified": { "modelsUrl": true, "baseUrl": true }
+    },
+    {
+      "id": "openrouter", "label": "OpenRouter", "secretName": "OPENROUTER_API_KEY",
+      "modelsUrl": "https://openrouter.ai/api/v1/models", "auth": "bearer", "local": false,
+      "camundaProvider": "openai-compatible", "baseUrl": "https://openrouter.ai/api/v1", "verified": { "modelsUrl": true, "baseUrl": false }
+    },
+    {
+      "id": "ollama", "label": "Ollama", "secretName": "OLLAMA_API_KEY",
+      "modelsUrl": "http://localhost:11434/api/tags", "auth": "none", "local": true,
+      "camundaProvider": "openai-compatible", "baseUrl": "http://localhost:11434/v1", "verified": { "modelsUrl": false, "baseUrl": false }
+    },
+    {
+      "id": "opencode-zen", "label": "OpenCode Zen", "secretName": "OPENCODE_ZEN_API_KEY",
+      "modelsUrl": "https://opencode.ai/inference/v1/models", "auth": "bearer", "local": false,
+      "camundaProvider": "openai-compatible", "baseUrl": "https://opencode.ai/zen/v1", "verified": { "modelsUrl": true, "baseUrl": false }
+    },
+    {
+      "id": "anthropic", "label": "Anthropic", "secretName": "ANTHROPIC_API_KEY",
+      "modelsUrl": "https://api.anthropic.com/v1/models", "auth": "anthropic", "local": false,
+      "camundaProvider": "anthropic", "baseUrl": null, "verified": { "modelsUrl": true, "baseUrl": true }
+    }
+  ]
+}

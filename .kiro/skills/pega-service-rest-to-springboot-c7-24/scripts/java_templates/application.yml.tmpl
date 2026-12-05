@@ -1,0 +1,31 @@
+# Camunda 7.24 engine REST API (Camunda Run: http://localhost:8080/engine-rest). Basic authentication to the engine: ENGINE_REST_USER and ENGINE_REST_PASSWORD (no credentials in this file; unset = no Authorization header).
+server:
+  port: ${PORT:8081}
+# The external task handlers (workers): official Camunda 7.24 Spring Boot starter of the external task client.
+# Basic authentication to the engine for the worker: ENGINE_REST_USER / ENGINE_REST_PASSWORD (pega.engine.user / password below), applied by a request interceptor.
+camunda:
+  bpm:
+    client:
+      base-url: ${ENGINE_REST_URL:http://localhost:8080/engine-rest}
+      worker-id: pega-service-rest
+      lock-duration: ${PEGA_WORKER_LOCK_MS:60000}
+      max-tasks: 1
+      # long poll: a synchronous call waits on it for task pickup (see references/springboot-camunda724.md); 1000 ms by default
+      async-response-timeout: ${PEGA_WORKER_LONG_POLL_MS:1000}
+pega:
+  compat:
+    # the first part of every migrated URL: the classic /PRRestService/<package>/<class>/<uri> and the API form /prweb/api/<package>/<version>/<uri>
+    rest-service-path: /PRRestService
+    api-path: /prweb/api
+  engine:
+    rest-url: ${ENGINE_REST_URL:http://localhost:8080/engine-rest}
+    user: ${ENGINE_REST_USER:}
+    password: ${ENGINE_REST_PASSWORD:}
+    deploy: ${PEGA_ENGINE_DEPLOY:true}
+    wait-timeout: ${PEGA_WAIT_TIMEOUT:PT30S}
+    poll-interval: PT0.1S
+  worker:
+    enabled: ${PEGA_WORKER_ENABLED:true}
+    retries: ${PEGA_WORKER_RETRIES:1}
+    retry-delay-ms: ${PEGA_WORKER_RETRY_DELAY_MS:5000}
+@@SECURITY_YML@@

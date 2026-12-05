@@ -1,0 +1,179 @@
+{
+  "localHosts": ["localhost", "127.0.0.1", "[::1]", "::1"],
+  "protectedWrites": {
+    "folders": ["apps/studio", ".claude", "configuration"],
+    "reason": "A run builds projects under projects/<slug>/. Studio's own code, skills (with their scripts) and configuration (apps/studio/, .claude/ with every skill's scripts, configuration/) are read-only to it: Studio runs those tools with its approval key in their environment."
+  },
+  "shells": ["bash", "sh", "zsh", "dash", "ash", "ksh", "mksh", "fish", "csh", "tcsh", "rbash"],
+  "shellWrappers": {
+    "names": ["powershell", "pwsh", "cmd"],
+    "reason": "These are the programs a coding agent's own shell runs through on Windows (Codex starts every command as powershell -Command '<command>'). Refusing the program refuses every command, so the generated deny lists never name them; the command inside is still checked against every other rule. Claude Code runs commands in Bash, where the guard still refuses them."
+  },
+  "permissionPolicy": "Every class below is refused until the person decides in the chat. A refusal is recognised, the person is asked (Accept or Decline), and an accepted class is stored for that project in Studio's own data folder and handed to the agent's own launch where its CLI can take it.",
+  "denialPhrases": ["not allowed", "isn'?t allowed", "not permitted", "permission (?:was )?denied", "was (?:blocked|rejected|declined|refused)", "(?:blocked|rejected|refused) by", "sandbox", "no network", "network (?:access )?(?:is )?(?:disabled|blocked|restricted|unavailable)", "couldn'?t (?:reach|connect|download|install)", "could not (?:reach|connect|download|install)", "need(?:s)? (?:your )?(?:permission|approval)"],
+  "permissionClasses": {
+    "install": {
+      "id": "install",
+      "title": "Install or download software",
+      "explanation": "The agent wants to download and install packages this project needs, such as web or Java libraries. Nothing is installed until you say yes.",
+      "offer": true,
+      "effects": ["network", "packageCaches"],
+      "prefixes": ["npm install", "npm i", "npm add", "npm ci", "npm update", "npm exec", "npm init", "pnpm install", "pnpm i", "pnpm add", "pnpm dlx", "yarn install", "yarn add", "yarn dlx", "npx", "pip install", "pip download", "pip3 install", "python -m pip install", "python3 -m pip install", "py -m pip install", "uv pip install", "uv add", "uv sync", "uv tool install", "mvn dependency:get", "mvn dependency:resolve", "mvn dependency:go-offline", "mvn dependency:copy-dependencies", "mvnw dependency:get", "mvnw dependency:resolve", "gradle --refresh-dependencies", "gradlew --refresh-dependencies", "cargo install", "go get", "go install", "go mod download", "dotnet add", "dotnet restore", "gem install", "composer install", "composer require"],
+      "mentions": ["install", "download", "package", "dependenc", "npm install", "pip", "maven"]
+    },
+    "network": {
+      "id": "network",
+      "title": "Use the internet",
+      "explanation": "The agent wants to reach a website or service outside this computer, for example to look up a package version. Only this computer is reachable until you say yes.",
+      "offer": true,
+      "localExempt": true,
+      "effects": ["network", "packageCaches"],
+      "prefixes": ["npm view", "npm info", "npm show", "npm search", "npm outdated", "npm audit", "npm ping", "pip index", "pip3 index", "curl", "wget", "Invoke-WebRequest", "Invoke-RestMethod", "iwr", "irm"],
+      "mentions": ["network", "internet", "online", "website", "registry", "reach", "connect"]
+    },
+    "outside-write": {
+      "id": "outside-write",
+      "title": "Change files outside this project",
+      "explanation": "The agent wants to write to a folder outside this project. Studio cannot open one folder safely from the chat, so this stays closed: the agent works only inside the project folder.",
+      "offer": false,
+      "effects": [],
+      "prefixes": [],
+      "mentions": ["outside the project", "outside of the project", "outside this project", "outside the workspace", "outside the folder"]
+    }
+  },
+  "shellInputReason": "A shell that reads its commands from a pipe, here-document or stdin cannot be checked. Run a script file, or use -c with the command written out.",
+  "wrappers": {
+    "names": ["coproc", "timeout", "nice", "ionice", "env", "command", "exec", "builtin", "setsid", "nohup", "time", "stdbuf", "doas", "busybox", "wsl", "chrt", "taskset", "flock", "watch", "unbuffer", "strace", "setpriv", "runuser", "pkexec", "nsenter", "unshare"],
+    "globBlocked": ["rm", "rmdir", "del", "kill", "taskkill", "wget"]
+  },
+  "dynamicCommandReason": "The command is not written out in full (a variable, glob, substitution or quoting trick hides the program or its target), so it cannot be checked. Write the command out in full.",
+  "blocked": [
+    { "names": ["rm", "rmdir", "del", "erase", "rd", "shred", "unlink"], "reason": "Deleting files is not allowed here. Change files with the Edit or Write tools, and leave removing them to the person." },
+    { "names": ["dd"], "reason": "Writing to devices is not allowed here." },
+    { "names": ["mkfs", "format"], "reason": "Formatting is not allowed here." },
+    { "names": ["shutdown"], "reason": "Shutting the machine down is not allowed here." },
+    { "names": ["reboot"], "reason": "Restarting the machine is not allowed here." },
+    { "names": ["powershell", "pwsh"], "reason": "PowerShell is not available here. Use the Bash tool." },
+    { "names": ["cmd"], "reason": "Use the Bash tool directly instead of cmd." },
+    { "names": ["sudo", "su"], "reason": "Elevated rights are not allowed here." },
+    { "names": ["apt", "apt-get", "aptitude", "dpkg", "dnf", "yum", "pacman", "snap", "zypper", "apk", "winget", "choco", "scoop", "brew"], "reason": "System software is installed only by Studio from the allow-list (configuration/toolchains.json), never by the agent. Project libraries (npm, pip, mvn dependencies) can be requested." },
+    { "names": ["reg", "regedit"], "reason": "Changing the registry is not allowed here." },
+    { "names": ["schtasks"], "reason": "Scheduled tasks are not allowed here." },
+    { "names": ["net"], "reason": "Changing accounts or shares is not allowed here." },
+    { "names": ["netsh"], "reason": "Changing the network setup is not allowed here." },
+    { "names": ["takeown"], "reason": "Changing ownership is not allowed here." },
+    { "names": ["icacls"], "reason": "Changing permissions is not allowed here." },
+    { "names": ["ssh", "scp", "sftp", "ftp", "telnet", "nc", "ncat"], "reason": "Reaching other machines is not allowed here." },
+    { "names": ["wget"], "reason": "Downloading is not allowed here. Only requests to this machine are." },
+    { "names": ["kill", "pkill", "killall", "taskkill"], "reason": "Stopping processes is not allowed here. Use the tool's own stop command." },
+    { "names": ["xargs"], "reason": "Piping into other commands is not allowed here. Name the files directly." },
+    { "names": ["eval"], "reason": "eval is not allowed here." },
+    { "names": ["bao", "openbao", "vault"], "reason": "The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token." }
+  ],
+  "secretStore": {
+    "commands": ["npm run secrets:start", "npm run secrets:setup", "npm run secrets:status", "npm run secrets:move", "npm run secrets:move:apply", "python .claude/skills/orkest-core/scripts/secrets_run.py", "python3 .claude/skills/orkest-core/scripts/secrets_run.py", "py .claude/skills/orkest-core/scripts/secrets_run.py"],
+    "mentions": ["approval-key", "ORKEST_APPROVAL_PRIVKEY", "BAO_TOKEN", "VAULT_TOKEN", ".vault-token", ".bao-token", "secrets_run.py", "scripts/secrets.ts", "secrets:start", "secrets:setup", "secrets:status", "secrets:move"],
+    "reason": "The secret store belongs to the person. An agent never reads, changes, sets up or unlocks it, and never uses its token."
+  },
+  "readOnlySubcommands": [
+    { "names": ["git"], "allow": ["status", "diff", "log", "show", "rev-parse", "ls-files", "blame", "describe", "shortlog"], "skipValues": ["-C", "--git-dir", "--work-tree", "--namespace"], "reason": "Version control is left to the person. Only status, diff, log and show are allowed here." },
+    { "names": ["docker", "podman"], "allow": ["version", "info", "ps", "images", "context"], "skipValues": [], "reason": "Only read-only container checks (version, info, ps, images) are allowed here." }
+  ],
+  "deniedArguments": [
+    { "names": ["find"], "match": "any", "arguments": ["-delete", "-exec", "-execdir", "-ok"], "reason": "find may only list files here. Use Read or Glob." },
+    { "names": ["npm", "pnpm", "yarn"], "match": "any", "arguments": ["publish", "unpublish", "login", "adduser", "deprecate", "owner", "token"], "reason": "Publishing and account changes are not allowed here." },
+    { "names": ["mvn", "mvnw"], "match": "any", "arguments": ["deploy"], "patterns": ["(^|:)deploy(:|$)"], "globs": ["mvn *deploy*", "mvnw *deploy*"], "reason": "Publishing build output is not allowed here." },
+    { "names": ["git"], "match": "any", "arguments": [], "patterns": ["^--ou(t(p(u(t)?)?)?)?(=|$)"], "globs": ["git * --ou*"], "reason": "git may not write its output to a file here. Read it from the command's own output." }
+  ],
+  "subagents": {
+    "stateScript": "generation-state/engine.js",
+    "stateChangingVerbs": ["approve", "complete", "start", "new-version", "record-revision", "rollback", "skip", "init"],
+    "reason": "Only the main agent records approvals and progress. Report back and let it do that."
+  },
+  "gitConfig": {
+    "optionPatterns": ["^-c", "^--config-env", "^--exec-path", "^--super-prefix"],
+    "anyOptionPatterns": ["^--ext-diff"],
+    "reason": "git configuration passed on the command line (-c, --config-env, --exec-path) or an external diff program can run any program. Read the repository with plain git status, diff, log or show."
+  },
+  "environment": {
+    "deniedPrefixes": ["GIT_"],
+    "reason": "GIT_* environment settings (GIT_EXTERNAL_DIFF, GIT_CONFIG_*, GIT_PAGER, GIT_SSH_COMMAND) can make git run any program and are not allowed here."
+  },
+  "redirects": {
+    "discardTargets": ["/dev/null", "nul", "/dev/stdout", "/dev/stderr"],
+    "reservedNames": "^(?:con|prn|aux|nul|conin\\$|conout\\$|(?:com|lpt)[0-9\\u00b9\\u00b2\\u00b3])$",
+    "reason": "Output may only be written to a file inside the project folder: write the path out in full, relative, without .., a drive letter, a device name (/dev/..., CON, NUL) or a variable. /dev/null discards it."
+  },
+  "outputWriters": [
+    { "names": ["tee"], "positional": true, "flags": [] },
+    { "names": ["sort"], "positional": false, "flags": ["-o", "--output"] },
+    { "names": ["find"], "positional": false, "flags": ["-fprint", "-fprint0", "-fprintf", "-fls"] }
+  ],
+  "nestedShellReason": "A shell started with -c (or cmd /c, powershell -Command) runs a string the guard cannot treat like a command line. Run the command directly, or a script file.",
+  "packageRunners": {
+    "direct": { "npx": "npm", "pnpx": "npm", "bunx": "npm", "uvx": "python" },
+    "viaSubcommand": {
+      "npm": { "exec": "npm", "x": "npm" },
+      "pnpm": { "dlx": "npm", "exec": "npm" },
+      "yarn": { "dlx": "npm" },
+      "bun": { "x": "npm" },
+      "pipx": { "run": "python" }
+    },
+    "refusedSubcommands": { "npm": ["init", "innit", "create"], "pnpm": ["create"], "yarn": ["create"], "bun": ["create"] },
+    "packageFlags": ["-p", "--package", "--from", "--with", "--spec"],
+    "codeFlags": ["-c", "--call"],
+    "allow": { "npm": ["dmnlint", "bpmnlint", "bpmnlint-plugin-camunda-compat", "vitest", "tsc", "tsx", "svgo", "@camunda8/cli"], "python": [] },
+    "reason": "Package runners (npx, npm exec, pnpm dlx, yarn dlx, pipx run, uvx, bunx) download and run code. Only the packages this pipeline uses (the allow-list in agents/policy.json) may be run this way; anything else is installed by the person."
+  },
+  "nonLocal": {
+    "curl": "Only requests to this machine (localhost) are allowed here.",
+    "c8ctl": { "names": ["c8ctl", "c8"], "localProfile": "local", "profileFlags": ["--profile", "-p"], "reason": "Only the local Camunda 8 Run cluster may be used here." },
+    "envPrefixes": ["C8CTL_", "ZEEBE_", "CAMUNDA_"],
+    "envReason": "Settings that choose a Camunda server may only point to this machine."
+  },
+  "curl": {
+    "valueShort": "AbcCdDeEFHKmoPQrtTuwXxyYz",
+    "valueLong": ["--data", "--data-raw", "--data-binary", "--data-urlencode", "--data-ascii", "--json", "--header", "--request", "--write-out", "--user", "--user-agent", "--referer", "--cookie", "--form", "--upload-file", "--max-time", "--connect-timeout", "--retry", "--retry-delay", "--range", "--cacert", "--cert", "--key", "--oauth2-bearer", "--time-cond", "--limit-rate", "--max-redirs"],
+    "deniedShort": "xK",
+    "deniedLong": ["--proxy", "--preproxy", "--proxy1.0", "--connect-to", "--resolve", "--interface", "--config", "--socks4", "--socks4a", "--socks5", "--socks5-hostname", "--doh-url", "--dns-servers"],
+    "routeReason": "Proxy, connect-to, resolve, interface and config options can send a request to another machine and are not allowed here.",
+    "fileShort": "oDc",
+    "fileLong": ["--output", "--dump-header", "--cookie-jar", "--trace", "--trace-ascii", "--stderr", "--libcurl", "--etag-save", "--hsts", "--alt-svc", "--ssl-sessions"],
+    "bareShort": "O",
+    "bareLong": ["--remote-name", "--remote-name-all", "--output-dir", "--create-dirs"],
+    "writeOutDenied": ["%output"],
+    "discardTargets": ["/dev/null", "nul"],
+    "personOnly": ["connector-choices"],
+    "personOnlyPatterns": ["^/api/projects/[^/]+/runtime/", "^/api/projects/[^/]+/required-env/"],
+    "personOnlyBase": "/api/projects",
+    "personOnlyReason": "Only the person calls that address, from their own Studio page, so write no variable, brace or bracket under /api/projects. Connector choices are theirs: read the signed choices file with the build tools and ask the person to choose. To start or restart Camunda, use the /api/agent address you were given.",
+    "outputReason": "curl may only discard its output here (-o /dev/null). Saving it to a file is not allowed."
+  },
+  "inlineCode": {
+    "flags": { "python": ["-c"], "python3": ["-c"], "py": ["-c"], "node": ["-e", "--eval", "-p", "--print"] },
+    "riskyPattern": "\\b(?:rmtree|os\\.(?:remove|unlink|rmdir|removedirs|rename|replace|chmod|chown|truncate|link|symlink|kill|killpg|system|popen|exec\\w*|spawn\\w*|fork\\w*)|unlink|unlinkSync|rmSync|rmdirSync|rm\\s*\\(|shutil\\.(?:move|rmtree|make_archive)|socket|urllib|requests|httpx|aiohttp|http\\.client|ftplib|smtplib|telnetlib|xmlrpc|webbrowser|ctypes|cffi|importlib|__import__|__builtins__|__subclasses__|__globals__|getattr|setattr|compile\\s*\\(|exec\\s*\\(|eval\\s*\\(|fetch\\s*\\(|child_process|subprocess|popen|spawn|writeFile\\w*|appendFile\\w*|copyFile\\w*|rename\\w*|chmod\\w*|chown\\w*|truncate\\w*|symlink\\w*|createWriteStream|write_text|write_bytes|new\\s+Function|WebSocket|XMLHttpRequest|EventSource|process\\.(?:kill|on|once|binding|dlopen|reallyExit|_kill|_linkedBinding)|import\\s*\\(|require\\s*\\(\\s*[^'\"\\s])|['\"](?:node:)?(?:net|http|https|http2|tls|dgram|dns|cluster|vm|worker_threads|inspector|repl)['\"]|\\bopen\\s*\\([^)]*,\\s*['\"][^'\"]*[wax+]",
+    "reason": "Inline code (python -c, node -e) is not allowed. Use a script file under tools/ or the Read tool; only a plain import check or reading a package.json name is accepted.",
+    "allowedShapes": {
+      "python": ["^import [A-Za-z_][A-Za-z0-9_]*(?:, ?[A-Za-z_][A-Za-z0-9_]*)*$", "^import json;print\\(list\\(json\\.load\\(open\\('(?![/\\\\])(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.json'\\)\\)\\)\\)$"],
+      "node": ["^console\\.log\\(require\\('\\./package\\.json'\\)\\.[A-Za-z_]+\\)$"]
+    },
+    "refused": {
+      "flags": {
+        "perl": ["-e", "-E"],
+        "ruby": ["-e"],
+        "php": ["-r"],
+        "lua": ["-e"],
+        "bun": ["-e", "--eval", "-p", "--print"],
+        "deno": ["eval"],
+        "tsx": ["-e", "--eval", "-p", "--print"],
+        "ts-node": ["-e", "--eval", "-p", "--print"],
+        "rscript": ["-e"],
+        "julia": ["-e", "--eval", "-E", "--print"],
+        "groovy": ["-e"],
+        "osascript": ["-e"]
+      },
+      "programFirst": ["awk", "gawk", "mawk", "nawk"],
+      "reason": "Inline code for this interpreter is not allowed here. Use a script file under tools/."
+    }
+  }
+}

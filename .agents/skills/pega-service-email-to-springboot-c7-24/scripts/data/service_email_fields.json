@@ -1,0 +1,86 @@
+{
+  "_comment": "Lookup tables of c7_24_service_email_spec.py and c7_24_gen_springboot_email.py. Source: docs/research/Pega_Service_Rules_REST_SOAP_Email.md section 3 (Pega help v7.1 / v7.2 / v8.2: Service-Email rule, Email Listener, Email Account). status: doc = stated by a help page; unverified = a search snippet, or a stored property name that no export read confirms (candidates are tried in order). Edit here, not in code.",
+  "placeholder_parameters": ["pyTempPlaceHolder"],
+  "request_header_sources": {
+    "to": "to",
+    "cc": "cc",
+    "from": "from",
+    "subject": "subject",
+    "date": "date",
+    "thread-topic": "threadTopic",
+    "threadtopic": "threadTopic",
+    "sendername": "fromName",
+    "displayname": "fromName"
+  },
+  "request_header_note": "Request tab Message Header names [doc]: To, CC, From, Subject, Date, Thread-Topic. There is no Message-ID row [doc, by absence]: the generated messageId variable is an addition of this skill (it is the basis of the duplicate check).",
+  "condition_kinds": {
+    "when": "when",
+    "": "default",
+    "default": "default",
+    "mapping": "mapping_error",
+    "security": "security_error",
+    "service": "service_error"
+  },
+  "reply_condition_kinds": ["when", "default"],
+  "listener_fields": [
+    {"key": "folder", "candidates": ["pyFolderName"], "type": "text", "default": "INBOX", "status": "doc"},
+    {"key": "latency_seconds", "candidates": ["pyLatency"], "type": "int", "status": "doc"},
+    {"key": "max_messages", "candidates": ["pyMaxMessage"], "type": "int", "min": 1, "status": "doc"},
+    {"key": "max_processing_seconds", "candidates": ["pyMaxProcessingTime"], "type": "int", "min": 1, "status": "doc"},
+    {"key": "threads", "candidates": ["pyConcurrentThreads"], "type": "int", "min": 1, "default": 1, "status": "doc"},
+    {"key": "format", "candidates": ["pyFormat"], "type": "text", "status": "doc"},
+    {"key": "keep_messages", "candidates": ["pyKeepMessagesOnServer"], "type": "bool", "status": "doc"},
+    {"key": "blocked", "candidates": ["pyBlocked"], "type": "bool", "status": "doc"},
+    {"key": "startup", "candidates": ["pyStartupOption"], "type": "text", "status": "doc"},
+    {"key": "process_dsn", "candidates": ["pyProcessDSN"], "type": "bool", "status": "doc"},
+    {"key": "ssl_protocol", "candidates": ["pySSLProtocolVersion"], "type": "text", "status": "doc"},
+    {"key": "login_id", "candidates": ["pyEmailListenerLoginID"], "type": "text", "status": "doc"},
+    {"key": "max_size_kb", "candidates": ["pyMaxEmailSize", "pyMaxSize", "pyEmailMaxSize"], "type": "int", "status": "unverified"},
+    {"key": "forward_unprocessed", "candidates": ["pyForwardUnprocessed", "pyForwardUnprocessedEmails"], "type": "bool", "status": "unverified"},
+    {"key": "forward_address", "candidates": ["pyForwardingEmailAddress", "pyForwardAddress"], "type": "text", "status": "unverified"},
+    {"key": "send_email_as", "candidates": ["pySendEmailAs", "pyReplyAsEmail"], "type": "text", "status": "unverified"},
+    {"key": "data_option", "candidates": ["pyDataOptions", "pyAttachmentOption", "pyEmailDataOption"], "type": "text", "status": "unverified"}
+  ],
+  "listener_flags": {
+    "process_dsn": {"when": "true", "level": "unresolved", "text": "the listener processes Delivery Status Notifications (DSN fields Reporting-MTA, Action, Status, Original-*): DSN data mapping is not generated"},
+    "forward_unprocessed": {"when": "true", "level": "unresolved", "text": "Forward unprocessed emails is on (mail over the size limit or that cannot be decrypted is forwarded to an admin address): not generated; such mail goes to pega.email.error-folder instead [property name unverified]"},
+    "send_email_as": {"when": "set", "level": "note", "text": "Send email as (the From of replies) is set: replies are not generated for Camunda 7, record it for the process that sends them [property name unverified]"},
+    "login_id": {"when": "set", "level": "note", "text": "Pega runs the service as the operator of the listener (Requestor user ID): the worker needs its own authorizations in Camunda"},
+    "blocked": {"when": "true", "level": "note", "text": "the listener is Blocked in Pega: the generated poller is disabled (pega.email.enabled=false) and starts nothing"}
+  },
+  "message_formats": {
+    "text": {"level": "ok"},
+    "xml": {"level": "unresolved", "text": "the listener message format is XML: the body is passed as text, the XML parse rule of the Request tab is not generated"},
+    "soap": {"level": "unresolved", "text": "the listener message format is SOAP: it routes to Service SOAP rules, use the SOAP service skill"}
+  },
+  "startup_options": {
+    "run on all nodes": "the listener runs on every Pega node: run as many instances of the generated app as nodes, they share the mailbox safely (duplicate check by business key) [doc]",
+    "node based": "Pega starts the listener only on the listed node IDs: run the generated app only where it should poll [doc]",
+    "host based": "Pega starts the listener on a host with a node count: run that many instances on that host [doc]",
+    "nodeclassification": "Pega starts the listener on nodes of a node type: run the app on that kind of node [doc, 8.2 only]"
+  },
+  "data_options": {
+    "no attachments": {"save_attachments": false, "note": "Data Options: No attachments: attachments are not saved"},
+    "embed data for inline images": {"note": "Data Options: Embed data for inline images into HTML (base64) is not generated [unverified mapping of the stored value]"},
+    "save original email": {"note": "Data Options: Save original email (EML) is not generated [unverified mapping of the stored value]"}
+  },
+  "account_ports": {
+    "imap": {"plain": 143, "ssl": 993},
+    "pop3": {"plain": 110, "ssl": 995},
+    "_status": "IMAP 143 / 993 (SSL), POP3 110 / 995 (SSL): 8.1 snippet [unverified]; the 7.1 Email Account page names 143 as the receive default [doc]"
+  },
+  "retry_backoff_seconds": {
+    "values": [5, 30, 60, 90],
+    "_status": "7.1.8 release notes: a failing listener backs off 5, 30, 60, 90 s before it resets [unverified]; used as the default wait before a mail the engine did not take is tried again (the last value repeats)"
+  },
+  "defaults": {
+    "folder": "INBOX",
+    "threads": 1,
+    "execution_mode": "sync",
+    "receive_protocol": "imap",
+    "attempts": 3,
+    "max_size_unlimited": -1
+  },
+  "post_processing_note": "Not documented by Pega [doc, by absence]: the Properties tab has only Keep messages on server (IMAP); deleting or moving processed mail, POP3 deletion, and what a failed message does are undocumented. Defaults chosen here: keep=false -> delete, keep=true -> mark read, both only after the engine accepted the start.",
+  "variable_prefixes": ["Param.", "param.", "Primary.", "pyWorkPage."]
+}

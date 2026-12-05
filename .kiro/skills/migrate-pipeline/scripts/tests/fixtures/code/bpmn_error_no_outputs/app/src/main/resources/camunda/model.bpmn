@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+  <bpmn:process id="p" isExecutable="true">
+    <bpmn:serviceTask id="T"/>
+    <bpmn:boundaryEvent id="B" attachedToRef="T"><bpmn:extensionElements></bpmn:extensionElements><bpmn:errorEventDefinition errorRef="Err"/></bpmn:boundaryEvent>
+  </bpmn:process>
+  <bpmn:error id="Err" errorCode="REJECTED"/>
+</bpmn:definitions>

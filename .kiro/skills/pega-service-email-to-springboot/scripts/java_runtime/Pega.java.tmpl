@@ -1,0 +1,135 @@
+package __PKG__;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Pega expression semantics used by the generated activity code (mirrors tools/pega_runtime.py). */
+public final class Pega {
+    private Pega() {
+    }
+
+    public static Object number(String text) {
+        return text.contains(".") ? (Object) Double.valueOf(text) : (Object) Long.valueOf(text);
+    }
+
+    public static String str(Object v) {
+        if (v == null) {
+            return "";
+        }
+        if (v instanceof Double d && d == Math.rint(d) && !Double.isInfinite(d)) {
+            return Long.toString(d.longValue());
+        }
+        return v.toString();
+    }
+
+    public static double num(Object v) {
+        if (v instanceof Number n) {
+            return n.doubleValue();
+        }
+        return Double.parseDouble(str(v).trim());
+    }
+
+    private static Object numeric(double r) {
+        return r == Math.rint(r) && Math.abs(r) < 9.0e15 ? (Object) Long.valueOf((long) r) : (Object) Double.valueOf(r);
+    }
+
+    public static Object plus(Object a, Object b) {
+        Object x = a == null ? "" : a;
+        Object y = b == null ? "" : b;
+        if (x instanceof String || y instanceof String) {
+            return str(x) + str(y);
+        }
+        return numeric(num(x) + num(y));
+    }
+
+    public static Object arith(Object a, String op, Object b) {
+        double x = num(a);
+        double y = num(b);
+        return switch (op) {
+            case "-" -> numeric(x - y);
+            case "*" -> numeric(x * y);
+            case "/" -> numeric(x / y);
+            default -> throw new IllegalArgumentException(op);
+        };
+    }
+
+    public static boolean eq(Object a, Object b) {
+        if (a instanceof String || b instanceof String) {
+            return str(a).equals(str(b));
+        }
+        if (a instanceof Number x && b instanceof Number y) {
+            return x.doubleValue() == y.doubleValue();
+        }
+        return java.util.Objects.equals(a, b);
+    }
+
+    public static Object compare(Object a, String op, Object b) {
+        return Boolean.valueOf(switch (op) {
+            case "==" -> eq(a, b);
+            case "!=" -> !eq(a, b);
+            case "<" -> num(a) < num(b);
+            case ">" -> num(a) > num(b);
+            case "<=" -> num(a) <= num(b);
+            case ">=" -> num(a) >= num(b);
+            default -> throw new IllegalArgumentException(op);
+        });
+    }
+
+    public static boolean truth(Object v) {
+        if (v == null) {
+            return false;
+        }
+        if (v instanceof Boolean b) {
+            return b;
+        }
+        if (v instanceof String s) {
+            return !s.isEmpty();
+        }
+        if (v instanceof Number n) {
+            return n.doubleValue() != 0;
+        }
+        if (v instanceof Collection<?> c) {
+            return !c.isEmpty();
+        }
+        if (v instanceof Map<?, ?> m) {
+            return !m.isEmpty();
+        }
+        return true;
+    }
+
+    public static Object function(String name, Object... a) {
+        return switch (name) {
+            case "string.equals" -> Boolean.valueOf(str(a[0]).equals(str(a[1])));
+            case "string.equalsignorecase" -> Boolean.valueOf(str(a[0]).equalsIgnoreCase(str(a[1])));
+            case "string.length" -> Long.valueOf(str(a[0]).length());
+            case "string.trim" -> str(a[0]).strip();
+            case "string.touppercase" -> str(a[0]).toUpperCase();
+            case "string.tolowercase" -> str(a[0]).toLowerCase();
+            case "string.contains" -> Boolean.valueOf(str(a[0]).contains(str(a[1])));
+            default -> throw new NotConverted("the function " + name + " is not converted");
+        };
+    }
+
+    public static Map<String, Object> map(Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) {
+            m.put((String) kv[i], kv[i + 1]);
+        }
+        return m;
+    }
+
+    public static void notConverted(String where, String method, String reason, String detail) {
+        throw new NotConverted(where + " (" + method + ") is not converted: " + reason + (detail != null ? "\n" + detail : ""));
+    }
+
+    /** Runs a generated activity; "exit activity" ends it normally. */
+    public static PegaClipboard run(PegaActivity fn, PegaClipboard clip) {
+        try {
+            fn.run(clip);
+        } catch (ActivityExit e) {
+            // normal end
+        }
+        return clip;
+    }
+}

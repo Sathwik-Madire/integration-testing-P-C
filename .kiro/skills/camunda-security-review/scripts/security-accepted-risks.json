@@ -1,0 +1,10 @@
+{
+  "risks": [
+    {
+      "id": "no-login",
+      "what": "The application has no login, no user roles and no access checks.",
+      "why": "The owner decided on 2026-10-23 that generated applications are for developers only, so none is added. The review therefore does not look for missing login, roles or ownership checks.",
+      "condition": "Run the application only on your own computer. Anyone who can reach it can start processes and complete tasks. Add a login before any other use."
+    }
+  ]
+}

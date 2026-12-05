@@ -1,0 +1,11 @@
+{
+  "description": "Job types (prefixes) of the AI Agent Sub-process host, one entry per template generation. hostJobTypes is read by graph_check.py and bpmnlint-plugin-orkest; generations tells the plugin which field paths to read (v1 = legacy template, 8.8/8.9; v2 = native template, 8.10). See .claude/skills/camunda-ai-agents/references/ai-agent-8-10.md.",
+  "hostJobTypes": [
+    "io.camunda.agenticai:aiagent-job-worker",
+    "io.camunda.agenticai:aiagent:subprocess:2"
+  ],
+  "generations": {
+    "v1": ["io.camunda.agenticai:aiagent-job-worker"],
+    "v2": ["io.camunda.agenticai:aiagent:subprocess:2"]
+  }
+}

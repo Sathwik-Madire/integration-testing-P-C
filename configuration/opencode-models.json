@@ -1,0 +1,4 @@
+{
+  "_comment": "How Studio lists the models OpenCode offers. freeModelPattern is a regular expression on the model id: OpenCode names the models it offers at no cost with this ending. Matching models are listed first, under their own heading.",
+  "freeModelPattern": "-free$"
+}

@@ -1,0 +1,40 @@
+{
+  "$comment": "The only software the sandbox provisioner (.claude/skills/orkest-core/scripts/sandbox/provision.js) will ever install into the agent's environment. A name that is not here is refused. Each entry says how it is installed and how it is checked; Studio picks the names from the project's engine (engine.js, requirements) and its version row (.claude/skills/camunda-e2e-pipeline/scripts/camunda-versions.json). Nothing here is installed by the agent itself.",
+  "schema": 1,
+  "tools": {
+    "java": {
+      "kind": "apt",
+      "versions": { "17": "openjdk-17-jdk-headless", "21": "openjdk-21-jdk-headless", "25": "openjdk-25-jdk-headless" },
+      "check": "java -version",
+      "note": "The version comes from the engine row (Camunda 8.8 and later: 21 to 25; 8.6 and 8.7: 17 or later)."
+    },
+    "maven": { "kind": "apt", "package": "maven", "check": "mvn -v" },
+    "python": { "kind": "apt", "package": ["python3", "python3-venv"], "check": "python3 --version" },
+    "iptables": { "kind": "apt", "package": ["iptables"], "check": "iptables -V", "note": "The sandbox's firewall: it forces the agent user's traffic through the allow-list proxy." },
+    "seccomp": { "kind": "apt", "package": ["python3-seccomp"], "check": "python3 -c 'import seccomp'", "note": "The sandbox's confinement wrapper (.claude/skills/orkest-core/scripts/sandbox/confine.js): it makes the kernel refuse virtual sockets (the route to the Windows host) and io_uring for the agent and everything it starts." },
+    "git": { "kind": "apt", "package": "git", "check": "git --version" },
+    "node": {
+      "kind": "node-tarball",
+      "majors": ["22"],
+      "source": "https://nodejs.org/dist",
+      "verify": "sha256 of the tarball must be in the SHASUMS256.txt published beside it",
+      "check": "node -v"
+    },
+    "uv": {
+      "kind": "release-tarball",
+      "version": "0.13.10",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c",
+      "binaries": ["uv", "uvx"],
+      "check": "uv --version",
+      "note": "Astral's own release archive for Linux x86_64, pinned by version and by the SHA-256 that the release publishes beside it (uv-x86_64-unknown-linux-gnu.tar.gz.sha256, read 2026-11-29 and matched against a download). The archive is verified before it is unpacked and the programs are installed by root into /usr/local/bin, so the agent user cannot replace them. A new version is a new line here: the sandbox records the version and installs it again."
+    },
+    "claude-cli": { "kind": "npm-global", "package": "@anthropic-ai/claude-code", "check": "claude --version", "runAs": "agent", "note": "Installed at the version the registry reports at setup time and recorded; the person signs in inside the sandbox themselves." },
+    "codex-cli": { "kind": "npm-global", "package": "@openai/codex", "check": "codex --version", "runAs": "agent", "note": "A coding agent that Studio can run inside the sandbox; the person signs in inside the sandbox themselves." },
+    "go": { "kind": "apt", "package": "golang-go", "check": "go version", "note": "Only for a Temporal project whose SDK language is Go." },
+    "temporal-cli": { "kind": "managed-by-studio", "note": "Installed by Studio's own installer (it has its own checksum step); the provisioner only records the need." },
+    "camunda-8-run": { "kind": "managed-by-studio", "note": "Installed by Studio's own installer (camunda-install.ts)." },
+    "camunda-7-run": { "kind": "managed-by-studio", "note": "Installed by Studio's own installer." }
+  },
+  "forbidden": ["sudo access for the agent user", "any package not named above", "curl or wget piped to a shell"]
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Orkest-Migrate inventory and bindings (schema 1.0)",
+  "definitions": {
+    "severity": {"type": "string", "enum": ["INFO", "REVIEW", "WARNING", "TASK", "BLOCKER"]},
+    "finding": {
+      "type": "object",
+      "required": ["id", "severity", "category", "message", "source"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z][0-9]{4,}$"},
+        "severity": {"$ref": "#/definitions/severity"},
+        "category": {"type": "string", "minLength": 1},
+        "nodeId": {"type": ["string", "null"]},
+        "processId": {"type": ["string", "null"]},
+        "elementId": {"type": ["string", "null"]},
+        "file": {"type": ["string", "null"]},
+        "line": {"type": ["integer", "null"]},
+        "message": {"type": "string"},
+        "autoFix": {"type": "boolean"},
+        "target": {"type": ["string", "null"]},
+        "source": {"type": "string", "enum": ["inventory", "official-converter", "builtin-converter", "gate"]}
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^(proc|el|dmn|expr|form|formfile|html|java|topic|test|cfg|cmmn|build|msg|err|http|docs|ci):.+"},
+        "type": {"type": "string", "enum": ["process", "element", "decision", "expression", "form", "formFile", "htmlForm",
+                                             "javaClass", "externalTopic", "test", "config", "cmmn", "build", "message", "error", "httpUsage", "docsInventory", "ciInventory"]}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "rel"],
+      "properties": {
+        "rel": {"type": "string", "enum": ["contains", "implemented-by", "listens-on", "uses-expression", "calls-process",
+                                            "uses-decision", "uses-form", "tested-by", "deploys", "next"]}
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "required": ["meta", "nodes", "edges", "findings", "capabilityFlags", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["schemaVersion", "slug", "projectName", "inventoryVersion", "sourceRoot", "snapshotRoot", "target",
+                       "createdAt", "toolVersion", "sources", "inputHashes"],
+          "properties": {
+            "schemaVersion": {"const": "1.0"},
+            "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+            "inventoryVersion": {"type": "integer", "minimum": 1},
+            "target": {"type": "string", "enum": ["8.8", "8.9", "8.10"]},
+            "sources": {"type": "array", "items": {"type": "object", "required": ["file", "sha256", "kind"],
+                        "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                                       "kind": {"enum": ["bpmn", "dmn", "form", "html-form", "java", "test", "config", "build", "cmmn"]}}}},
+            "inputHashes": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+          }
+        },
+        "nodes": {"type": "array", "items": {"$ref": "#/definitions/node"}},
+        "edges": {"type": "array", "items": {"$ref": "#/definitions/edge"}},
+        "findings": {"type": "array", "items": {"$ref": "#/definitions/finding"}},
+        "capabilityFlags": {"type": "object", "additionalProperties": {"type": "boolean"}},
+        "summary": {"type": "object"}
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "required": ["meta", "elementMappings", "findingResolutions", "jobTypeBindings", "formBindings", "decisionBindings",
+                   "testScenarios", "openItems", "capabilityOverrides"],
+      "properties": {
+        "meta": {"type": "object", "required": ["schemaVersion", "slug", "inventoryVersion", "target", "lastModified"]},
+        "elementMappings": {"type": "array", "items": {"type": "object", "required": ["c7NodeId", "processId", "elementId", "status"],
+          "properties": {"status": {"enum": ["converted", "converted-review", "manual", "removed", "blocked", "pending"]}}}},
+        "findingResolutions": {"type": "array", "items": {"type": "object", "required": ["findingId", "verdict"],
+          "properties": {"verdict": {"enum": ["fixed", "no-action", "accepted-risk", "blocked", "open", "superseded"]}}}},
+        "jobTypeBindings": {"type": "array", "items": {"type": "object", "required": ["jobType", "status"],
+          "properties": {"status": {"enum": ["planned", "implemented", "stub", "connector"]}}}},
+        "formBindings": {"type": "array", "items": {"type": "object", "required": ["owner", "surface", "decision"],
+          "properties": {"decision": {"enum": ["generated", "relinked", "rebuilt", "external", "no-form", "pending"]}}}},
+        "decisionBindings": {"type": "array"},
+        "testScenarios": {"type": "array", "items": {"type": "object", "required": ["scenarioId", "processId", "steps", "expectedEndEventIds"],
+          "properties": {"steps": {"type": "array", "items": {"type": "object", "required": ["action"],
+            "properties": {"action": {"enum": ["complete-user-task", "claim-user-task", "publish-message", "complete-job", "throw-error", "wait", "broadcast-signal"]}}}}}}},
+        "openItems": {"type": "array", "items": {"type": "object", "required": ["id", "question", "status"],
+          "properties": {"status": {"enum": ["open", "blocked", "resolved"]}}}},
+        "capabilityOverrides": {"type": "object", "additionalProperties": {"type": "boolean"}}
+      }
+    }
+  }
+}

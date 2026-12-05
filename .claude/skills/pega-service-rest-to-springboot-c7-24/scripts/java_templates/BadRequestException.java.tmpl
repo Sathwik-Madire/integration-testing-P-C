@@ -1,0 +1,8 @@
+package @@PKG@@.api;
+
+/** The request is malformed: answered with 400 before any process is started. */
+public class BadRequestException extends RuntimeException {
+    public BadRequestException(String message) {
+        super(message);
+    }
+}

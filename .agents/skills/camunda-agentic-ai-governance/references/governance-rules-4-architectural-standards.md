@@ -1,0 +1,12 @@
+# Governance rules: 4. Architectural Standards
+
+Part of the governance rule set (ids and priorities: `rules.json` of the plugin; workflow: [SKILL.md](../SKILL.md)).
+
+
+| Rule | Priority | Description | Check | Fix |
+|---|---|---|---|---|
+| Zeebe Job Type Check | Critical | Tasks must use Zeebe Job Types (Camunda 8) instead of legacy Java Delegates. | Every service task has a non-empty job type; no `camunda:class`, `delegateExpression`, `expression` or `topic`. | Set a non-empty, namespaced job `type` (e.g. `io.myorg:my-service`). |
+| Private Connector Enforcement | Medium | Restricts use of generic REST connectors in favor of internally certified connectors. | Connector template id (or `io.camunda:` job type) starts with an `approvedConnectorTemplatePrefixes` entry or is in `approvedConnectorTemplates`. | Swap the generic connector for an approved connector ID from the internal allowlist. |
+| Idempotency Header | High | Service Tasks performing mutations (POST/PUT) must include an `idempotency-key` header. | A POST/PUT/PATCH/DELETE call or a mutation has header `idempotency-key`. | Add header `idempotency-key` with a stable, unique expression, e.g. `=orderId`. |
+| Call Activity Versioning | Medium | Call Activities should use `latest` or a specific version tag for child processes. | Call activity has `processId`, an explicit `propagateAllChildVariables` and a valid `bindingType`. | Set `processId` and decide `propagateAllChildVariables` explicitly (don't leave it implicit). |
+| Secret Management | Critical | Sensitive data (API Keys) must be fetched from secrets, not hardcoded in headers. | Sensitive headers and inputs (key, secret, password, token ...) are a secret reference: `{{secrets.NAME}}`, or the whole-value FEEL expression `=camunda.secrets.NAME` (backticks for a name with dashes: `=camunda.secrets.`my-key``; not quoted, not in a list or an `if`). A literal value is Critical. On an AI Agent host this covers the credential fields of both generations: v1 `provider.<type>.authentication.*`, v2 `provider.<type>.backend.<backend>.*` (including `clientSecret` and Vertex AI `jsonKey`). The `=camunda.secrets.NAME` form is the centralized-secrets syntax: use it only where the project's Camunda version supports it (check with `camunda-docs`); `{{secrets.NAME}}` is the form every version accepts. | Replace hardcoded credential values with a secrets reference, e.g. `{{secrets.OPENAI_API_KEY}}`. |

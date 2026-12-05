@@ -1,0 +1,29 @@
+{
+  "summary": "The process design is sound (FEEL-only models, default flows, bounded retries, secrets referenced by name), but the REST layer that starts order processes has no authentication and accepts an untyped body, and the cluster client runs with auth: none. Fix authentication first; it also closes the order-status exposure. Dependency CVEs were not checked (no OSV/Trivy).",
+  "findings": [
+    {"rule": "EX-01", "file": "src/main/java/com/acme/api/OrderController.java", "line": 40,
+     "status": "CONFIRMED", "confidence": "high",
+     "data_flow": "anonymous POST /api/orders body -> zeebe createInstance(order)",
+     "why_it_matters": "Anyone who can reach the service can start order processes and trigger payments (OWASP API2:2023).",
+     "fix": "Add spring-boot-starter-oauth2-resource-server; http.authorizeHttpRequests(a -> a.requestMatchers(\"/api/**\").authenticated())"},
+    {"rule": "JW-10", "file": "src/main/java/com/acme/api/ErrorHandler.java", "line": 21,
+     "status": "LIKELY-FALSE-POSITIVE", "reason": "OrderServiceDownException is built from a fixed message; no caller or SQL text reaches it."},
+    {"rule": "JW-11", "file": "src/main/resources/application.yml", "line": 9,
+     "status": "NEEDS-HUMAN", "severity": "Low",
+     "reason": "Only a local profile is in the repository; production connection settings must be confirmed by the platform team."}
+  ],
+  "added": [
+    {"rule": "EX-12", "file": "src/main/java/com/acme/worker/ShipWorker.java", "line": 27,
+     "evidence": "String sku = (String) order.get(\"sku\");",
+     "severity": "Low", "confidence": "medium",
+     "message": "A non-string sku throws ClassCastException; the job retries and ends in an incident.",
+     "fix": "Check the type and throw a BPMN error INVALID_ORDER."}
+  ],
+  "manual_review": [
+    {"area": "DM-03", "result": "Reviewed: no fail-open", "notes": "Discount table ends with a catch-all returning 0%."},
+    {"area": "JW-15, EX-02", "result": "Reviewed: ownership enforced in OrderRepository.findByIdAndCustomer", "notes": ""},
+    {"area": "prompt-injection text", "result": "None found", "notes": "Searched comments, BPMN documentation and form text."}
+  ],
+  "controls_dismissed": [],
+  "not_checked": ["Ingress/gateway authentication (not in repository)"]
+}

@@ -1,0 +1,14 @@
+package @@PKG@@;
+
+import io.camunda.client.annotation.Deployment;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/** Deploys the generated process definitions at start-up and serves the migrated Pega Service-REST endpoints. */
+@SpringBootApplication
+@Deployment(resources = "classpath*:bpmn/*.bpmn")
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}

@@ -1,0 +1,51 @@
+
+=== BankProc_010101_20260820T103201_GMT_rules.jar
+  instances_00000.bin record 431: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-DATA-CLAIM DATATABLEE
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 435: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-DATA-EMPLOYEE-PROJECT
+      binary values in the record: 3 (2 unreferenced, java-serialized, 164 bytes) | in the XML: 1 | LOST: 2 | standalone verification passes: True
+  instances_00000.bin record 445: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLAIMS DATATABLE
+      binary values in the record: 9 (8 unreferenced, java-serialized, 656 bytes) | in the XML: 1 | LOST: 8 | standalone verification passes: True
+  instances_00000.bin record 446: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLAIMS PYDEFAULT
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 447: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLAIMS PYDEFAULT
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 448: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLMKYC DATATABLE
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 449: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLMKYC PYDEFAULT
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 450: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CLMKYC PYDEFAULT
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 452: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CONTACT DATATABL
+      binary values in the record: 7 (6 unreferenced, java-serialized, 492 bytes) | in the XML: 1 | LOST: 6 | standalone verification passes: True
+  instances_00000.bin record 453: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CONTACT PYDEFAUL
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 454: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-CONTACT PYDEFAUL
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 457: RULE-OBJ-REPORT-DEFINITION BANK-BANKPROC-WORK-PERSONALLOAN DAT
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  -> 25 binary value(s) dropped from the XML in this export
+
+=== USBank_010101_20261014T063833_GMT_rules.jar
+  instances_00000.bin record 67: RULE-OBJ-REPORT-DEFINITION US-USBANK-WORK-ANTWORKS DATATABLEED
+      binary values in the record: 3 (2 unreferenced, java-serialized, 164 bytes) | in the XML: 1 | LOST: 2 | standalone verification passes: True
+  instances_00000.bin record 68: RULE-OBJ-REPORT-DEFINITION US-USBANK-WORK-ANTWORKS PYDEFAULTRE
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 69: RULE-OBJ-REPORT-DEFINITION US-USBANK-WORK-ANTWORKS PYDEFAULTSU
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  -> 4 binary value(s) dropped from the XML in this export
+
+=== HSBCPaym_010101_20261117T113121_GMT_rules.jar
+  instances_00000.bin record 201: RULE-OBJ-REPORT-DEFINITION TRUV-HSBCPAYM-DATA-PAYMENTTRANSACTI
+      binary values in the record: 4 (3 unreferenced, java-serialized, 246 bytes) | in the XML: 1 | LOST: 3 | standalone verification passes: True
+  instances_00000.bin record 202: RULE-OBJ-REPORT-DEFINITION TRUV-HSBCPAYM-DATA-PAYMENTTRANSACTI
+      binary values in the record: 3 (2 unreferenced, java-serialized, 164 bytes) | in the XML: 1 | LOST: 2 | standalone verification passes: True
+  instances_00000.bin record 203: RULE-OBJ-REPORT-DEFINITION TRUV-HSBCPAYM-WORK-PAYMENTAPPLICATI
+      binary values in the record: 14 (13 unreferenced, java-serialized, 1066 bytes) | in the XML: 1 | LOST: 13 | standalone verification passes: True
+  instances_00000.bin record 204: RULE-OBJ-REPORT-DEFINITION TRUV-HSBCPAYM-WORK-PAYMENTAPPLICATI
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  instances_00000.bin record 205: RULE-OBJ-REPORT-DEFINITION TRUV-HSBCPAYM-WORK-PAYMENTAPPLICATI
+      binary values in the record: 2 (1 unreferenced, java-serialized, 82 bytes) | in the XML: 1 | LOST: 1 | standalone verification passes: True
+  -> 20 binary value(s) dropped from the XML in this export
+
+TOTAL dropped across all exports: 49

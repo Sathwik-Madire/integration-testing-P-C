@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_LoanOrigination"
+                  targetNamespace="http://acme.com/bpmn/loan"
+                  exporter="Camunda Modeler"
+                  exporterVersion="5.31.0"
+                  modeler:executionPlatform="Camunda Platform"
+                  modeler:executionPlatformVersion="7.24.0">
+  <bpmn:process id="loan-origination" name="Loan Origination" isExecutable="true"
+                camunda:versionTag="1.0.0"
+                camunda:historyTimeToLive="P30D"
+                camunda:jobPriority="10">
+    <bpmn:extensionElements>
+      <camunda:executionListener class="com.acme.loan.listener.AuditExecutionListener" event="start" />
+      <camunda:executionListener class="com.acme.loan.listener.AuditExecutionListener" event="end" />
+    </bpmn:extensionElements>
+
+    <bpmn:startEvent id="StartEvent_LoanRequested" name="Loan requested">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="applicantName" label="Applicant name" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="maxlength" config="120" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="applicantEmail" label="E-mail" type="string">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="loanAmount" label="Loan amount (EUR)" type="long">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+              <camunda:constraint name="min" config="1000" />
+              <camunda:constraint name="max" config="500000" />
+            </camunda:validation>
+          </camunda:formField>
+          <camunda:formField id="termMonths" label="Term (months)" type="long" defaultValue="36" />
+          <camunda:formField id="employmentType" label="Employment" type="enum" defaultValue="EMPLOYED">
+            <camunda:value id="EMPLOYED" name="Employed" />
+            <camunda:value id="SELF_EMPLOYED" name="Self-employed" />
+            <camunda:value id="RETIRED" name="Retired" />
+          </camunda:formField>
+          <camunda:formField id="termsAccepted" label="I accept the terms" type="boolean" defaultValue="false">
+            <camunda:validation>
+              <camunda:constraint name="required" />
+            </camunda:validation>
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_ToRiskAssessment</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:subProcess id="SubProcess_RiskAssessment" name="Risk assessment">
+      <bpmn:incoming>Flow_ToRiskAssessment</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToReviewNeeded</bpmn:outgoing>
+      <bpmn:startEvent id="Start_RiskAssessment">
+        <bpmn:outgoing>Flow_ToCreditScore</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="Task_CreditScore" name="Calculate credit score"
+                        camunda:delegateExpression="${creditScoreDelegate}"
+                        camunda:asyncBefore="true">
+        <bpmn:extensionElements>
+          <camunda:failedJobRetryTimeCycle>R2/PT1M</camunda:failedJobRetryTimeCycle>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_ToCreditScore</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToFraudCheck</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="Task_FraudCheck" name="Check for fraud"
+                        camunda:type="external"
+                        camunda:topic="fraud-check">
+        <bpmn:incoming>Flow_ToFraudCheck</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToEvaluateRisk</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:businessRuleTask id="Task_EvaluateRisk" name="Evaluate risk"
+                             camunda:decisionRef="loan-risk"
+                             camunda:resultVariable="riskResult"
+                             camunda:mapDecisionResult="singleResult">
+        <bpmn:incoming>Flow_ToEvaluateRisk</bpmn:incoming>
+        <bpmn:outgoing>Flow_ToRiskLevel</bpmn:outgoing>
+      </bpmn:businessRuleTask>
+      <bpmn:exclusiveGateway id="Gateway_RiskLevel" name="Risk level?" default="Flow_RiskAcceptable">
+        <bpmn:incoming>Flow_ToRiskLevel</bpmn:incoming>
+        <bpmn:outgoing>Flow_HighRisk</bpmn:outgoing>
+        <bpmn:outgoing>Flow_RiskAcceptable</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="End_LoanRejected" name="Loan rejected">
+        <bpmn:incoming>Flow_HighRisk</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDefinition_RejectedEnd" errorRef="Error_LoanRejected" />
+      </bpmn:endEvent>
+      <bpmn:endEvent id="End_RiskAssessed" name="Risk assessed">
+        <bpmn:incoming>Flow_RiskAcceptable</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_ToCreditScore" sourceRef="Start_RiskAssessment" targetRef="Task_CreditScore" />
+      <bpmn:sequenceFlow id="Flow_ToFraudCheck" sourceRef="Task_CreditScore" targetRef="Task_FraudCheck" />
+      <bpmn:sequenceFlow id="Flow_ToEvaluateRisk" sourceRef="Task_FraudCheck" targetRef="Task_EvaluateRisk" />
+      <bpmn:sequenceFlow id="Flow_ToRiskLevel" sourceRef="Task_EvaluateRisk" targetRef="Gateway_RiskLevel" />
+      <bpmn:sequenceFlow id="Flow_HighRisk" name="HIGH" sourceRef="Gateway_RiskLevel" targetRef="End_LoanRejected">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${riskResult.riskLevel == 'HIGH'}</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_RiskAcceptable" sourceRef="Gateway_RiskLevel" targetRef="End_RiskAssessed" />
+    </bpmn:subProcess>
+
+    <bpmn:boundaryEvent id="Event_LoanRejected" name="Loan rejected" attachedToRef="SubProcess_RiskAssessment">
+      <bpmn:outgoing>Flow_RejectedToNotify</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_RejectedBoundary" errorRef="Error_LoanRejected" />
+    </bpmn:boundaryEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_ReviewNeeded" name="Manual review needed?" default="Flow_NeedsReview">
+      <bpmn:incoming>Flow_ToReviewNeeded</bpmn:incoming>
+      <bpmn:outgoing>Flow_NeedsReview</bpmn:outgoing>
+      <bpmn:outgoing>Flow_LowRisk</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:userTask id="Task_ReviewLoan" name="Review loan"
+                   camunda:formKey="embedded:app:forms/review-loan.html"
+                   camunda:candidateGroups="loan-officers">
+      <bpmn:extensionElements>
+        <camunda:taskListener class="com.acme.loan.listener.ReviewCompleteListener" event="complete" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_NeedsReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_ReviewApproved</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ReviewDeclined</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:boundaryEvent id="Event_ReviewTimeout" name="Review SLA exceeded" attachedToRef="Task_ReviewLoan">
+      <bpmn:outgoing>Flow_ToReviewExpired</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_ReviewTimeout">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">${reviewSla}</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+
+    <bpmn:endEvent id="End_ReviewExpired" name="Review expired">
+      <bpmn:incoming>Flow_ToReviewExpired</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_MergeToDocuments">
+      <bpmn:incoming>Flow_ReviewApproved</bpmn:incoming>
+      <bpmn:incoming>Flow_LowRisk</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToDocumentsReceived</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:intermediateCatchEvent id="Event_DocumentsReceived" name="Documents received">
+      <bpmn:incoming>Flow_ToDocumentsReceived</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToNotifyApproved</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_DocumentsReceived" messageRef="Message_DocumentsReceived" />
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:serviceTask id="Task_NotifyApproved" name="Notify applicant (approved)"
+                      camunda:class="com.acme.loan.delegate.NotifyApplicantDelegate">
+      <bpmn:extensionElements>
+        <camunda:field name="notificationType">
+          <camunda:string>APPROVED</camunda:string>
+        </camunda:field>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToNotifyApproved</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToLoanApproved</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="End_LoanApproved" name="Loan approved">
+      <bpmn:extensionElements>
+        <camunda:executionListener class="com.acme.loan.listener.AuditExecutionListener" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ToLoanApproved</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:serviceTask id="Task_NotifyDeclined" name="Notify applicant (declined)"
+                      camunda:class="com.acme.loan.delegate.NotifyApplicantDelegate">
+      <bpmn:extensionElements>
+        <camunda:field name="notificationType">
+          <camunda:string>DECLINED</camunda:string>
+        </camunda:field>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_RejectedToNotify</bpmn:incoming>
+      <bpmn:incoming>Flow_ReviewDeclined</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToLoanDeclined</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="End_LoanDeclined" name="Loan declined">
+      <bpmn:incoming>Flow_ToLoanDeclined</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_ToRiskAssessment" sourceRef="StartEvent_LoanRequested" targetRef="SubProcess_RiskAssessment" />
+    <bpmn:sequenceFlow id="Flow_ToReviewNeeded" sourceRef="SubProcess_RiskAssessment" targetRef="Gateway_ReviewNeeded" />
+    <bpmn:sequenceFlow id="Flow_RejectedToNotify" sourceRef="Event_LoanRejected" targetRef="Task_NotifyDeclined" />
+    <bpmn:sequenceFlow id="Flow_NeedsReview" name="yes" sourceRef="Gateway_ReviewNeeded" targetRef="Task_ReviewLoan" />
+    <bpmn:sequenceFlow id="Flow_LowRisk" name="low risk, small amount" sourceRef="Gateway_ReviewNeeded" targetRef="Gateway_MergeToDocuments">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${riskResult.riskLevel == 'LOW' &amp;&amp; loanAmount &lt;= 10000}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReviewApproved" name="approved" sourceRef="Task_ReviewLoan" targetRef="Gateway_MergeToDocuments">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${approved}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ReviewDeclined" name="declined" sourceRef="Task_ReviewLoan" targetRef="Task_NotifyDeclined">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!approved}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_ToReviewExpired" sourceRef="Event_ReviewTimeout" targetRef="End_ReviewExpired" />
+    <bpmn:sequenceFlow id="Flow_ToDocumentsReceived" sourceRef="Gateway_MergeToDocuments" targetRef="Event_DocumentsReceived" />
+    <bpmn:sequenceFlow id="Flow_ToNotifyApproved" sourceRef="Event_DocumentsReceived" targetRef="Task_NotifyApproved" />
+    <bpmn:sequenceFlow id="Flow_ToLoanApproved" sourceRef="Task_NotifyApproved" targetRef="End_LoanApproved" />
+    <bpmn:sequenceFlow id="Flow_ToLoanDeclined" sourceRef="Task_NotifyDeclined" targetRef="End_LoanDeclined" />
+  </bpmn:process>
+
+  <bpmn:message id="Message_DocumentsReceived" name="DocumentsReceived" />
+  <bpmn:error id="Error_LoanRejected" name="Loan rejected" errorCode="LOAN_REJECTED" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_LoanOrigination">
+    <bpmndi:BPMNPlane id="BPMNDiagram_LoanOrigination_plane" bpmnElement="loan-origination">
+      <bpmndi:BPMNShape id="StartEvent_LoanRequested_di" bpmnElement="StartEvent_LoanRequested">
+        <dc:Bounds x="152" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_RiskAssessment_di" bpmnElement="SubProcess_RiskAssessment" isExpanded="true">
+        <dc:Bounds x="240" y="160" width="720" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_RiskAssessment_di" bpmnElement="Start_RiskAssessment">
+        <dc:Bounds x="280" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreditScore_di" bpmnElement="Task_CreditScore">
+        <dc:Bounds x="370" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FraudCheck_di" bpmnElement="Task_FraudCheck">
+        <dc:Bounds x="520" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluateRisk_di" bpmnElement="Task_EvaluateRisk">
+        <dc:Bounds x="670" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RiskLevel_di" bpmnElement="Gateway_RiskLevel" isMarkerVisible="true">
+        <dc:Bounds x="815" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_LoanRejected_di" bpmnElement="End_LoanRejected">
+        <dc:Bounds x="822" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RiskAssessed_di" bpmnElement="End_RiskAssessed">
+        <dc:Bounds x="902" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_LoanRejected_di" bpmnElement="Event_LoanRejected">
+        <dc:Bounds x="582" y="422" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ReviewNeeded_di" bpmnElement="Gateway_ReviewNeeded" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviewLoan_di" bpmnElement="Task_ReviewLoan">
+        <dc:Bounds x="1120" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ReviewTimeout_di" bpmnElement="Event_ReviewTimeout">
+        <dc:Bounds x="1152" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_ReviewExpired_di" bpmnElement="End_ReviewExpired">
+        <dc:Bounds x="1252" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MergeToDocuments_di" bpmnElement="Gateway_MergeToDocuments" isMarkerVisible="true">
+        <dc:Bounds x="1285" y="275" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_DocumentsReceived_di" bpmnElement="Event_DocumentsReceived">
+        <dc:Bounds x="1382" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyApproved_di" bpmnElement="Task_NotifyApproved">
+        <dc:Bounds x="1470" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_LoanApproved_di" bpmnElement="End_LoanApproved">
+        <dc:Bounds x="1632" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyDeclined_di" bpmnElement="Task_NotifyDeclined">
+        <dc:Bounds x="1240" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_LoanDeclined_di" bpmnElement="End_LoanDeclined">
+        <dc:Bounds x="1392" y="542" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_ToCreditScore_di" bpmnElement="Flow_ToCreditScore">
+        <di:waypoint x="316" y="300" />
+        <di:waypoint x="370" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToFraudCheck_di" bpmnElement="Flow_ToFraudCheck">
+        <di:waypoint x="470" y="300" />
+        <di:waypoint x="520" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEvaluateRisk_di" bpmnElement="Flow_ToEvaluateRisk">
+        <di:waypoint x="620" y="300" />
+        <di:waypoint x="670" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToRiskLevel_di" bpmnElement="Flow_ToRiskLevel">
+        <di:waypoint x="770" y="300" />
+        <di:waypoint x="815" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_HighRisk_di" bpmnElement="Flow_HighRisk">
+        <di:waypoint x="840" y="275" />
+        <di:waypoint x="840" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RiskAcceptable_di" bpmnElement="Flow_RiskAcceptable">
+        <di:waypoint x="865" y="300" />
+        <di:waypoint x="902" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToRiskAssessment_di" bpmnElement="Flow_ToRiskAssessment">
+        <di:waypoint x="188" y="300" />
+        <di:waypoint x="240" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToReviewNeeded_di" bpmnElement="Flow_ToReviewNeeded">
+        <di:waypoint x="960" y="300" />
+        <di:waypoint x="1015" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RejectedToNotify_di" bpmnElement="Flow_RejectedToNotify">
+        <di:waypoint x="600" y="458" />
+        <di:waypoint x="600" y="640" />
+        <di:waypoint x="1290" y="640" />
+        <di:waypoint x="1290" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NeedsReview_di" bpmnElement="Flow_NeedsReview">
+        <di:waypoint x="1065" y="300" />
+        <di:waypoint x="1120" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_LowRisk_di" bpmnElement="Flow_LowRisk">
+        <di:waypoint x="1040" y="275" />
+        <di:waypoint x="1040" y="100" />
+        <di:waypoint x="1310" y="100" />
+        <di:waypoint x="1310" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReviewApproved_di" bpmnElement="Flow_ReviewApproved">
+        <di:waypoint x="1220" y="300" />
+        <di:waypoint x="1285" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ReviewDeclined_di" bpmnElement="Flow_ReviewDeclined">
+        <di:waypoint x="1170" y="340" />
+        <di:waypoint x="1170" y="560" />
+        <di:waypoint x="1240" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToReviewExpired_di" bpmnElement="Flow_ToReviewExpired">
+        <di:waypoint x="1170" y="242" />
+        <di:waypoint x="1170" y="170" />
+        <di:waypoint x="1252" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToDocumentsReceived_di" bpmnElement="Flow_ToDocumentsReceived">
+        <di:waypoint x="1335" y="300" />
+        <di:waypoint x="1382" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToNotifyApproved_di" bpmnElement="Flow_ToNotifyApproved">
+        <di:waypoint x="1418" y="300" />
+        <di:waypoint x="1470" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToLoanApproved_di" bpmnElement="Flow_ToLoanApproved">
+        <di:waypoint x="1570" y="300" />
+        <di:waypoint x="1632" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToLoanDeclined_di" bpmnElement="Flow_ToLoanDeclined">
+        <di:waypoint x="1340" y="560" />
+        <di:waypoint x="1392" y="560" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

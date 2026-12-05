@@ -1,0 +1,335 @@
+# Semgrep rules for Camunda job workers / Spring code. One rule per pattern-detectable rule ID;
+# metadata.rule-ref maps results onto the skill's rule catalogue (merge_report.py reads it).
+# Tested against tests/fixtures/{vulnerable,safe} (see tests/test_semgrep.py; skipped when semgrep is absent).
+rules:
+  # ---------------------------------------------------------------- taint: variables / request data -> sinks
+  - id: camunda-taint-sql
+    mode: taint
+    languages: [java]
+    severity: ERROR
+    message: "JW-01: process/request data reaches a SQL string. Use bind parameters."
+    metadata: {cwe: "CWE-89", rule-ref: JW-01}
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable(...) $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestBody $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @PathVariable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestParam $T $X, ...) { ... }
+          - pattern: $X
+      - pattern: $J.getVariable(...)
+      - pattern: $J.getVariablesAsMap()
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.query($SQL, ...)
+              - pattern: $DB.queryForList($SQL, ...)
+              - pattern: $DB.queryForObject($SQL, ...)
+              - pattern: $DB.queryForMap($SQL, ...)
+              - pattern: $DB.update($SQL, ...)
+              - pattern: $DB.execute($SQL, ...)
+              - pattern: $DB.executeQuery($SQL, ...)
+              - pattern: $DB.createNativeQuery($SQL, ...)
+              - pattern: $DB.createQuery($SQL, ...)
+          - focus-metavariable: $SQL
+
+  - id: camunda-taint-command
+    mode: taint
+    languages: [java]
+    severity: ERROR
+    message: "JW-02: process/request data reaches an OS command."
+    metadata: {cwe: "CWE-78", rule-ref: JW-02}
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable(...) $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestBody $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @PathVariable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestParam $T $X, ...) { ... }
+          - pattern: $X
+      - pattern: $J.getVariable(...)
+      - pattern: $J.getVariablesAsMap()
+    pattern-sinks:
+      - pattern: Runtime.getRuntime().exec(...)
+      - patterns:
+          - pattern: new ProcessBuilder("$SH", "-c", ...)
+          - metavariable-regex: {metavariable: $SH, regex: "^(sh|bash|/bin/sh|zsh)$"}
+
+  - id: camunda-taint-ssrf
+    mode: taint
+    languages: [java]
+    severity: ERROR
+    message: "JW-05: process/request data used as an outbound URL. Allow-list hosts."
+    metadata: {cwe: "CWE-918", rule-ref: JW-05}
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable(...) $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestBody $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @PathVariable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestParam $T $X, ...) { ... }
+          - pattern: $X
+      - pattern: $J.getVariable(...)
+      - pattern: $J.getVariablesAsMap()
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $R.getForObject($U, ...)
+              - pattern: $R.getForEntity($U, ...)
+              - pattern: $R.postForObject($U, ...)
+              - pattern: $R.exchange($U, ...)
+              - pattern: new URL($U)
+              - pattern: URI.create($U)
+          - focus-metavariable: $U
+
+  - id: camunda-taint-path
+    mode: taint
+    languages: [java]
+    severity: ERROR
+    message: "JW-12: process/request data used in a file path. Normalize and check the base directory."
+    metadata: {cwe: "CWE-22", rule-ref: JW-12}
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @Variable(...) $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestBody $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @PathVariable $T $X, ...) { ... }
+          - pattern: $X
+      - patterns:
+          - pattern-inside: |
+              $RET $M(..., @RequestParam $T $X, ...) { ... }
+          - pattern: $X
+      - pattern: $J.getVariable(...)
+      - pattern: $J.getVariablesAsMap()
+    pattern-sanitizers:
+      - pattern: $P.normalize()
+    pattern-sinks:
+      - pattern: new File(...)
+      - pattern: Paths.get(...)
+      - pattern: Path.of(...)
+
+  # ---------------------------------------------------------------- patterns (from report §10.7, extended)
+  - id: camunda-worker-spel-nonliteral
+    languages: [java]
+    severity: ERROR
+    message: "JW-03: expression text is not a literal. Never evaluate text from variables."
+    metadata: {cwe: "CWE-917", rule-ref: JW-03}
+    patterns:
+      - pattern: $P.parseExpression($ARG)
+      - pattern-not: $P.parseExpression("...")
+
+  - id: camunda-worker-script-eval
+    languages: [java]
+    severity: ERROR
+    message: "JW-03: script engine evaluates non-literal text."
+    metadata: {cwe: "CWE-94", rule-ref: JW-03}
+    patterns:
+      - pattern-either:
+          - pattern: (javax.script.ScriptEngine $E).eval($X, ...)
+          - pattern: (ScriptEngine $E).eval($X, ...)
+          - pattern: new GroovyShell(...).evaluate($X, ...)
+          - pattern: Ognl.getValue($X, ...)
+          - pattern: MVEL.eval($X, ...)
+      - pattern-not: $E.eval("...", ...)
+
+  - id: camunda-worker-runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: "JW-02: OS command with a non-literal argument. Avoid shells; validate input."
+    metadata: {cwe: "CWE-78", rule-ref: JW-02}
+    patterns:
+      - pattern-either:
+          - pattern: Runtime.getRuntime().exec($CMD)
+          - pattern: Runtime.getRuntime().exec($CMD, ...)
+      - pattern-not: Runtime.getRuntime().exec("...")
+
+  - id: camunda-worker-sql-concat
+    languages: [java]
+    severity: ERROR
+    message: "JW-01: SQL built by concatenation. Use bind parameters."
+    metadata: {cwe: "CWE-89", rule-ref: JW-01}
+    pattern-either:
+      - pattern: $J.queryForList("..." + $B, ...)
+      - pattern: $J.query("..." + $B, ...)
+      - pattern: $J.update("..." + $B, ...)
+      - pattern: $J.execute("..." + $B)
+      - patterns:
+          - pattern: String $S = "$Q" + $X + ...;
+          - metavariable-regex: {metavariable: $Q, regex: "(?i).*\\b(select|insert|update|delete)\\b.*"}
+
+  - id: camunda-worker-java-deserialization
+    languages: [java]
+    severity: ERROR
+    message: "JW-04: unsafe deserialization. Use JSON DTOs, SafeConstructor or an ObjectInputFilter allow-list."
+    metadata: {cwe: "CWE-502", rule-ref: JW-04}
+    pattern-either:
+      - pattern: new ObjectInputStream(...)
+      - pattern: new XMLDecoder(...)
+      - pattern: (com.fasterxml.jackson.databind.ObjectMapper $M).activateDefaultTyping(...)
+      - pattern: $M.enableDefaultTyping(...)
+      - pattern: new Yaml()
+
+  - id: camunda-worker-fetch-all-variables
+    languages: [java]
+    severity: WARNING
+    message: "JW-08: fetchAllVariables = true. List only the variables the worker needs."
+    metadata: {cwe: "CWE-213", rule-ref: JW-08}
+    pattern: "@JobWorker(..., fetchAllVariables = true, ...)"
+
+  - id: camunda-worker-no-timeout-client
+    languages: [java]
+    severity: WARNING
+    message: "JW-09: HTTP client created without timeouts."
+    metadata: {cwe: "CWE-400", rule-ref: JW-09}
+    pattern-either:
+      - pattern: new RestTemplate()
+      - pattern: HttpClient.newHttpClient()
+
+  - id: camunda-worker-exception-text-to-incident
+    languages: [java]
+    severity: WARNING
+    message: "JW-10: exception text sent to incidents. Use a fixed message plus a correlation id."
+    metadata: {cwe: "CWE-209", rule-ref: JW-10}
+    pattern-either:
+      - pattern: $C.errorMessage($E.toString())
+      - pattern: $C.errorMessage($E.getMessage())
+
+  - id: camunda-worker-plaintext-zeebe
+    languages: [java]
+    severity: ERROR
+    message: "JW-11: plaintext connection to Zeebe. Allow only in a dev profile."
+    metadata: {cwe: "CWE-319", rule-ref: JW-11}
+    pattern: $B.usePlaintext()
+
+  - id: camunda-worker-trust-all-hostnames
+    languages: [java]
+    severity: ERROR
+    message: "JW-11: hostname verification disabled."
+    metadata: {cwe: "CWE-295", rule-ref: JW-11}
+    pattern-either:
+      - pattern: HttpsURLConnection.setDefaultHostnameVerifier((String $H, $S) -> true)
+      - pattern: HttpsURLConnection.setDefaultHostnameVerifier(($H, $S) -> true)
+      - pattern: NoopHostnameVerifier.INSTANCE
+
+  - id: camunda-worker-zip-slip
+    languages: [java]
+    severity: ERROR
+    message: "JW-12: zip entry name used as a path without a base-directory check."
+    metadata: {cwe: "CWE-22", rule-ref: JW-12}
+    patterns:
+      - pattern: Paths.get($BASE, $E.getName())
+      - pattern-not-inside: |
+          if (<... $P.startsWith(...) ...>) { ... }
+
+  - id: camunda-worker-xxe
+    languages: [java]
+    severity: ERROR
+    message: "JW-13: XML parser factory without XXE hardening in this method."
+    metadata: {cwe: "CWE-611", rule-ref: JW-13}
+    patterns:
+      - pattern-either:
+          - pattern: DocumentBuilderFactory.newInstance()
+          - pattern: SAXParserFactory.newInstance()
+          - pattern: XMLInputFactory.newInstance()
+      - pattern-not-inside: |
+          $T $M(...) { ... $F.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true); ... }
+      - pattern-not-inside: |
+          $T $M(...) { ... $F.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true); ... }
+
+  - id: camunda-worker-weak-crypto
+    languages: [java]
+    severity: WARNING
+    message: "JW-14: weak hash/cipher or ECB mode."
+    metadata: {cwe: "CWE-327", rule-ref: JW-14}
+    patterns:
+      - pattern-either:
+          - pattern: MessageDigest.getInstance("$A")
+          - pattern: Cipher.getInstance("$A")
+      - metavariable-regex: {metavariable: $A, regex: "(?i)^(MD5|SHA-?1|DES|DESede|RC4|.*/ECB/.*|AES)$"}
+
+  - id: camunda-worker-class-forname
+    languages: [java]
+    severity: ERROR
+    message: "JW-16: dynamic class loading from a non-literal. Use an allow-list map."
+    metadata: {cwe: "CWE-470", rule-ref: JW-16}
+    patterns:
+      - pattern: Class.forName($X)
+      - pattern-not: Class.forName("...")
+
+  - id: camunda-spring-cors-any-origin
+    languages: [java]
+    severity: ERROR
+    message: "JW-19: CORS open to every origin."
+    metadata: {cwe: "CWE-942", rule-ref: JW-19}
+    pattern-either:
+      - pattern: '@CrossOrigin(origins = "*")'
+      - pattern: '@CrossOrigin("*")'
+      - pattern: $R.allowedOrigins("*")
+
+  - id: camunda-api-untyped-body
+    languages: [java]
+    severity: WARNING
+    message: "EX-08: untyped request body forwarded as process data. Bind to a DTO."
+    metadata: {cwe: "CWE-915", rule-ref: EX-08}
+    pattern-either:
+      - pattern: |
+          $RET $M(..., @RequestBody Map<$K, $V> $B, ...) { ... }
+      - pattern: |
+          $RET $M(..., @RequestBody JsonNode $B, ...) { ... }
+
+  - id: camunda-stub-match-if-missing
+    languages: [java]
+    severity: WARNING
+    message: "EX-18: stub/mock implementation active when the property is missing."
+    metadata: {cwe: "CWE-1188", rule-ref: EX-18}
+    patterns:
+      - pattern: '@ConditionalOnProperty(..., matchIfMissing = true, ...)'

@@ -1,0 +1,194 @@
+{
+  "$comment": "Single source for the Camunda 8 versions the pipeline builds for. engine.js, Studio and the Camunda skills read this file. A field that could not be confirmed from Camunda's documentation is null and is shown as 'not confirmed'; never fill it from memory. 'sources' lists where each confirmed value came from (read 2026-10-22). 'agentTemplate' is the AI Agent connector template the version builds with (null below 8.8: no agentic workflow); generation v1 = legacy job-worker template (8.8, 8.9), v2 = native template (8.10), ids from .claude/skills/camunda-ai-agents/references; graph_check [9c] enforces it; its 'templateVersion' is the template file's own version (zeebe:modelerTemplateVersion). 'nodeJs' is the minimum Node.js of the TypeScript SDK and 'c8ctl' the minimum c8ctl version for the standard flow (null: the docs state none per minor; the c8ctl 4.5.0 claim for 8.10 lint rules is not in its docs). 'migration' (8.8 to 8.10 only, null elsewhere) holds the stack the Camunda 7 to 8 migration pipeline builds for; its values came from the Orkest-Migrate pack and are marked verified:false until confirmed against docs.camunda.io.",
+  "default": "8.9",
+  "pegaTargetVersions": ["8.9"],
+  "migrationFeatureSince": {
+    "executionListener": "8.6",
+    "versionBinding": "8.6",
+    "inclusiveGatewayJoin": "8.6",
+    "userTaskPriority": "8.6",
+    "taskListener": "8.8",
+    "conditionalEvent": "8.9",
+    "businessId": "8.9",
+    "processTestMigration": "8.9",
+    "processTestGa": "8.8",
+    "businessIdInheritance": "8.10",
+    "jobPriority": "8.10",
+    "nativeUserTask": "8.5",
+    "compensation": "8.5",
+    "parentVariablePropagation": "8.3",
+    "jobBasedUserTaskRemoved": "8.10"
+  },
+  "versions": [
+    {
+      "id": "8.6",
+      "status": "unmaintained",
+      "starter": { "groupId": "io.camunda", "artifactId": "spring-boot-starter-camunda-sdk", "version": "8.6.x" },
+      "java": "17 or later",
+      "springBoot": "3.3.x before 8.6.14, 3.4.x from 8.6.14",
+      "nodeJs": null,
+      "c8ctl": null,
+      "javaClient": null,
+      "connectors": null,
+      "restApi": null,
+      "agentTemplate": null,
+      "templateEngineVersion": "8.6.0",
+      "c8runDownload": null,
+      "migration": null,
+      "notes": "Patch levels: replace x with the latest patch available.",
+      "sources": [
+        "https://unsupported.docs.camunda.io/8.6/docs/apis-tools/spring-zeebe-sdk/getting-started/",
+        "https://docs.camunda.io/docs/reference/supported-environments/ (version menu: unmaintained)"
+      ]
+    },
+    {
+      "id": "8.7",
+      "status": "unmaintained",
+      "starter": { "groupId": "io.camunda", "artifactId": "spring-boot-starter-camunda-sdk", "version": "8.7.x" },
+      "java": "17 or later",
+      "springBoot": "3.4.x bundled; 3.5.x also compatible from 8.7.17",
+      "nodeJs": null,
+      "c8ctl": null,
+      "javaClient": { "groupId": "io.camunda", "artifactId": "zeebe-client-java" },
+      "connectors": null,
+      "restApi": null,
+      "agentTemplate": null,
+      "templateEngineVersion": "8.7.0",
+      "c8runDownload": null,
+      "migration": null,
+      "notes": "The Zeebe Java client is documented as removed in 8.10.",
+      "sources": [
+        "https://unsupported.docs.camunda.io/8.7/docs/apis-tools/spring-zeebe-sdk/getting-started/",
+        "https://docs.camunda.io/docs/8.7/apis-tools/java-client/",
+        "https://docs.camunda.io/docs/reference/supported-environments/ (version menu: unmaintained)"
+      ]
+    },
+    {
+      "id": "8.8",
+      "status": "maintained",
+      "starter": { "groupId": "io.camunda", "artifactId": "camunda-spring-boot-starter", "version": "8.8.x" },
+      "java": "OpenJDK 21 or later",
+      "springBoot": "3.5.x, 4.0.x, 4.1.x (Camunda Spring Boot Starter)",
+      "nodeJs": null,
+      "c8ctl": null,
+      "javaClient": { "groupId": "io.camunda", "artifactId": "camunda-client-java" },
+      "connectors": null,
+      "restApi": "v2 (Orchestration Cluster REST API)",
+      "agentTemplate": { "generation": "v1", "templateId": "io.camunda.connectors.agenticai.aiagent.jobworker.v1", "jobType": "io.camunda.agenticai:aiagent-job-worker", "taskTemplateId": "io.camunda.connectors.agenticai.aiagent.v1", "templateVersion": 5 },
+      "templateEngineVersion": "8.8.0",
+      "c8runDownload": null,
+      "migration": {
+        "springBoot": null,
+        "java": null,
+        "starterVersion": null,
+        "processTestVersion": null,
+        "diagramConverter": "0.2.9",
+        "httpclient5": null,
+        "httpcore5": null,
+        "c8ctl": null,
+        "verified": false,
+        "evidence": "Diagram Converter 0.2.9: the official version-compatibility table (camunda-docs, migration-tooling/version-compatibility, read 2026-11-10) lists tooling 0.2.x for Camunda 8.8 and 0.3.x for 8.9; this row previously said 0.3.10 (pack, unconfirmed). App stack and CPT: use the 8.9 row and record an INFO finding."
+      },
+      "notes": "The starter replaced the Spring Zeebe SDK in 8.8. Starter 8.8.9 with Spring Boot 3.3.5 and Java 21 is the combination proven in this repository (built and run against Camunda 8 Run 8.9.19); that is a local result, not a documented requirement (Spring Boot 3.3.5 is outside the 3.5.x to 4.1.x the 8.8 docs list for the starter). `java` is the JDK that satisfies every component: the Orchestration Cluster and Connectors need OpenJDK 21+ (the Spring Boot starter itself needs 17+). `agentTemplate.templateVersion` is the v1 template file version for 8.8.",
+      "sources": [
+        "https://docs.camunda.io/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
+        "https://docs.camunda.io/docs/apis-tools/java-client/getting-started/ (the Camunda Java Client replaces the Zeebe Java Client as of 8.8)",
+        "https://docs.camunda.io/docs/apis-tools/orchestration-cluster-api-rest/orchestration-cluster-api-rest-overview/ (example POST /v2/user-tasks/search in 8.8.0)",
+        "https://docs.camunda.io/docs/8.8/reference/supported-environments/ (java: Component requirements; springBoot: Clients)",
+        "https://github.com/camunda/connectors/tree/main/connectors/agentic-ai/connector-aiagent/element-templates (versioned/ files -5: Camunda 8.8, template version 5)"
+      ]
+    },
+    {
+      "id": "8.9",
+      "status": "maintained",
+      "starter": { "groupId": "io.camunda", "artifactId": "camunda-spring-boot-starter", "version": "8.9.x" },
+      "java": "OpenJDK 21 to 25",
+      "springBoot": "3.5.x, 4.0.x, 4.1.x (Camunda Spring Boot Starter)",
+      "nodeJs": "20 or later (TypeScript SDK @camunda8/orchestration-cluster-api)",
+      "c8ctl": null,
+      "javaClient": { "groupId": "io.camunda", "artifactId": "camunda-client-java" },
+      "connectors": "Connector runtime 8.9.x (bundle 8.9.10 seen in the Camunda 8 Run 8.9.19 install on this computer)",
+      "restApi": "v2 (Orchestration Cluster REST API)",
+      "agentTemplate": { "generation": "v1", "templateId": "io.camunda.connectors.agenticai.aiagent.jobworker.v1", "jobType": "io.camunda.agenticai:aiagent-job-worker", "taskTemplateId": "io.camunda.connectors.agenticai.aiagent.v1", "templateVersion": 7 },
+      "templateEngineVersion": "8.9.0",
+      "c8runDownload": null,
+      "migration": {
+        "springBoot": "4.0.8",
+        "java": "21",
+        "starterVersion": "8.9.25",
+        "processTestVersion": "8.9.25",
+        "diagramConverter": "0.3.10",
+        "httpclient5": "5.6.5",
+        "httpcore5": "5.4.4",
+        "c8ctl": "4.6.0",
+        "verified": false,
+        "evidence": "Versions the Orkest-Migrate pack built and ran one sample (loan origination) against: Orkest-Migrate pack docs/migration-architecture.md section 1 and .claude/standards/migration-implementation.md section 1 (imported 2026-10-23). UNVERIFIED against docs.camunda.io; the httpclient5/httpcore5 pins were found at run time (Spring Boot 4.0.8 manages older ones that the client rejects)."
+      },
+      "notes": "Camunda 8 Run 8.9.19 is installed on the development computer. The starter version does not have to equal the cluster patch version. The REST API row is inferred: v2 is confirmed for 8.8.0 and for the current docs (8.10). `java` is the JDK that satisfies every component: the Orchestration Cluster and Connectors need OpenJDK 21 to 25 (the Spring Boot starter itself needs 17+). `nodeJs` is the TypeScript SDK requirement (the 8.9 SDK page states Node 20+; Node 18 needs a global File polyfill). `agentTemplate.templateVersion` is the v1 template file version for 8.9.",
+      "sources": [
+        "https://docs.camunda.io/docs/apis-tools/camunda-spring-boot-starter/getting-started/ (Maven example uses 8.9.x)",
+        "https://docs.camunda.io/docs/apis-tools/java-client/getting-started/",
+        "local Camunda 8 Run install (folder camunda-zeebe-8.9.19, connector-runtime-bundle-8.9.10)",
+        "https://docs.camunda.io/docs/8.9/reference/supported-environments/ (java: Component requirements; springBoot: Clients)",
+        "https://docs.camunda.io/docs/8.9/apis-tools/typescript/api-reference/ (nodeJs: Node 20+)",
+        "https://github.com/camunda/connectors/tree/main/connectors/agentic-ai/connector-aiagent/element-templates (versioned/ files -7: Camunda 8.9, template version 7)"
+      ]
+    },
+    {
+      "id": "8.10",
+      "status": "current",
+      "starter": { "groupId": "io.camunda", "artifactId": "camunda-spring-boot-starter", "version": "8.10.x" },
+      "java": "OpenJDK 21 to 25",
+      "springBoot": "4.1.x by default; camunda-spring-boot-3-starter keeps Spring Boot 3.5.x",
+      "nodeJs": null,
+      "c8ctl": null,
+      "javaClient": { "groupId": "io.camunda", "artifactId": "camunda-client-java" },
+      "connectors": null,
+      "restApi": "v2 (Orchestration Cluster REST API)",
+      "agentTemplate": { "generation": "v2", "templateId": "io.camunda.connectors.agenticai.ai-agent-subprocess.v2", "jobType": "io.camunda.agenticai:aiagent:subprocess:2", "taskTemplateId": "io.camunda.connectors.agenticai.ai-agent-task.v2", "templateVersion": 1 },
+      "templateEngineVersion": "8.10.0",
+      "c8runDownload": null,
+      "migration": {
+        "springBoot": null,
+        "java": null,
+        "starterVersion": null,
+        "processTestVersion": null,
+        "diagramConverter": "8.10.0",
+        "httpclient5": null,
+        "httpcore5": null,
+        "c8ctl": null,
+        "verified": false,
+        "evidence": "Diagram Converter 8.10.0 is the release matched to 8.10 per Orkest-Migrate pack docs/migration-architecture.md section 1 and .claude/standards/migration-implementation.md section 1 (imported 2026-10-23). Not confirmed against docs.camunda.io. App stack and CPT: use the 8.9 row and record an INFO finding."
+      },
+      "notes": "From 8.10 the default starter is bundled with Spring Boot 4.1.x; camunda-spring-boot-3-starter (io.camunda) is the Spring Boot 3.5.x option. The legacy Operate and Tasklist APIs deprecated in 8.8 are removed in 8.10. `java` (OpenJDK 21 to 25) is the Orchestration Cluster and Connectors requirement, and also what C8 Run needs; the Spring Boot starter itself needs OpenJDK 17+ and the Connector SDK 17+. `nodeJs` is null: the 8.10 TypeScript SDK pages state no Node.js version; the 8.10 c8ctl getting-started page requires Node.js >= 22.18.0 (c8ctl only). `agentTemplate.templateVersion` 1 is the v2 sub-process template; the deprecated v1 template for 8.10 is version 13.",
+      "sources": [
+        "https://docs.camunda.io/docs/reference/supported-environments/",
+        "https://docs.camunda.io/docs/apis-tools/camunda-spring-boot-starter/getting-started/",
+        "https://docs.camunda.io/docs/reference/announcements-release-notes/8100/8100-announcements/",
+        "https://docs.camunda.io/docs/apis-tools/c8ctl/getting-started/ (c8ctl needs Node.js >= 22.18.0)",
+        "https://github.com/camunda/connectors/tree/main/connectors/agentic-ai/connector-aiagent/element-templates (agenticai-ai-agent-subprocess.v2.json: template version 1; deprecated v1 job-worker template: version 13)"
+      ]
+    }
+  ],
+  "camunda7": {
+    "$comment": "Camunda 7 (Community, Spring Boot embedded engine) versions the camunda7 and pega-camunda7 engines build for. Read by .claude/skills/orkest-core/scripts/generation-state/engine.js only; every consumer of the Camunda 8 table reads its top-level 'versions' and is unaffected. Verified 2026-11-15 against docs.camunda.org: Spring Boot Version Compatibility (row '7.24.0 - 7.24.2' pairs with Spring Boot 3.5.x; 7.24.3 to 7.24.16 also 4.0.x and 4.1.x via separate artifacts; 7.24.17+ only 4.0.x and 4.1.x), Supported Environments for 7.24 (Java 17 / 21 / 25) and 'Update from 7.23 to 7.24' (Spring Boot starter moves to Spring Boot 3.5; database schema update; cron expressions without the year field; legacyJobRetryBehaviorEnabled defaults to false). Spring Boot 3.5.5 is the version the 7.24.0 build itself declares (camunda-parent-7.24.0.pom, version.spring-boot). 7.24.0 is the only Community artifact on Maven Central: its starter pom states it is 'the last community edition release published on Maven Central'; later 7.24.x patches are Enterprise-only. Camunda 7.23 reached end of maintenance on 13 October 2026, so it is no longer a row (an existing project whose state records 7.23.0 still loads: engine.js does not check the recorded version against this table). Not verified: whether the Spring Boot 3.5.x patches after 3.5.5 are certified with 7.24.0 (the page says only '3.5.x'). Details and dates: docs/camunda7-upgrade-path.md.",
+    "default": "7.24.0",
+    "versions": [
+      {
+        "id": "7.24.0",
+        "starter": { "groupId": "org.camunda.bpm.springboot", "artifactId": "camunda-bpm-spring-boot-starter", "version": "7.24.0" },
+        "springBoot": "3.5.5",
+        "java": "21",
+        "templateEngineVersion": "7.24.0"
+      }
+    ]
+  },
+  "kogito": {
+    "$comment": "Single source for the Kogito (Apache KIE) pins, moved here from .claude/standards/kogito-implementation.md (verified 2026-10-19 there). Move kogito, quarkus and springBoot together: each Kogito release targets one Quarkus and one Spring Boot version. `java` is the compiler release (maven.compiler.release); it runs on 21. text parity is checked by .claude/skills/orkest-core/scripts/tests/test_version_text_parity.py. The Camunda 7 row field `templateEngineVersion` is what the Camunda 7 Modeler writes as executionPlatformVersion (the row id).",
+    "kogito": "10.2.0",
+    "quarkus": "3.27.2",
+    "springBoot": "3.5.10",
+    "java": "17",
+    "maven": "3.9.6"
+  }
+}

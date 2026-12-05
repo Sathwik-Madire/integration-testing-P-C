@@ -1,0 +1,9 @@
+[shell_environment_policy]
+inherit = "core"
+
+[shell_environment_policy.set]
+CLAUDE_CODE_SUBAGENT_MODEL = "haiku"
+
+# No MCP server is switched on by default (audit AGNT-05). The Camunda documentation server is run by a third party; to use it, add it yourself:
+#   codex mcp add camunda-docs --url https://camunda-docs.mcp.kapa.ai
+# Without it the camunda-docs skill uses scripts/docs-search.sh.

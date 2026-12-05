@@ -1,0 +1,9 @@
+# Never commit certificates, keys or the local settings file.
+tls/
+ca-private/
+.env
+*.key
+*.pem
+*.srl
+*.csr
+*.snap

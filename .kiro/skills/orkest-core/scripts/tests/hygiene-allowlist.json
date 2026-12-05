@@ -1,0 +1,123 @@
+{
+  "$comment": "Known, reviewed exceptions to test_repo_hygiene.py. Sections: build-output, databases, credentials. 'path' is an fnmatch pattern over the git path (for credentials optionally '<path>:<pattern label>'). Every entry needs a reason; a real secret is never allow-listed, it is removed and rotated.",
+  "build-output": [],
+  "databases": [],
+  "credentials": [
+    {
+      "path": "*/skills/camunda-ai-agents/references/ai-agent-8-10.md",
+      "reason": "documentation command: apiKey is the placeholder '=camunda.secrets.ANTHROPIC_API_KEY', a reference to a Camunda secret, not a value"
+    },
+    {
+      "path": "*/skills/camunda-docs/scripts/docs-search.sh",
+      "reason": "the Algolia DocSearch search-only key that docs.camunda.io ships in its public browser bundle (read-only, one index); the script header documents this"
+    },
+    {
+      "path": "apps/studio/server/test/claude-stream.test.ts",
+      "reason": "test fixture: made-up marker string proving reasoning text never reaches the browser"
+    },
+    {
+      "path": "apps/studio/server/test/runner.test.ts",
+      "reason": "test fixture: made-up marker string proving reasoning text never reaches the browser"
+    },
+    {
+      "path": "apps/studio/server/test/models.test.ts",
+      "reason": "test fixture: made-up key proving Studio refuses to store a pasted API key"
+    },
+    {
+      "path": "apps/studio/server/test/settings-api.test.ts",
+      "reason": "test fixture: made-up key proving Settings never keeps an API key"
+    },
+    {
+      "path": "apps/studio/web/src/components/AuthGate.test.tsx",
+      "reason": "test fixture: made-up value proving the sign-in page keeps the hand-over secret only in the page's storage and shows it nowhere"
+    },
+    {
+      "path": "apps/studio/web/src/state/store.test.tsx",
+      "reason": "test fixture: made-up key-shaped string proving the browser store drops secrets"
+    },
+    {
+      "path": ".claude/skills/camunda-bpmn/scripts/lint/bpmnlint-plugin-orkest/test/agent-generations.test.js",
+      "reason": "test fixture: '=camunda.secrets.K' placeholder, a secret reference"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/generation-state/engine.test.js",
+      "reason": "test fixture: made-up key-shaped value proving init refuses a key where a secret NAME belongs"
+    },
+    {
+      "path": ".claude/skills/camunda-security-review/scripts/security_probe/studio_probe.mts",
+      "reason": "probe fixture: made-up value 'NOT-A-KEY' used to check nothing leaks"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/tests/test_document_guard.py",
+      "reason": "test fixture: a made-up AWS-style access key id (the alphabet in order) proving the guard refuses key-like content"
+    },
+    {
+      "path": ".claude/skills/temporal-e2e-pipeline/scripts/tests/test_temporal_check9b_llm_fallback.py",
+      "reason": "test fixture: a key-shaped string made of the alphabet and digits in order, proving the Temporal check flags a key value written into the source"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/tests/test_llm_fallback_bindings.py",
+      "reason": "test fixture: made-up keys proving they are never copied into bindings"
+    },
+    {
+      "path": ".claude/skills/migrate-pipeline/scripts/tests/test_secrets_plan.py",
+      "reason": "test fixture: a PRIVATE KEY header with no key body, proving the secrets plan detects it"
+    },
+    {
+      "path": "services/pega-to-camunda/tests/test_p2c_envfile_injection.py",
+      "reason": "test fixture: made-up marker value proving set_env_value never echoes a value and cannot be made to write a second line"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/tests/test_repo_hygiene.py",
+      "reason": "this file holds the detection patterns themselves"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/guard_rules.json",
+      "reason": "the replacement examples of the secret rules: AWS's own documented example key and made-up values that all carry the word EXAMPLE, which the checker skips; none is a credential"
+    },
+    {
+      "path": ".claude/skills/orkest-core/scripts/tests/test_secret_redaction.py",
+      "reason": "test fixture: made-up secrets built from pieces, and the documented example values the redaction writes in their place"
+    },
+    {
+      "path": "apps/studio/server/test/secret-uploads.test.ts",
+      "reason": "test fixture: a made-up AWS-style key (the alphabet in order) and the documented example value that replaces it"
+    },
+    {
+      "path": "apps/studio/server/test/secret-redaction.real.test.ts",
+      "reason": "test fixture: a made-up AWS-style key built from pieces and the documented example value that replaces it"
+    },
+    {
+      "path": "apps/studio/server/test/routes-pega.test.ts",
+      "reason": "test fixture: the documented example key that replaces a secret in uploaded documentation"
+    },
+    {
+      "path": "apps/studio/web/src/components/SecretChanges.test.tsx",
+      "reason": "test fixture: the documented example key shown as what a secret becomes"
+    },
+    {
+      "path": "apps/studio/web/src/components/PegaPage.test.tsx",
+      "reason": "test fixture: the documented example key shown as what a secret in an export becomes"
+    },
+    {
+      "path": "apps/studio/server/test/people-harness.ts",
+      "reason": "test fixture: a made-up password sent to a fake identity provider to prove the set-password route; no real account uses it"
+    },
+    {
+      "path": "apps/studio/server/test/people-password.test.ts",
+      "reason": "test fixture: the same made-up password, used to check the password rules against a fake realm"
+    },
+    {
+      "path": "deploy/openbao/provision-skills-key.sh",
+      "reason": "SECRET is the NAME of a store path (orkest-ai/desktop-skills), not a secret value; the key itself is read from openssl and piped in"
+    },
+    {
+      "path": ".claude/skills/pega-connector-to-camunda8/scripts/c8-connector-index.json:credential assigned a literal",
+      "reason": "upstream Camunda EasyPost connector template default sets authentication.password to placeholder literal 'SPEC_PASSWORD_EMPTY_PATTERN', not a credential"
+    },
+    {
+      "path": "*/skills/pega-connector-to-camunda8/scripts/c8_9-connector-index.json",
+      "reason": "generated index of the Camunda 8.9 connector templates: the value is the template's own placeholder name SPEC_PASSWORD_EMPTY_PATTERN, not a secret."
+    }
+  ]
+}

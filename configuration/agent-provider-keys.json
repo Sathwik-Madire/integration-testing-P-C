@@ -1,0 +1,15 @@
+{
+  "_comment": "Which coding agents take a provider key from Studio, and for each provider the NAME the key is saved under in the secret store (store, the names of .claude/skills/orkest-core/scripts/llm-providers.json) and the NAME of the variable that agent's CLI reads (env). A run gets exactly one of them, for that run only. Agents not listed here sign in with their own login in their own home folder and get no key. Names only: never put a key in this file. optionalForModel: a model id matching this expression runs without a key.",
+  "agents": {
+    "opencode": {
+      "providers": {
+        "openai": { "store": "OPENAI_API_KEY", "env": "OPENAI_API_KEY" },
+        "anthropic": { "store": "ANTHROPIC_API_KEY", "env": "ANTHROPIC_API_KEY" },
+        "google": { "store": "GEMINI_API_KEY", "env": "GOOGLE_GENERATIVE_AI_API_KEY" },
+        "groq": { "store": "GROQ_API_KEY", "env": "GROQ_API_KEY" },
+        "openrouter": { "store": "OPENROUTER_API_KEY", "env": "OPENROUTER_API_KEY" },
+        "opencode": { "store": "OPENCODE_ZEN_API_KEY", "env": "OPENCODE_API_KEY", "optionalForModel": "-free$" }
+      }
+    }
+  }
+}

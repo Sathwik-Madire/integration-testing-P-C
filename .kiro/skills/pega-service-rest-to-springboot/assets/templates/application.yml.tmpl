@@ -1,0 +1,17 @@
+# Camunda 8.9 Self-Managed (c8run) without authentication by default; use method basic or oidc for a secured cluster
+camunda:
+  client:
+    mode: self-managed
+    rest-address: ${CAMUNDA_REST_ADDRESS:http://localhost:8080}
+    grpc-address: ${CAMUNDA_GRPC_ADDRESS:http://localhost:26500}
+    auth:
+      method: none
+server:
+  port: ${PORT:8081}
+pega:
+  compat:
+    # first part of every migrated URL: keep /prweb/api so consumers need no change, or change it behind a gateway
+    base-path: /prweb/api
+  camunda:
+    request-timeout: PT30S
+@@SECURITY_YML@@

@@ -1,0 +1,25 @@
+{
+  "id": "23",
+  "label": "Pega Infinity '23",
+  "releases": [
+    "23.1",
+    "23.2"
+  ],
+  "differences": [
+    {
+      "text": "Constellation and Traditional UI case types can be mixed in one application, in either direction; Constellation is the recommended architecture for new applications.",
+      "source": "https://support.pega.com/discussion/clsa-community-integrating-constellation-your-existing-apps-using-infinity-23-october",
+      "read": "2026-11-24"
+    }
+  ],
+  "notes": "No change to the product-rule export format is documented publicly. Behaviour on a real 23.x export is recorded in evidence/pega-23.json.",
+  "internalVersions": [
+    {
+      "major": 8,
+      "minor": 23,
+      "text": "Pega's own release stamps (for example pySavedInPegaVersion) write this line as 8.23.<build>; a forum reply states the year-prefixed names, it is not official documentation.",
+      "source": "https://forums.pega.com/t/23-or-24-is-the-major-version-of-pega-infinity-cdh/7019",
+      "read": "2026-11-24"
+    }
+  ]
+}

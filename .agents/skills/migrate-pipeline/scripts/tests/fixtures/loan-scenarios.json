@@ -1,0 +1,125 @@
+[
+  {
+    "scenarioId": "blocked-domain",
+    "_comment": "baselineIgnoreValue creditCheckedAt: a wall-clock timestamp set at execution time, so C7 and C8 values can never be equal, but the variable must still exist at process scope on both sides (it is set before the BpmnError in the low-score path, so the catching boundary needs it mapped: fix_models.py map-error-variables). All other variables are compared. reviewedBy is deliberately NOT ignored (C7 listener sets it to the task assignee = null).",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "Ken Thompson",
+      "applicantEmail": "ken@mailinator.com",
+      "loanAmount": 8000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-blocked"
+    },
+    "steps": [],
+    "baselineIgnoreValue": [
+      "creditCheckedAt"
+    ]
+  },
+  {
+    "scenarioId": "low-score",
+    "_comment": "baselineIgnoreValue creditCheckedAt: a wall-clock timestamp set at execution time, so C7 and C8 values can never be equal, but the variable must still exist at process scope on both sides (it is set before the BpmnError in the low-score path, so the catching boundary needs it mapped: fix_models.py map-error-variables). All other variables are compared. reviewedBy is deliberately NOT ignored (C7 listener sets it to the task assignee = null).",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "John Carmack",
+      "applicantEmail": "john@example.com",
+      "loanAmount": 8000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-low"
+    },
+    "steps": [],
+    "baselineIgnoreValue": [
+      "creditCheckedAt"
+    ]
+  },
+  {
+    "scenarioId": "auto-approved",
+    "_comment": "baselineIgnoreValue creditCheckedAt: a wall-clock timestamp set at execution time, so C7 and C8 values can never be equal, but the variable must still exist at process scope on both sides (it is set before the BpmnError in the low-score path, so the catching boundary needs it mapped: fix_models.py map-error-variables). All other variables are compared. reviewedBy is deliberately NOT ignored (C7 listener sets it to the task assignee = null).",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "Linus Torvalds",
+      "applicantEmail": "linus@example.com",
+      "loanAmount": 8000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-auto"
+    },
+    "steps": [
+      {
+        "action": "publish-message",
+        "messageName": "DocumentsReceived",
+        "elementId": "Event_DocumentsReceived",
+        "correlationKey": "bk-auto"
+      }
+    ],
+    "baselineIgnoreValue": [
+      "creditCheckedAt"
+    ]
+  },
+  {
+    "scenarioId": "review-approved",
+    "_comment": "baselineIgnoreValue creditCheckedAt: a wall-clock timestamp set at execution time, so C7 and C8 values can never be equal, but the variable must still exist at process scope on both sides (it is set before the BpmnError in the low-score path, so the catching boundary needs it mapped: fix_models.py map-error-variables). All other variables are compared. reviewedBy is deliberately NOT ignored: the scenario first claims the review task as demo in both engines, so the C7 ReviewCompleteListener sets reviewedBy to the task assignee (demo); the C8 worker cannot set variables from a task listener, so the completion payload carries reviewedBy=demo, modelling the caller supplying the claimed user. Completing an unassigned task (C7 yields null) remains a documented limitation.",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "Ada Lovelace",
+      "applicantEmail": "ada@example.com",
+      "loanAmount": 20000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-rev-ok"
+    },
+    "steps": [
+      {
+        "action": "claim-user-task",
+        "elementId": "Task_ReviewLoan",
+        "assignee": "demo"
+      },
+      {
+        "action": "complete-user-task",
+        "elementId": "Task_ReviewLoan",
+        "variables": {
+          "approved": true,
+          "reviewOutcome": "APPROVED",
+          "reviewedBy": "demo"
+        }
+      },
+      {
+        "action": "publish-message",
+        "messageName": "DocumentsReceived",
+        "elementId": "Event_DocumentsReceived",
+        "correlationKey": "bk-rev-ok"
+      }
+    ],
+    "baselineIgnoreValue": [
+      "creditCheckedAt"
+    ]
+  },
+  {
+    "scenarioId": "review-declined",
+    "_comment": "baselineIgnoreValue creditCheckedAt: a wall-clock timestamp set at execution time, so C7 and C8 values can never be equal, but the variable must still exist at process scope on both sides (it is set before the BpmnError in the low-score path, so the catching boundary needs it mapped: fix_models.py map-error-variables). All other variables are compared. reviewedBy is deliberately NOT ignored: the scenario first claims the review task as demo in both engines, so the C7 ReviewCompleteListener sets reviewedBy to the task assignee (demo); the C8 worker cannot set variables from a task listener, so the completion payload carries reviewedBy=demo, modelling the caller supplying the claimed user. Completing an unassigned task (C7 yields null) remains a documented limitation.",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "Ada Lovelace",
+      "applicantEmail": "ada@example.com",
+      "loanAmount": 20000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-rev-no"
+    },
+    "steps": [
+      {
+        "action": "claim-user-task",
+        "elementId": "Task_ReviewLoan",
+        "assignee": "demo"
+      },
+      {
+        "action": "complete-user-task",
+        "elementId": "Task_ReviewLoan",
+        "variables": {
+          "approved": false,
+          "reviewOutcome": "DECLINED",
+          "reviewedBy": "demo"
+        }
+      }
+    ],
+    "baselineIgnoreValue": [
+      "creditCheckedAt"
+    ]
+  }
+]

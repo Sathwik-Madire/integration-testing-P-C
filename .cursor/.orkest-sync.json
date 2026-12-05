@@ -1,0 +1,7 @@
+{
+  "tool": "orkest-agent-sync",
+  "agent": "cursor",
+  "files": [
+    ".cursor/cli.json"
+  ]
+}

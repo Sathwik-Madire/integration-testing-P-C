@@ -1,0 +1,19 @@
+{
+  "id": "24",
+  "label": "Pega Infinity '24",
+  "releases": [
+    "24.1",
+    "24.2"
+  ],
+  "differences": [],
+  "notes": "No difference that affects reading an export is documented publicly (Pega's release notes are behind login). Behaviour on a real 24.x export is recorded in evidence/pega-24.json.",
+  "internalVersions": [
+    {
+      "major": 8,
+      "minor": 24,
+      "text": "Pega's own release stamps (for example pySavedInPegaVersion) write this line as 8.24.<build>; a forum reply states the year-prefixed names, it is not official documentation.",
+      "source": "https://forums.pega.com/t/23-or-24-is-the-major-version-of-pega-infinity-cdh/7019",
+      "read": "2026-11-24"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Code owners: pull requests that touch these paths need a review from the owner (turn on "Require review from Code
+# Owners" in the branch protection rule for main).
+#
+# TODO(repo admin): no verified GitHub user or team could be derived from this clone (the remote is the Truviq-systems
+# organization, git history carries only an email address). Append the owner (a real @user or @org/team, for example the
+# security reviewers) to EVERY rule below. A rule without an owner requires no review.
+
+/.github/
+/.claude/
+/apps/studio/server/src/auth/
+/.claude/skills/orkest-core/
+/services/
+/deploy/
+/configuration/
+/security-assessment/
+/.gitleaks.toml
+/.pre-commit-config.yaml
+/SECURITY.md

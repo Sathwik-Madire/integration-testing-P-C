@@ -1,0 +1,97 @@
+name: Sync catalog to Camunda Hub
+
+# Sends every template in the templates/ folder to your organization's Camunda Hub catalog.
+# It runs when something changes on the main branch, and you can also start it by hand (Actions tab, "Run workflow").
+#
+# IMPORTANT: Camunda treats what is sent as the COMPLETE wanted catalog for this source name. A template whose folder
+# is not in templates/ is taken down from the catalog. Keep every template you want published in this repository.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/**'
+      - '.github/workflows/sync-catalog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-catalog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      # The defaults are the Camunda SaaS values. Change them only with repository variables (see GUIDE.md).
+      OAUTH_URL: ${{ vars.CAMUNDA_OAUTH_URL || 'https://login.cloud.camunda.io/oauth/token' }}
+      AUDIENCE: ${{ vars.CAMUNDA_CONSOLE_OAUTH_AUDIENCE || 'api.cloud.camunda.io' }}
+      HUB_BASE_URL: ${{ vars.CAMUNDA_HUB_BASE_URL || 'https://hub.camunda.io/api/v2' }}
+      SOURCE_NAME: ${{ vars.CATALOG_SOURCE || 'github-catalog' }}
+    steps:
+      - name: Get the templates
+        uses: actions/checkout@v4
+
+      - name: Check the credentials are set
+        env:
+          CLIENT_ID: ${{ secrets.CAMUNDA_CONSOLE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CAMUNDA_CONSOLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ]; then
+            echo "::error::Add the secrets CAMUNDA_CONSOLE_CLIENT_ID and CAMUNDA_CONSOLE_CLIENT_SECRET (Settings > Secrets and variables > Actions). GUIDE.md explains how."
+            exit 1
+          fi
+
+      - name: Check every template
+        run: |
+          set -euo pipefail
+          count=0
+          for dir in templates/*/; do
+            [ -d "$dir" ] || continue
+            readme="${dir}README.md"
+            [ -f "$readme" ] || { echo "::error::$dir has no README.md"; exit 1; }
+            files=("${dir}"*.json)
+            [ "${#files[@]}" -eq 1 ] && [ -f "${files[0]}" ] || { echo "::error::$dir must hold exactly one .json template"; exit 1; }
+            jq -e '(.id | type == "string") and (.version | type == "number") and (.name | type == "string")' "${files[0]}" > /dev/null \
+              || { echo "::error::${files[0]} needs an id, a name and a numeric version"; exit 1; }
+            count=$((count + 1))
+          done
+          [ "$count" -gt 0 ] || { echo "::error::templates/ holds no template, so this would take the whole catalog down. Nothing was sent."; exit 1; }
+          echo "Found $count template(s)."
+
+      - name: Get an access token
+        env:
+          CLIENT_ID: ${{ secrets.CAMUNDA_CONSOLE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CAMUNDA_CONSOLE_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          response=$(curl --silent --show-error --fail-with-body -X POST "$OAUTH_URL" \
+            -H 'Content-Type: application/x-www-form-urlencoded' \
+            --data-urlencode 'grant_type=client_credentials' \
+            --data-urlencode "audience=$AUDIENCE" \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET") || { echo "::error::Camunda did not accept the Client ID and Client secret. Check the two secrets."; exit 1; }
+          token=$(echo "$response" | jq -r '.access_token // empty')
+          [ -n "$token" ] || { echo "::error::Camunda answered without an access token."; exit 1; }
+          echo "::add-mask::$token"
+          echo "HUB_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Send the templates to the catalog
+        run: |
+          set -euo pipefail
+          args=()
+          for dir in templates/*/; do
+            [ -d "$dir" ] || continue
+            template=$(ls "${dir}"*.json | head -n 1)
+            args+=(-F "template=@${template};type=application/json" -F "readme=@${dir}README.md;type=text/markdown")
+          done
+          status=$(curl --silent --show-error --output response.txt --write-out '%{http_code}' -X PUT "$HUB_BASE_URL/catalog/assets/ingestion" \
+            -H "Authorization: Bearer $HUB_TOKEN" "${args[@]}" -F "source=$SOURCE_NAME")
+          if [ "$status" != "204" ]; then
+            echo "::error::Camunda Hub answered $status. 400 usually means a changed template kept its old version or a README lacks its front matter; 401 or 403 means the client may not create and update catalog assets."
+            cat response.txt
+            exit 1
+          fi
+          echo "The catalog was updated."

@@ -1,0 +1,171 @@
+name: CI
+
+# Every pull request and every push to main runs the same checks a developer runs by hand
+# (CLAUDE.md "Verify the tooling", docs/HANDOFF-2026-11-29.md section 10). Nothing here deploys or
+# needs a secret: the jobs only read the repository, so the token is read-only.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Orkest-AI is a Windows-first product (paths, the WSL sandbox, the desktop app), so the jobs run on Windows.
+defaults:
+  run:
+    shell: bash
+
+# A real Studio key in the home folder switches the engine to strict mode, which tests that bypass the planning
+# interview must not see: every job points the home folder at an empty one. (Same for the broken OPENSSL_CONF some
+# computers carry; the runner has none, the empty value keeps it that way.) The per-job home is set at runtime from
+# RUNNER_TEMP because the runner context is unavailable in workflow- and job-level env blocks.
+env:
+  OPENSSL_CONF: ""
+  UV_NO_PROGRESS: "1"
+
+jobs:
+  studio:
+    name: Studio (typecheck and tests)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Isolate Studio home
+        run: echo "ORKEST_STUDIO_HOME=$RUNNER_TEMP/studio-empty" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/studio/package-lock.json
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Python environment (the document tools Studio's tests call)
+        run: |
+          uv venv --python "$(cat .python-version)" .venv
+          uv pip install --python .venv/Scripts/python.exe -r .claude/skills/orkest-core/scripts/requirements.txt
+      - name: Install Studio
+        working-directory: apps/studio
+        run: npm ci --ignore-scripts
+      - name: Typecheck
+        working-directory: apps/studio
+        run: npm run typecheck
+      - name: Tests
+        working-directory: apps/studio
+        run: npx vitest run --maxWorkers=4
+
+  tools:
+    name: Tools (engine, Python tests, agent skills)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Isolate Studio home
+        run: echo "ORKEST_STUDIO_HOME=$RUNNER_TEMP/studio-empty" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Python environment
+        run: |
+          uv venv --python "$(cat .python-version)" .venv
+          uv pip install --python .venv/Scripts/python.exe -r .claude/skills/orkest-core/scripts/requirements.txt -r .claude/skills/migrate-pipeline/scripts/requirements.txt "pytest==9.1.1"
+      # The governance, BPMN gate and Camunda 7 tests call the bpmnlint and bpmn-moddle packages and fail with BPMN_LINT_UNAVAILABLE without them.
+      - name: Node packages the Python tests call
+        run: |
+          npm ci --ignore-scripts --prefix .claude/skills/camunda-bpmn/scripts/lint
+          npm ci --ignore-scripts --prefix .claude/skills/camunda7-bpmn/scripts
+      - name: Generation-state engine
+        run: node --test .claude/skills/orkest-core/scripts/generation-state/engine.test.js
+      - name: Python scripts of the skills
+        run: .venv/Scripts/python.exe -m pytest .claude/skills -q -p no:cacheprovider
+      - name: Agent skill copies equal their source
+        run: node .claude/skills/orkest-core/scripts/agent-sync/sync.js --agent all --check
+
+  pega-service:
+    name: Pega to Camunda service
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Isolate Studio home
+        run: echo "ORKEST_STUDIO_HOME=$RUNNER_TEMP/studio-empty" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Install (own environment from its lock file)
+        working-directory: services/pega-to-camunda
+        run: uv sync --frozen
+      - name: Tests
+        working-directory: services/pega-to-camunda
+        run: .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider
+      - name: Web page of the service (tests and build)
+        working-directory: services/pega-to-camunda/frontend
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+
+  security:
+    name: Security probes and dependency audit
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Isolate Studio home
+        run: echo "ORKEST_STUDIO_HOME=$RUNNER_TEMP/studio-empty" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/studio/package-lock.json
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Environments
+        run: |
+          uv venv --python "$(cat .python-version)" .venv
+          uv pip install --python .venv/Scripts/python.exe -r .claude/skills/orkest-core/scripts/requirements.txt "pytest==9.1.1"
+          npm ci --ignore-scripts --prefix apps/studio
+      # Runs the live probes of the real Studio app and the npm and pip audits (.claude/skills/camunda-security-review/scripts/security_check.py).
+      - name: Security scorecard
+        run: .venv/Scripts/python.exe .claude/skills/camunda-security-review/scripts/security_check.py
+
+  secret-scan:
+    name: Secret scan (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      # sha256 of gitleaks_8.30.1_linux_x64.tar.gz, equal to the value in the release's gitleaks_8.30.1_checksums.txt
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The CLI is used instead of gitleaks-action, which needs a paid license for organization repositories.
+      - name: Install gitleaks (checksum verified)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan every commit
+        run: '"$RUNNER_TEMP/gitleaks" git --config .gitleaks.toml --redact --no-banner --verbose .'

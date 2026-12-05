@@ -1,0 +1,23 @@
+{
+  "name": "pega-correspondence-worker",
+  "private": true,
+  "type": "module",
+  "description": "Renders migrated Pega correspondence (React) and sends it for Camunda 7 (external task) or Camunda 8 (job worker).",
+  "scripts": {
+    "build": "node build-emails.mjs",
+    "start:c7": "node c7-worker.mjs",
+    "start:c8": "node c8-worker.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "nodemailer": "6.9.16"
+  },
+  "optionalDependencies": {
+    "camunda-external-task-client-js": "3.1.0",
+    "@camunda8/sdk": "8.7.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

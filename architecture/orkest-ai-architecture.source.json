@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "grid",
+    "cols": 7,
+    "cellW": 130,
+    "cellH": 64,
+    "gapX": 40,
+    "gapY": 84
+  },
+  "meta": {
+    "title": "Orkest-AI Architecture",
+    "output": ".archify/architecture-orkest-ai-20261201-143000/orkest-ai-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    {
+      "id": "person",
+      "type": "external",
+      "label": "Developer",
+      "sublabel": "Browser",
+      "row": 0,
+      "col": 1,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "pega",
+      "type": "backend",
+      "label": "Pega to Camunda",
+      "sublabel": "FastAPI :8765",
+      "row": 0,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Upload guard",
+      "sublabel": "OCR, redacts PII",
+      "row": 0,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "defender",
+      "type": "security",
+      "label": "Windows Security",
+      "sublabel": "Microsoft Defender",
+      "row": 0,
+      "col": 6,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Auth layer",
+      "sublabel": "Keycloak OIDC, roles",
+      "row": 1,
+      "col": 1,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "studio",
+      "type": "frontend",
+      "label": "Orkest-AI Studio",
+      "sublabel": "React 19, Express 5",
+      "row": 1,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "vault",
+      "type": "security",
+      "label": "OpenBao",
+      "sublabel": "Secrets, TLS :8200",
+      "row": 1,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "opencode",
+      "type": "external",
+      "label": "OpenCode",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 0,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "codex",
+      "type": "external",
+      "label": "Codex",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 1,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "cursor",
+      "type": "external",
+      "label": "Cursor",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 2,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "claude",
+      "type": "external",
+      "label": "Claude Code",
+      "sublabel": "verified by real runs",
+      "row": 2,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "kiro",
+      "type": "external",
+      "label": "Kiro",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 4,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "devin",
+      "type": "external",
+      "label": "Devin",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "anti",
+      "type": "external",
+      "label": "Antigravity",
+      "sublabel": "supported",
+      "row": 2,
+      "col": 6,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "distro",
+      "type": "security",
+      "label": "Coding distro",
+      "sublabel": "WSL sandbox for tests",
+      "row": 3,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "ci",
+      "type": "external",
+      "label": "CI, scanners",
+      "sublabel": "GitHub Actions",
+      "row": 4,
+      "col": 1,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "Skills pack",
+      "sublabel": "orkest-core, pipelines",
+      "row": 4,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "gates",
+      "type": "backend",
+      "label": "Approval gates",
+      "sublabel": "engine.js",
+      "row": 4,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "database",
+      "label": "Req. graph",
+      "sublabel": "req-graph JSON",
+      "row": 5,
+      "col": 1,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "engines",
+      "type": "cloud",
+      "label": "Workflow engines",
+      "sublabel": "C8, C7, Temporal, Kogito",
+      "row": 5,
+      "col": 3,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Generated app",
+      "sublabel": "Java 21, Spring Boot",
+      "row": 5,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "app data :5432",
+      "row": 6,
+      "col": 5,
+      "size": [
+        130,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Supported coding agents (Studio spawns the one you pick)",
+      "wraps": [
+        "opencode",
+        "codex",
+        "cursor",
+        "claude",
+        "kiro",
+        "devin",
+        "anti"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "p-k",
+      "from": "person",
+      "to": "keycloak",
+      "label": "signs in",
+      "variant": "security"
+    },
+    {
+      "id": "p-s",
+      "from": "person",
+      "to": "studio",
+      "label": "uses",
+      "variant": "emphasis"
+    },
+    {
+      "id": "k-s",
+      "from": "keycloak",
+      "to": "studio",
+      "label": "OIDC tokens",
+      "variant": "security"
+    },
+    {
+      "id": "s-v",
+      "from": "studio",
+      "to": "vault",
+      "label": "reads secrets",
+      "variant": "security"
+    },
+    {
+      "id": "s-pg",
+      "from": "studio",
+      "to": "pega",
+      "label": "converts Pega"
+    },
+    {
+      "id": "s-g",
+      "from": "studio",
+      "to": "guard",
+      "label": "scans uploads",
+      "variant": "security"
+    },
+    {
+      "id": "g-d",
+      "from": "guard",
+      "to": "defender",
+      "label": "malware scan",
+      "variant": "security"
+    },
+    {
+      "id": "s-cl",
+      "from": "studio",
+      "to": "claude",
+      "label": "spawns agent"
+    },
+    {
+      "id": "cl-x",
+      "from": "claude",
+      "to": "distro",
+      "label": "runs inside",
+      "variant": "security"
+    },
+    {
+      "id": "x-sk",
+      "from": "distro",
+      "to": "skills",
+      "label": "runs scripts"
+    },
+    {
+      "id": "ci-sk",
+      "from": "ci",
+      "to": "skills",
+      "label": "tests, scans",
+      "variant": "dashed"
+    },
+    {
+      "id": "sk-ga",
+      "from": "skills",
+      "to": "gates",
+      "label": "approval gates"
+    },
+    {
+      "id": "sk-gr",
+      "from": "skills",
+      "to": "graph",
+      "label": "builds, queries"
+    },
+    {
+      "id": "sk-en",
+      "from": "skills",
+      "to": "engines",
+      "label": "deploys, tests",
+      "variant": "dashed"
+    },
+    {
+      "id": "sk-ap",
+      "from": "skills",
+      "to": "app",
+      "label": "generates code",
+      "variant": "dashed"
+    },
+    {
+      "id": "ap-en",
+      "from": "app",
+      "to": "engines",
+      "label": "job workers"
+    },
+    {
+      "id": "ap-db",
+      "from": "app",
+      "to": "db",
+      "label": "JDBC"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Orkest-AI",
+      "items": [
+        "Studio: React 19, Vite 8, Tailwind 4, Express 5",
+        "Pipelines live in skills; orkest-core holds shared scripts",
+        "Camunda 8 and 7, Pega, Temporal, Kogito, C7 to C8"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Safety",
+      "items": [
+        "Keycloak signs people in and sets roles",
+        "OpenBao holds every secret",
+        "Uploads: Windows Security (Defender) or ClamAV, then redaction",
+        "Agents run in the WSL coding distro, egress allow-list"
+      ]
+    }
+  ]
+}

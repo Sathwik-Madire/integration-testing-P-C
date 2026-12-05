@@ -1,0 +1,396 @@
+{
+  "schema": "pega-camunda-mapping/1",
+  "note": "Matching is by Pega class prefix, longest match wins. Confidence: high = well-documented 1:1; medium = sound default but needs rule details; low = no out-of-the-box equivalent, design decision required. Connector ids are NOT stored here on purpose: confirm them in the Camunda element-template catalog for the target version.",
+  "entries": [
+    {
+      "match": "RULE-ASYNC-JOBSCHEDULER",
+      "category": "job-scheduler",
+      "skill": "pega-job-scheduler-to-camunda",
+      "pega": "Job Scheduler: runs an activity on a recurring schedule (daily/weekly/monthly/yearly/multiple times a day, on all nodes or any one node).",
+      "c8": {"primary": "BPMN timer start event (cron or ISO 8601 cycle) that starts a process; the former activity becomes service task(s) handled by a job worker", "alternatives": ["Kubernetes CronJob / Spring @Scheduled / Quartz calling POST /v2/process-instances (business calendars, per-timezone cron, per-node jobs)"]},
+      "c7": {"primary": "BPMN timer start event (cron or ISO 8601 cycle) run by the job executor; activity becomes JavaDelegate or External Task", "alternatives": ["Quartz / Spring @Scheduled calling the REST API"]},
+      "details_needed": ["recurrence type and times", "time zone", "node association (all nodes vs one node)", "activity name and class", "access group / requestor context"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-ASYNC-QUEUEPROCESSOR",
+      "category": "job-scheduler",
+      "skill": "pega-job-scheduler-to-camunda",
+      "pega": "Queue Processor: asynchronous processing of items queued with Queue-For-Processing / Run in Background; can be delayed.",
+      "c8": {"primary": "Job worker on a service task type (one process instance per queued item, started by message or API); delayed items = timer intermediate event", "alternatives": ["Kafka or RabbitMQ consumer inbound connector when items arrive on a broker", "Standalone worker reading a queue"]},
+      "c7": {"primary": "External Task worker with fetch-and-lock; delayed items = timer event", "alternatives": ["Async continuation (asyncBefore) on a Java delegate"]},
+      "details_needed": ["activity name", "standard vs dedicated", "delayed or immediate", "max attempts / retry policy", "callers (Queue-For-Processing sites)"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-AGENT-QUEUE",
+      "category": "job-scheduler",
+      "skill": "pega-job-scheduler-to-camunda",
+      "pega": "Legacy Agent (deprecated in Pega in favour of job schedulers / queue processors).",
+      "c8": {"primary": "Treat as Job Scheduler or Queue Processor depending on agent type; same targets as those rules", "alternatives": []},
+      "c7": {"primary": "Same as Job Scheduler / Queue Processor", "alternatives": []},
+      "details_needed": ["agent type (standard / advanced)", "schedule interval", "activity"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-AGENT-QUEUE",
+      "category": "job-scheduler",
+      "skill": "pega-job-scheduler-to-camunda",
+      "pega": "Agent schedule instance generated from an agent rule.",
+      "c8": {"primary": "Same as RULE-AGENT-QUEUE", "alternatives": []},
+      "c7": {"primary": "Same as RULE-AGENT-QUEUE", "alternatives": []},
+      "details_needed": ["interval", "node association"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-OBJ-SERVICELEVEL",
+      "category": "job-scheduler",
+      "skill": "pega-job-scheduler-to-camunda",
+      "pega": "Service Level (SLA): goal, deadline, passed-deadline escalation on an assignment.",
+      "c8": {"primary": "Boundary timer event on the user task (non-interrupting for escalation, interrupting for hard deadline) with a duration or date", "alternatives": ["Task due date / follow-up date on the user task for display; timer cycle for repeated reminders"]},
+      "c7": {"primary": "Boundary timer event on the user task; due date / follow-up date on the task", "alternatives": []},
+      "details_needed": ["goal and deadline durations", "escalation activity/urgency", "business calendar use"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-CONNECT-REST",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-REST: outbound REST call (URL, method, auth profile, request/response mapping).",
+      "c8": {"primary": "REST outbound connector service task", "alternatives": ["Job worker with an HTTP client when logic exceeds the connector"]},
+      "c7": {"primary": "External Task worker with an HTTP client", "alternatives": ["camunda-connect HTTP connector (legacy plugin)"]},
+      "details_needed": ["endpoint URL (often a Global Resource Setting)", "method", "authentication profile", "request/response data transforms", "timeouts"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-CONNECT-SOAP",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-SOAP: outbound SOAP call generated from a WSDL.",
+      "c8": {"primary": "SOAP outbound connector service task", "alternatives": ["Job worker with a generated JAX-WS client"]},
+      "c7": {"primary": "External Task worker with a SOAP client", "alternatives": ["camunda-connect SOAP connector (legacy plugin)"]},
+      "details_needed": ["WSDL location", "operation", "WS-Security / auth profile", "request/response mapping"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-CONNECT-HTTP",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-HTTP: raw HTTP request/response.",
+      "c8": {"primary": "REST outbound connector service task (raw body)", "alternatives": []},
+      "c7": {"primary": "External Task worker with an HTTP client", "alternatives": []},
+      "details_needed": ["URL", "method", "headers", "body format", "auth"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-CONNECT-SQL",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-SQL: outbound SQL to an external database.",
+      "c8": {"primary": "SQL / JDBC outbound connector service task", "alternatives": ["Job worker with a data-access layer"]},
+      "c7": {"primary": "External Task worker with JDBC / JPA", "alternatives": []},
+      "details_needed": ["database type", "statement or stored procedure", "connection profile"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-CONNECT-JMS",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-JMS: send/receive JMS messages.",
+      "c8": {"primary": "No out-of-the-box JMS connector. Custom outbound connector (Connector SDK) or job worker with a JMS client", "alternatives": ["Switch destination to Kafka / RabbitMQ / SQS and use that connector", "Apache Camel bridge to a Kafka topic"]},
+      "c7": {"primary": "External Task worker (or Java delegate) with a JMS client", "alternatives": []},
+      "details_needed": ["provider (ActiveMQ/IBM MQ/other)", "destination and type", "message format", "JNDI / connection factory"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-CONNECT-MQ",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-MQ: IBM MQ queue messaging.",
+      "c8": {"primary": "No out-of-the-box IBM MQ connector. Custom outbound connector or job worker with the IBM MQ JMS client", "alternatives": ["Kafka Connect IBM MQ sink/source plus Kafka connector", "Apache Camel bridge"]},
+      "c7": {"primary": "External Task worker with the IBM MQ client", "alternatives": []},
+      "details_needed": ["queue manager, channel, queue", "message format / CCSID", "client JAR licensing"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-CONNECT-FILE",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect-File: write a file to a path.",
+      "c8": {"primary": "Job worker (no generic file/SFTP connector found in the catalog)", "alternatives": ["Cloud storage connectors (S3, Azure Blob, Google Cloud Storage) if the target moves to object storage"]},
+      "c7": {"primary": "External Task worker", "alternatives": []},
+      "details_needed": ["path / protocol (local, SFTP)", "file format", "character set"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-CONNECT-GENERATIVEAI",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Connect GenAI: prompt, model parameters and structured response.",
+      "c8": {"primary": "AI Agent connector or a model-provider connector (e.g. Bedrock, OpenAI, Azure OpenAI, Gemini), or REST connector to the provider API", "alternatives": ["Job worker calling a model SDK"]},
+      "c7": {"primary": "External Task worker calling a model SDK", "alternatives": []},
+      "details_needed": ["provider and model", "prompt text and field values", "response structure"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-CONNECT-",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Other Connect rule (Java, EJB, .NET, CMIS, SAP, JCA, Cassandra, HBase, MCP, ...).",
+      "c8": {"primary": "Job worker or custom connector wrapping the client library", "alternatives": ["Check the connector catalog for a vendor connector"]},
+      "c7": {"primary": "External Task worker", "alternatives": []},
+      "details_needed": ["protocol and client library", "authentication"],
+      "confidence": "low"
+    },
+    {
+      "match": "DATA-ADMIN-KAFKA",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Kafka cluster configuration (used by Kafka data sets).",
+      "c8": {"primary": "Kafka Producer / Consumer connectors (outbound / inbound)", "alternatives": []},
+      "c7": {"primary": "External Task worker with a Kafka client", "alternatives": []},
+      "details_needed": ["bootstrap servers", "topics", "security (SASL/SSL)"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-EMAILACCOUNT",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Email account used by email listeners (inbound) and outbound correspondence.",
+      "c8": {"primary": "Email connector: outbound (SMTP) for sending, inbound (IMAP/POP3) for listening", "alternatives": ["SendGrid connector; Microsoft 365 Email connector"]},
+      "c7": {"primary": "External Task worker with JavaMail", "alternatives": []},
+      "details_needed": ["protocol and host/port", "TLS", "mailbox folder", "credentials (never commit)"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-OBJ-CORR",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Correspondence rule (email/other body template).",
+      "c8": {"primary": "Email outbound connector body (FEEL string/template) populated from process variables", "alternatives": ["Document/template service called by a job worker"]},
+      "c7": {"primary": "Template rendered in an External Task worker", "alternatives": []},
+      "details_needed": ["subject/body text", "recipients properties", "attachments"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-NOTIFICATION",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Notification rule (email / push / channel).",
+      "c8": {"primary": "Email (or Slack/Teams/Twilio) outbound connector on a service task", "alternatives": []},
+      "c7": {"primary": "External Task worker", "alternatives": []},
+      "details_needed": ["channel", "recipients", "trigger point in the flow"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-ADMIN-SECURITY-AUTHENTICATIONPROFILE",
+      "category": "connector",
+      "skill": "pega-connector-to-camunda",
+      "pega": "Authentication profile referenced by connectors (basic, NTLM, OAuth 2.0, JWT, AWS...).",
+      "c8": {"primary": "Connector authentication block (basic / bearer / OAuth client credentials) with values from connector secrets", "alternatives": []},
+      "c7": {"primary": "Credentials in the worker's configuration or a secret store", "alternatives": []},
+      "details_needed": ["auth type", "token endpoint / scopes", "which connectors use it"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-SERVICE-REST",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-REST: inbound REST endpoint /PRRestService/<package>/<class>/<URI template>.",
+      "c8": {"primary": "HTTP Webhook inbound connector on a start / message start event, or direct call to the Orchestration Cluster REST API (POST /v2/process-instances)", "alternatives": ["Thin API facade service that validates, maps and then starts the process"]},
+      "c7": {"primary": "REST API: POST /process-definition/key/{key}/start, or /message", "alternatives": ["Spring REST controller that calls RuntimeService"]},
+      "details_needed": ["URI template and HTTP methods", "request/response data transforms", "service package (auth, access group)", "activity executed"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-SERVICE-SOAP",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-SOAP: inbound SOAP endpoint with generated WSDL.",
+      "c8": {"primary": "No inbound SOAP connector (the SOAP connector is outbound only). SOAP facade (e.g. Spring WS / CXF) that calls the REST API or publishes a message", "alternatives": ["Migrate consumers to REST + webhook"]},
+      "c7": {"primary": "SOAP facade that calls the Camunda REST API / Java API", "alternatives": []},
+      "details_needed": ["WSDL / operations", "WS-Security", "consumers that cannot change"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-SERVICE-EMAIL",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-Email: inbound email processed by an email listener to create or update work.",
+      "c8": {"primary": "Inbound Email connector (IMAP/POP3) on a start or message start event", "alternatives": ["Microsoft 365 Email inbound connector"]},
+      "c7": {"primary": "Mail poller / Camel route that starts a process via REST", "alternatives": []},
+      "details_needed": ["mailbox and folder", "filter / subject rules", "attachments", "what the service activity does (create case, route)"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-SERVICE-FILE",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-File: inbound files picked up by a file listener.",
+      "c8": {"primary": "File-watcher / SFTP poller (Camel or Spring Integration) that starts a process; no file inbound connector found", "alternatives": ["Object-storage event (S3/SQS) to SQS inbound connector"]},
+      "c7": {"primary": "Same poller calling the REST API", "alternatives": []},
+      "details_needed": ["source directory / protocol", "file format and parsing", "post-processing"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-SERVICE-JMS",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-JMS: inbound JMS messages.",
+      "c8": {"primary": "No JMS inbound connector. Kafka / RabbitMQ / SQS consumer if the broker can change; otherwise Spring JMS listener or Camel route that publishes a message or starts an instance", "alternatives": ["Custom inbound connector (Connector SDK)"]},
+      "c7": {"primary": "Spring JMS listener calling RuntimeService", "alternatives": []},
+      "details_needed": ["provider", "destination", "message format", "ack / transaction semantics"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-SERVICE-MQ",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-MQ: inbound IBM MQ messages.",
+      "c8": {"primary": "No IBM MQ inbound connector. Camel route / Kafka Connect IBM MQ source to Kafka consumer connector, or custom inbound connector", "alternatives": []},
+      "c7": {"primary": "JMS/MQ listener calling RuntimeService", "alternatives": []},
+      "details_needed": ["queue manager / queue", "message format", "ack semantics"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-SERVICE-HTTP",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service-HTTP: inbound raw HTTP.",
+      "c8": {"primary": "HTTP Webhook inbound connector", "alternatives": []},
+      "c7": {"primary": "REST API or Spring controller", "alternatives": []},
+      "details_needed": ["methods", "auth", "request parsing"],
+      "confidence": "high"
+    },
+    {
+      "match": "RULE-SERVICE-",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Other Service rule (Java, EJB, .NET, Custom, Portlet).",
+      "c8": {"primary": "REST facade that starts the process; or custom inbound connector", "alternatives": []},
+      "c7": {"primary": "REST facade calling RuntimeService", "alternatives": []},
+      "details_needed": ["protocol", "consumers"],
+      "confidence": "low"
+    },
+    {
+      "match": "DATA-ADMIN-SERVICEPACKAGE",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Service package: groups service rules; sets access group, authentication and pooling.",
+      "c8": {"primary": "Not a runtime artifact. Becomes an API client / role with authorizations and the webhook authentication type of its services", "alternatives": []},
+      "c7": {"primary": "Authorization for the calling user/group", "alternatives": []},
+      "details_needed": ["authentication type", "access group", "requires-authentication flag"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-ADMIN-CONNECT-EMAILLISTENER",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Email listener: polls a mailbox and invokes a Service-Email rule.",
+      "c8": {"primary": "Inbound Email connector properties (mailbox, folder, polling, post-processing)", "alternatives": []},
+      "c7": {"primary": "Mail poller", "alternatives": []},
+      "details_needed": ["email account", "folder", "polling interval", "blocked flag"],
+      "confidence": "high"
+    },
+    {
+      "match": "DATA-ADMIN-CONNECT-",
+      "category": "service",
+      "skill": "pega-service-to-camunda",
+      "pega": "Listener (file, JMS, JMS MDB, MQ) feeding a Service rule.",
+      "c8": {"primary": "See the matching RULE-SERVICE-* mapping", "alternatives": []},
+      "c7": {"primary": "See the matching RULE-SERVICE-* mapping", "alternatives": []},
+      "details_needed": ["listener type", "source", "blocked flag"],
+      "confidence": "low"
+    },
+    {
+      "match": "DATA-ADMIN-OPERATOR-ACCESSGROUP",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Access group: bundles application, roles, portal and work groups for operators.",
+      "c8": {"primary": "Camunda group (or OIDC-mapped group) with roles and authorizations", "alternatives": ["Mapping rule from an IdP claim"]},
+      "c7": {"primary": "Camunda group with authorizations", "alternatives": []},
+      "details_needed": ["role list", "work groups", "application", "portal"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-ACCESS-ROLE-NAME",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Access role name: container for object/privilege grants.",
+      "c8": {"primary": "Camunda role with authorizations (resource type + permissions)", "alternatives": []},
+      "c7": {"primary": "Group-level authorizations", "alternatives": []},
+      "details_needed": ["linked Access-Role-Obj grants (class, level, privileges)"],
+      "confidence": "medium"
+    },
+    {
+      "match": "RULE-ACCESS-",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Access Role Obj / Deny / When / Privilege rules.",
+      "c8": {"primary": "Authorization entries. Camunda has no deny rules: deny semantics must be re-expressed as omitted grants", "alternatives": []},
+      "c7": {"primary": "Authorization entries (Camunda 7 supports revoke authorizations)", "alternatives": []},
+      "details_needed": ["class", "access levels", "privileges", "deny logic"],
+      "confidence": "low"
+    },
+    {
+      "match": "RULE-OBJ-PRIVILEGE",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Privilege: named permission checked by rules.",
+      "c8": {"primary": "Authorization permission or an application-level check in workers / forms", "alternatives": []},
+      "c7": {"primary": "Authorization permission or application check", "alternatives": []},
+      "details_needed": ["where it is checked"],
+      "confidence": "low"
+    },
+    {
+      "match": "DATA-ADMIN-WORKGROUP",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Work group: supervisor and members for worklist routing.",
+      "c8": {"primary": "Camunda group used as user-task candidate group; membership via identity", "alternatives": []},
+      "c7": {"primary": "Group used as candidate group", "alternatives": []},
+      "details_needed": ["members", "manager"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-ADMIN-WORKBASKET",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Workbasket: shared queue of assignments.",
+      "c8": {"primary": "Candidate group on user tasks (Tasklist shows tasks for the group)", "alternatives": []},
+      "c7": {"primary": "Candidate group", "alternatives": []},
+      "details_needed": ["work group", "routing rules referencing it"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-ADMIN-OPERATOR-ID",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "Operator ID (user record).",
+      "c8": {"primary": "User in the identity provider (OIDC) or Orchestration Cluster Identity; never migrate passwords", "alternatives": []},
+      "c7": {"primary": "User in the identity service / LDAP", "alternatives": []},
+      "details_needed": ["access groups", "work groups"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-APPLICATION-OAUTH2CLIENTREGISTRATION",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "OAuth 2.0 client registration (client id/secret for API callers).",
+      "c8": {"primary": "API client with client-credentials and authorizations", "alternatives": []},
+      "c7": {"primary": "Technical user with authorizations", "alternatives": []},
+      "details_needed": ["grant type", "scopes", "consumer"],
+      "confidence": "medium"
+    },
+    {
+      "match": "DATA-ADMIN-SECURITY-OAUTH2",
+      "category": "access",
+      "skill": "pega-access-to-camunda-authorizations",
+      "pega": "OAuth 2.0 registered application.",
+      "c8": {"primary": "API client or OIDC application registration", "alternatives": []},
+      "c7": {"primary": "Technical user", "alternatives": []},
+      "details_needed": ["grant type", "consumer"],
+      "confidence": "medium"
+    }
+  ]
+}

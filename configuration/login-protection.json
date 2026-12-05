@@ -1,0 +1,9 @@
+{
+  "_comment": "Sign-in protection against password guessing. Passwords are typed on Keycloak's own sign-in page, never in Studio, so the limit lives in Keycloak's brute-force detection (Realm settings > Security defenses > Brute force detection). An administrator turns it on from People > Sign-in protection in Studio, which writes exactly the values below into the realm (nothing else in the realm is touched). Checked against Keycloak 26 (RealmRepresentation and its brute-force documentation). How Keycloak counts: after every failed sign-in it adds 1 to a counter; the wait is waitIncrementSeconds x floor(counter / failureFactor), at most maxFailureWaitSeconds. With failedAttempts 3 and lockSeconds 90 (and the maximum wait also 90) the 3rd wrong try locks the person for exactly 90 seconds and every later lock is also 90 seconds, never longer. While locked, Keycloak shows its usual 'Invalid username or password' message on purpose (so an attacker cannot tell a locked account from a wrong password); it does not show a countdown. Failures older than failureResetSeconds are forgotten; it must be longer than lockSeconds or the lock could never reach its length. quickLoginCheckMilliSeconds: two failures closer together than this (a script, not a person) lock for lockSeconds straight away. maxTemporaryLockouts 0 means a person is never locked for good, only for lockSeconds. Realm field names: failedAttempts = failureFactor, lockSeconds = waitIncrementSeconds + maxFailureWaitSeconds + minimumQuickLoginWaitSeconds, failureResetSeconds = maxDeltaTimeSeconds. The realm name and address come from configuration/auth.json (the issuer).",
+  "schema": 1,
+  "failedAttempts": 3,
+  "lockSeconds": 90,
+  "quickLoginCheckMilliSeconds": 1000,
+  "failureResetSeconds": 900,
+  "maxTemporaryLockouts": 0
+}

@@ -1,0 +1,12 @@
+package @@PKG@@.soap;
+
+import org.springframework.ws.soap.server.endpoint.annotation.FaultCode;
+import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
+
+/** Pega "Mapping Error" fault: the request could not be mapped (a Client fault; HTTP 500 as for every SOAP fault). */
+@SoapFault(faultCode = FaultCode.CLIENT)
+public class MappingFaultException extends RuntimeException {
+    public MappingFaultException(String message) {
+        super(message);
+    }
+}

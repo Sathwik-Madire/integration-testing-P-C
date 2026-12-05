@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" targetNamespace="x">
+  <bpmn:process id="caller" isExecutable="true">
+    <bpmn:startEvent id="Start_3" />
+    <bpmn:callActivity id="Call_1" calledElement="starter">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="#{execution.processBusinessKey}" />
+      </bpmn:extensionElements>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End_3" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Start_3" targetRef="Call_1" />
+    <bpmn:sequenceFlow id="f4" sourceRef="Call_1" targetRef="End_3" />
+  </bpmn:process>
+</bpmn:definitions>

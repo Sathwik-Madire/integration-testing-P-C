@@ -1,0 +1,15 @@
+package @@PKG@@;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * Serves the migrated Pega Service-SOAP endpoints. It never embeds the engine: every operation starts its process through the
+ * Camunda 7 engine REST API (EngineProcessInvoker), which also deploys the generated BPMN files at start-up and when the engine lost them.
+ */
+@SpringBootApplication
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}

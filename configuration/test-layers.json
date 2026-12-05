@@ -1,0 +1,12 @@
+{
+  "_comment": "Names Studio's Tests screen falls back to when a project has no <slug>-tests-run.json: it names a layer from the result file or folder it found (key = where the results were read from, relative to the project). Only what that file or folder itself says: a surefire or failsafe folder holds JUnit-format reports, vitest-report.json is Vitest's own output. processSuite names the suites the reader already recognises as running the real process. A run record written by the agent always wins over this file.",
+  "sources": {
+    "backend/target/surefire-reports": { "layer": "Backend tests", "framework": "JUnit" },
+    "backend/target/failsafe-reports": { "layer": "Backend integration tests", "framework": "JUnit" },
+    "target/surefire-reports": { "layer": "Backend tests", "framework": "JUnit" },
+    "target/failsafe-reports": { "layer": "Backend integration tests", "framework": "JUnit" },
+    "frontend/vitest-report.json": { "layer": "Frontend tests", "framework": "Vitest" },
+    "frontend/test-results.json": { "layer": "Frontend tests" }
+  },
+  "processSuite": { "layer": "Process tests", "framework": "Camunda Process Test" }
+}

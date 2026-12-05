@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_PaymentApplication" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:error id="Error_AiPrefillFailed" name="AI pre-fill failed" errorCode="AI_PREFILL_FAILED" />
+  <bpmn:process id="paymentApplication" name="Payment Application refund case" isExecutable="true" camunda:historyTimeToLive="P90D">
+    <bpmn:documentation>pegaId: workflow:3:CREATEFORM_DEFAULT
+pegaId: workflow:1:CLAIMINTAKE
+pegaId: workflow:2:CLAIMINTAKE_FLOW
+pegaId: workflow:4:MAKERREVIEW_FLOW
+pegaId: workflow:0:CHECKERDECISION_FLOW</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_CaseCreated" name="Refund case created" camunda:formRef="create" camunda:formRefBinding="latest">
+      <bpmn:documentation>pegaId: workflow:3:CREATEFORM_DEFAULT/__START__
+pegaId: workflow:3:CREATEFORM_DEFAULT/AssignmentSF1
+pegaId: workflow:3:CREATEFORM_DEFAULT/Transition2</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener expression="${execution.setVariable(&#39;caseDueDate&#39;, dateTime().plusHours(2).toDate())}" event="end" />
+        <camunda:executionListener expression="${execution.setVariable(&#39;caseFollowUpDate&#39;, dateTime().plusHours(1).toDate())}" event="end" />
+        <camunda:executionListener expression="${execution.setVariable(&#39;returnCount&#39;, 0)}" event="end" />
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_Start_AiPrefill</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ServiceTask_AiPrefill" name="Pre-fill claim details with AI" camunda:asyncBefore="true" camunda:delegateExpression="${aiPrefillDelegate}">
+      <bpmn:documentation>pegaId: workflow:2:CLAIMINTAKE_FLOW/GenerativeAI1
+STUB - to implement (see activities spec). Stays switched off until AI_PROVIDER_URL and AI_API_KEY are supplied; then leaves the form to be filled manually.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:properties>
+          <camunda:property name="stub" value="true" />
+        </camunda:properties>
+        <camunda:failedJobRetryTimeCycle>R2/PT1M</camunda:failedJobRetryTimeCycle>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="refundRequestText">${refundRequestText}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Start_AiPrefill</bpmn:incoming>
+      <bpmn:outgoing>Flow_AiPrefill_Claim</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Boundary_AiPrefillFailed" name="AI pre-fill failed" attachedToRef="ServiceTask_AiPrefill">
+      <bpmn:outgoing>Flow_AiFailed_Claim</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_AiPrefillFailed" />
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="UserTask_ClaimInformation" name="Claim Information" camunda:formRef="claim-information" camunda:formRefBinding="latest" camunda:candidateGroups="claim-intake" camunda:dueDate="${caseDueDate}" camunda:followUpDate="${caseFollowUpDate}" camunda:priority="10">
+      <bpmn:documentation>pegaId: workflow:1:CLAIMINTAKE/ASSIGNMENT63
+pegaId: workflow:2:CLAIMINTAKE_FLOW/Assignment1</bpmn:documentation>
+      <bpmn:incoming>Flow_AiPrefill_Claim</bpmn:incoming>
+      <bpmn:incoming>Flow_AiFailed_Claim</bpmn:incoming>
+      <bpmn:incoming>Flow_Maker_Mismatch</bpmn:incoming>
+      <bpmn:outgoing>Flow_Claim_Lookup</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="ServiceTask_LookupPayment" name="Look up payment by UTR" camunda:asyncBefore="true" camunda:delegateExpression="${paymentLookupDelegate}">
+      <bpmn:documentation>STUB - to implement (see activities spec). Reads the payment table only (SELECT).</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:properties>
+          <camunda:property name="stub" value="true" />
+        </camunda:properties>
+        <camunda:failedJobRetryTimeCycle>R3/PT1M</camunda:failedJobRetryTimeCycle>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="utrNumber">${utrNumber}</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Claim_Lookup</bpmn:incoming>
+      <bpmn:outgoing>Flow_Lookup_Maker</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="UserTask_MakerReview" name="Maker Review" camunda:formRef="maker-review" camunda:formRefBinding="latest" camunda:candidateGroups="payment-maker" camunda:dueDate="${caseDueDate}" camunda:followUpDate="${caseFollowUpDate}" camunda:priority="10">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Assignment1</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:taskListener expression="${task.execution.setVariable(&#39;makerUser&#39;, task.assignee)}" event="complete" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Lookup_Maker</bpmn:incoming>
+      <bpmn:incoming>Flow_Maker_Default</bpmn:incoming>
+      <bpmn:outgoing>Flow_Maker_Gateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_MakerOutcome" name="Validation outcome?" default="Flow_Maker_Default">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Decision1</bpmn:documentation>
+      <bpmn:incoming>Flow_Maker_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_Maker_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Maker_Invalid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Maker_Mismatch</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Maker_MismatchLimit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Maker_Default</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UserTask_CheckerDecision" name="Checker Decision" camunda:formRef="checker-decision" camunda:formRefBinding="latest" camunda:candidateGroups="payment-checker" camunda:dueDate="${caseDueDate}" camunda:followUpDate="${caseFollowUpDate}" camunda:priority="10">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/SubProcess1</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:taskListener delegateExpression="${fourEyesListener}" event="assignment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Maker_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_Checker_Gateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_CheckerOutcome" name="Checker decision?" default="Flow_Checker_Reject">
+      <bpmn:incoming>Flow_Checker_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_Checker_Approve</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Checker_Reject</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ServiceTask_SendApprovalNotice" name="Send approval notice to payer" camunda:asyncBefore="true">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/Utility1
+Community mail connector (the person's choice). Wording is a placeholder until the business supplies it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R3/PT5M</camunda:failedJobRetryTimeCycle>
+        <camunda:connector>
+          <camunda:inputOutput>
+            <camunda:inputParameter name="to">${payerEmail}</camunda:inputParameter>
+            <camunda:inputParameter name="subject">Your refund request has been approved</camunda:inputParameter>
+            <camunda:inputParameter name="text">Your refund request has been approved.</camunda:inputParameter>
+          </camunda:inputOutput>
+          <camunda:connectorId>mail-send</camunda:connectorId>
+        </camunda:connector>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Checker_Approve</bpmn:incoming>
+      <bpmn:outgoing>Flow_ApprovalNotice_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ServiceTask_SendRejectionNotice" name="Send rejection notice to payer" camunda:asyncBefore="true">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/Utility1
+Community mail connector (the person's choice). Wording is a placeholder until the business supplies it.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R3/PT5M</camunda:failedJobRetryTimeCycle>
+        <camunda:connector>
+          <camunda:inputOutput>
+            <camunda:inputParameter name="to">${payerEmail}</camunda:inputParameter>
+            <camunda:inputParameter name="subject">Your refund request has been rejected</camunda:inputParameter>
+            <camunda:inputParameter name="text">Your refund request has been rejected.</camunda:inputParameter>
+          </camunda:inputOutput>
+          <camunda:connectorId>mail-send</camunda:connectorId>
+        </camunda:connector>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Checker_Reject</bpmn:incoming>
+      <bpmn:outgoing>Flow_RejectionNotice_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Completed" name="Resolved-Completed">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/__END__</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener expression="${execution.setVariable(&#39;caseStatus&#39;, &#39;Resolved-Completed&#39;)}" event="start" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_ApprovalNotice_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_RejectedByChecker" name="Resolved-Rejected (checker)">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/__END__</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener expression="${execution.setVariable(&#39;caseStatus&#39;, &#39;Resolved-Rejected&#39;)}" event="start" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_RejectionNotice_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_RejectedByMaker" name="Resolved-Rejected (maker)">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Utility2</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener expression="${execution.setVariable(&#39;caseStatus&#39;, &#39;Resolved-Rejected&#39;)}" event="start" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Maker_Invalid</bpmn:incoming>
+      <bpmn:incoming>Flow_Maker_MismatchLimit</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_AiPrefill" sourceRef="StartEvent_CaseCreated" targetRef="ServiceTask_AiPrefill">
+      <bpmn:documentation>pegaId: workflow:3:CREATEFORM_DEFAULT/__END__
+pegaId: workflow:2:CLAIMINTAKE_FLOW/__START__
+pegaId: workflow:2:CLAIMINTAKE_FLOW/Transition1
+pegaId: workflow:3:CREATEFORM_DEFAULT/Transition1</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AiPrefill_Claim" sourceRef="ServiceTask_AiPrefill" targetRef="UserTask_ClaimInformation">
+      <bpmn:documentation>pegaId: workflow:1:CLAIMINTAKE/__START__
+pegaId: workflow:1:CLAIMINTAKE/Transition1
+pegaId: workflow:2:CLAIMINTAKE_FLOW/Transition4</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_AiFailed_Claim" sourceRef="Boundary_AiPrefillFailed" targetRef="UserTask_ClaimInformation" />
+    <bpmn:sequenceFlow id="Flow_Claim_Lookup" sourceRef="UserTask_ClaimInformation" targetRef="ServiceTask_LookupPayment">
+      <bpmn:documentation>pegaId: workflow:1:CLAIMINTAKE/__END__
+pegaId: workflow:2:CLAIMINTAKE_FLOW/__END__
+pegaId: workflow:1:CLAIMINTAKE/TRANSITION54
+pegaId: workflow:2:CLAIMINTAKE_FLOW/Transition2</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Lookup_Maker" sourceRef="ServiceTask_LookupPayment" targetRef="UserTask_MakerReview">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/__START__
+pegaId: workflow:4:MAKERREVIEW_FLOW/Transition1</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_Gateway" sourceRef="UserTask_MakerReview" targetRef="Gateway_MakerOutcome">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Transition2</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_Valid" name="Valid" sourceRef="Gateway_MakerOutcome" targetRef="UserTask_CheckerDecision">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/__END__
+pegaId: workflow:0:CHECKERDECISION_FLOW/__START__
+pegaId: workflow:4:MAKERREVIEW_FLOW/Transition3
+pegaId: workflow:0:CHECKERDECISION_FLOW/Transition1</bpmn:documentation>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${validationOutcome == 'Valid'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_Invalid" name="Invalid" sourceRef="Gateway_MakerOutcome" targetRef="EndEvent_RejectedByMaker">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Transition4</bpmn:documentation>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${validationOutcome == 'Invalid'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_Mismatch" name="Details Mismatch" sourceRef="Gateway_MakerOutcome" targetRef="UserTask_ClaimInformation">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Utility1
+pegaId: workflow:4:MAKERREVIEW_FLOW/Transition5
+Returns to Claim Information at most 3 times (interview decision 4).</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener expression="${execution.setVariable(&#39;returnCount&#39;, returnCount + 1)}" event="take" />
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${validationOutcome == 'Details Mismatch' &amp;&amp; returnCount &lt; 3}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_MismatchLimit" name="Details Mismatch, limit reached" sourceRef="Gateway_MakerOutcome" targetRef="EndEvent_RejectedByMaker">
+      <bpmn:documentation>pegaId: workflow:4:MAKERREVIEW_FLOW/Transition5
+After 3 returns the case ends as Resolved-Rejected (interview decision 4).</bpmn:documentation>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${validationOutcome == 'Details Mismatch' &amp;&amp; returnCount &gt;= 3}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Maker_Default" name="Other value" sourceRef="Gateway_MakerOutcome" targetRef="UserTask_MakerReview" />
+    <bpmn:sequenceFlow id="Flow_Checker_Gateway" sourceRef="UserTask_CheckerDecision" targetRef="Gateway_CheckerOutcome" />
+    <bpmn:sequenceFlow id="Flow_Checker_Approve" name="Approve" sourceRef="Gateway_CheckerOutcome" targetRef="ServiceTask_SendApprovalNotice">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/Transition2</bpmn:documentation>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${checkerDecision == 'Approve'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Checker_Reject" name="Reject" sourceRef="Gateway_CheckerOutcome" targetRef="ServiceTask_SendRejectionNotice" />
+    <bpmn:sequenceFlow id="Flow_ApprovalNotice_End" sourceRef="ServiceTask_SendApprovalNotice" targetRef="EndEvent_Completed">
+      <bpmn:documentation>pegaId: workflow:0:CHECKERDECISION_FLOW/Transition3</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_RejectionNotice_End" sourceRef="ServiceTask_SendRejectionNotice" targetRef="EndEvent_RejectedByChecker" />
+    <bpmn:subProcess id="SubProcess_SlaReminder" name="Case reminder after 1 hour" triggeredByEvent="true">
+      <bpmn:startEvent id="StartEvent_Goal" name="1 hour after start" isInterrupting="false">
+        <bpmn:outgoing>Flow_Goal_Reminder</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT1H</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="ServiceTask_SlaReminder" name="Record reminder" camunda:asyncBefore="true" camunda:delegateExpression="${slaReminderDelegate}">
+        <bpmn:documentation>STUB - to implement (see activities spec). Sets slaStatus; notifies no one (assumption A3).</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:properties>
+            <camunda:property name="stub" value="true" />
+          </camunda:properties>
+          <camunda:failedJobRetryTimeCycle>R3/PT1M</camunda:failedJobRetryTimeCycle>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Goal_Reminder</bpmn:incoming>
+        <bpmn:outgoing>Flow_Reminder_End</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndEvent_SlaReminder" name="Reminder recorded">
+        <bpmn:incoming>Flow_Reminder_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Goal_Reminder" sourceRef="StartEvent_Goal" targetRef="ServiceTask_SlaReminder" />
+      <bpmn:sequenceFlow id="Flow_Reminder_End" sourceRef="ServiceTask_SlaReminder" targetRef="EndEvent_SlaReminder" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_SlaDeadline" name="Case deadline escalation" triggeredByEvent="true">
+      <bpmn:startEvent id="StartEvent_Deadline" name="2 hours after start" isInterrupting="false">
+        <bpmn:outgoing>Flow_Deadline_Escalate</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2H</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="ServiceTask_SlaEscalate" name="Raise priority to 20" camunda:asyncBefore="true" camunda:delegateExpression="${slaEscalationDelegate}">
+        <bpmn:documentation>STUB - to implement (see activities spec). Sets priority 20 on the open task and slaStatus.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:properties>
+            <camunda:property name="stub" value="true" />
+          </camunda:properties>
+          <camunda:failedJobRetryTimeCycle>R3/PT1M</camunda:failedJobRetryTimeCycle>
+          <camunda:field name="stage">
+            <camunda:string>deadline</camunda:string>
+          </camunda:field>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Deadline_Escalate</bpmn:incoming>
+        <bpmn:outgoing>Flow_Escalate_Wait</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:intermediateCatchEvent id="IntermediateTimer_PassedDeadline" name="2 hours after the deadline">
+        <bpmn:incoming>Flow_Escalate_Wait</bpmn:incoming>
+        <bpmn:outgoing>Flow_Wait_Late</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2H</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:intermediateCatchEvent>
+      <bpmn:serviceTask id="ServiceTask_SlaEscalateLate" name="Escalate once more" camunda:asyncBefore="true" camunda:delegateExpression="${slaEscalationDelegate}">
+        <bpmn:documentation>STUB - to implement (see activities spec). Runs once only (the export allows 1 late event).</bpmn:documentation>
+        <bpmn:extensionElements>
+          <camunda:properties>
+            <camunda:property name="stub" value="true" />
+          </camunda:properties>
+          <camunda:failedJobRetryTimeCycle>R3/PT1M</camunda:failedJobRetryTimeCycle>
+          <camunda:field name="stage">
+            <camunda:string>late</camunda:string>
+          </camunda:field>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Wait_Late</bpmn:incoming>
+        <bpmn:outgoing>Flow_Late_End</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndEvent_SlaDeadline" name="Escalation recorded">
+        <bpmn:incoming>Flow_Late_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Deadline_Escalate" sourceRef="StartEvent_Deadline" targetRef="ServiceTask_SlaEscalate" />
+      <bpmn:sequenceFlow id="Flow_Escalate_Wait" sourceRef="ServiceTask_SlaEscalate" targetRef="IntermediateTimer_PassedDeadline" />
+      <bpmn:sequenceFlow id="Flow_Wait_Late" sourceRef="IntermediateTimer_PassedDeadline" targetRef="ServiceTask_SlaEscalateLate" />
+      <bpmn:sequenceFlow id="Flow_Late_End" sourceRef="ServiceTask_SlaEscalateLate" targetRef="EndEvent_SlaDeadline" />
+    </bpmn:subProcess>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_paymentApplication">
+    <bpmndi:BPMNPlane id="BPMNPlane_paymentApplication" bpmnElement="paymentApplication">
+      <bpmndi:BPMNShape id="StartEvent_CaseCreated_di" bpmnElement="StartEvent_CaseCreated">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_AiPrefill_di" bpmnElement="ServiceTask_AiPrefill">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Boundary_AiPrefillFailed_di" bpmnElement="Boundary_AiPrefillFailed">
+        <dc:Bounds x="207" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ClaimInformation_di" bpmnElement="UserTask_ClaimInformation">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_LookupPayment_di" bpmnElement="ServiceTask_LookupPayment">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_MakerReview_di" bpmnElement="UserTask_MakerReview">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_MakerOutcome_di" bpmnElement="Gateway_MakerOutcome">
+        <dc:Bounds x="800" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_CheckerDecision_di" bpmnElement="UserTask_CheckerDecision">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CheckerOutcome_di" bpmnElement="Gateway_CheckerOutcome">
+        <dc:Bounds x="1100" y="45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_SendApprovalNotice_di" bpmnElement="ServiceTask_SendApprovalNotice">
+        <dc:Bounds x="1225" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Completed_di" bpmnElement="EndEvent_Completed">
+        <dc:Bounds x="1407" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_SlaReminder_di" bpmnElement="SubProcess_SlaReminder">
+        <dc:Bounds x="25" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RejectedByMaker_di" bpmnElement="EndEvent_RejectedByMaker">
+        <dc:Bounds x="957" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_SendRejectionNotice_di" bpmnElement="ServiceTask_SendRejectionNotice">
+        <dc:Bounds x="1225" y="170" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_RejectedByChecker_di" bpmnElement="EndEvent_RejectedByChecker">
+        <dc:Bounds x="1407" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_SlaDeadline_di" bpmnElement="SubProcess_SlaDeadline">
+        <dc:Bounds x="25" y="310" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_AiPrefill_di" bpmnElement="Flow_Start_AiPrefill">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AiPrefill_Claim_di" bpmnElement="Flow_AiPrefill_Claim">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_AiFailed_Claim_di" bpmnElement="Flow_AiFailed_Claim">
+        <di:waypoint x="225" y="128" />
+        <di:waypoint x="225" y="140" />
+        <di:waypoint x="300" y="140" />
+        <di:waypoint x="300" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Claim_Lookup_di" bpmnElement="Flow_Claim_Lookup">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Lookup_Maker_di" bpmnElement="Flow_Lookup_Maker">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_Gateway_di" bpmnElement="Flow_Maker_Gateway">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="800" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_Valid_di" bpmnElement="Flow_Maker_Valid">
+        <di:waypoint x="850" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_Invalid_di" bpmnElement="Flow_Maker_Invalid">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="957" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_Mismatch_di" bpmnElement="Flow_Maker_Mismatch">
+        <di:waypoint x="825" y="45" />
+        <di:waypoint x="825" y="0" />
+        <di:waypoint x="375" y="0" />
+        <di:waypoint x="375" y="30" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_MismatchLimit_di" bpmnElement="Flow_Maker_MismatchLimit">
+        <di:waypoint x="825" y="95" />
+        <di:waypoint x="825" y="210" />
+        <di:waypoint x="957" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Maker_Default_di" bpmnElement="Flow_Maker_Default">
+        <di:waypoint x="800" y="70" />
+        <di:waypoint x="725" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Checker_Gateway_di" bpmnElement="Flow_Checker_Gateway">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1100" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Checker_Approve_di" bpmnElement="Flow_Checker_Approve">
+        <di:waypoint x="1150" y="70" />
+        <di:waypoint x="1225" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Checker_Reject_di" bpmnElement="Flow_Checker_Reject">
+        <di:waypoint x="1125" y="95" />
+        <di:waypoint x="1125" y="210" />
+        <di:waypoint x="1225" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ApprovalNotice_End_di" bpmnElement="Flow_ApprovalNotice_End">
+        <di:waypoint x="1325" y="70" />
+        <di:waypoint x="1407" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_RejectionNotice_End_di" bpmnElement="Flow_RejectionNotice_End">
+        <di:waypoint x="1325" y="210" />
+        <di:waypoint x="1407" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SubProcess_SlaReminder">
+    <bpmndi:BPMNPlane id="BPMNPlane_SubProcess_SlaReminder" bpmnElement="SubProcess_SlaReminder">
+      <bpmndi:BPMNShape id="StartEvent_Goal_di" bpmnElement="StartEvent_Goal">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_SlaReminder_di" bpmnElement="ServiceTask_SlaReminder">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SlaReminder_di" bpmnElement="EndEvent_SlaReminder">
+        <dc:Bounds x="357" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Goal_Reminder_di" bpmnElement="Flow_Goal_Reminder">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Reminder_End_di" bpmnElement="Flow_Reminder_End">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="357" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_SubProcess_SlaDeadline">
+    <bpmndi:BPMNPlane id="BPMNPlane_SubProcess_SlaDeadline" bpmnElement="SubProcess_SlaDeadline">
+      <bpmndi:BPMNShape id="StartEvent_Deadline_di" bpmnElement="StartEvent_Deadline">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_SlaEscalate_di" bpmnElement="ServiceTask_SlaEscalate">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateTimer_PassedDeadline_di" bpmnElement="IntermediateTimer_PassedDeadline">
+        <dc:Bounds x="357" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_SlaEscalateLate_di" bpmnElement="ServiceTask_SlaEscalateLate">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SlaDeadline_di" bpmnElement="EndEvent_SlaDeadline">
+        <dc:Bounds x="657" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Deadline_Escalate_di" bpmnElement="Flow_Deadline_Escalate">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Escalate_Wait_di" bpmnElement="Flow_Escalate_Wait">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="357" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Wait_Late_di" bpmnElement="Flow_Wait_Late">
+        <di:waypoint x="393" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Late_End_di" bpmnElement="Flow_Late_End">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="657" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

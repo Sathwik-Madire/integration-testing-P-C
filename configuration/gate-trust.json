@@ -1,0 +1,9 @@
+{
+  "_comment": "How long Studio lets a stage check run before it gives up. studioCallTimeoutSeconds: how long the coding agent waits for Studio to run a stage's gate and record its completion (.claude/skills/orkest-core/scripts/studio_agent.js); it must cover the longest gate (the security gate runs a scan of up to 30 minutes and the code phase of Stage 8 of up to 15, see .claude/skills/camunda-security-review/scripts/security_gate.py). studioRunTimeoutSeconds: how long one configured check run (configuration/trusted-results.json) may take when Studio runs and signs it (.claude/skills/orkest-core/scripts/trusted_results.js record). completionSources: for a stage whose gate judges the project's files, the kind of configuration/trusted-results.json whose sources (roots and excluded folders) its completion is bound to: Studio signs the hash of them with the completion, so a change to those files after the completion closes the stage until it is completed again (.claude/skills/orkest-core/scripts/generation-state/engine.js, gap 2).",
+  "studioCallTimeoutSeconds": 3000,
+  "studioRunTimeoutSeconds": 3000,
+  "completionSources": {
+    "security": "tests",
+    "readiness": "migration"
+  }
+}

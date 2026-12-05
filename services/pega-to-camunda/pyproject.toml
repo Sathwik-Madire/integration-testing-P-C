@@ -1,0 +1,21 @@
+[project]
+name = "pega-to-camunda"
+version = "0.1.0"
+description = "Orkest AI service: Pega export to workflow graph (FastAPI)."
+license = { text = "Proprietary. Copyright (c) 2026 Truviq Systems Pvt. Ltd. All rights reserved. See the LICENSE file at the repository root." }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn==0.40.0",
+    "python-multipart==0.0.31",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pyyaml==6.0.3", "httpx==0.28.1"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

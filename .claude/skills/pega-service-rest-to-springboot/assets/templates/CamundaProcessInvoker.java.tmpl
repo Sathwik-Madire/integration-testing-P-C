@@ -1,0 +1,42 @@
+package @@PKG@@.camunda;
+
+import io.camunda.client.CamundaClient;
+import io.camunda.client.api.command.ClientException;
+import io.camunda.client.api.command.ClientHttpException;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/**
+ * Starts the process and waits for its result, as a synchronous Pega service waits for its activity. No worker answering
+ * in time, and a job that fails until it raises an incident, both end as a 504 from the engine; an unknown process
+ * definition is a 404. They are reported as ProcessInvocationException.
+ */
+@Component
+public class CamundaProcessInvoker implements ProcessInvoker {
+    private final CamundaClient client;
+    private final Duration timeout;
+
+    public CamundaProcessInvoker(CamundaClient client, @Value("${pega.camunda.request-timeout:PT30S}") Duration timeout) {
+        this.client = client;
+        this.timeout = timeout;
+    }
+
+    @Override
+    public Map<String, Object> invoke(String processId, Map<String, Object> variables, List<String> fetchVariables) {
+        try {
+            var command = client.newCreateInstanceCommand().bpmnProcessId(processId).latestVersion()
+                    .variables(variables).withResult();
+            if (!fetchVariables.isEmpty()) {
+                command = command.fetchVariables(fetchVariables);
+            }
+            return command.requestTimeout(timeout).send().join().getVariablesAsMap();
+        } catch (ClientHttpException e) {
+            throw new ProcessInvocationException(e.code(), processId + ": " + e.reason(), e);
+        } catch (ClientException e) {
+            throw new ProcessInvocationException(500, processId + ": " + e.getMessage(), e);
+        }
+    }
+}

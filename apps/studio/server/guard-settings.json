@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/studio/server/src/guard.ts\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/studio/server/src/guard.ts\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Edit(**/*-connector-choices.json)",
+      "Write(**/*-connector-choices.json)",
+      "Read(~/.orkest-studio/**)",
+      "Edit(~/.orkest-studio/**)",
+      "Write(~/.orkest-studio/**)",
+      "Read(~/.orkest-openbao/**)",
+      "Edit(~/.orkest-openbao/**)",
+      "Write(~/.orkest-openbao/**)",
+      "Read(~/.vault-token)",
+      "Read(~/.bao-token)"
+    ]
+  }
+}

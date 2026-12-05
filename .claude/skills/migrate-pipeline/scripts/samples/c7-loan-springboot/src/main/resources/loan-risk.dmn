@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:camunda="http://camunda.org/schema/1.0/dmn"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_LoanRisk"
+             name="Loan Risk"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.31.0"
+             modeler:executionPlatform="Camunda Platform"
+             modeler:executionPlatformVersion="7.24.0">
+  <decision id="loan-risk" name="Loan Risk" camunda:historyTimeToLive="P30D">
+    <decisionTable id="DecisionTable_LoanRisk" hitPolicy="UNIQUE">
+      <input id="Input_FraudSuspected" label="Fraud suspected">
+        <inputExpression id="InputExpression_FraudSuspected" typeRef="boolean">
+          <text>fraudSuspected</text>
+        </inputExpression>
+      </input>
+      <input id="Input_CreditScore" label="Credit score">
+        <inputExpression id="InputExpression_CreditScore" typeRef="integer">
+          <text>creditScore</text>
+        </inputExpression>
+      </input>
+      <input id="Input_LoanAmount" label="Loan amount">
+        <inputExpression id="InputExpression_LoanAmount" typeRef="long">
+          <text>loanAmount</text>
+        </inputExpression>
+      </input>
+      <output id="Output_RiskLevel" label="Risk level" name="riskLevel" typeRef="string">
+        <outputValues id="UnaryTests_RiskLevels">
+          <text>"LOW","MEDIUM","HIGH"</text>
+        </outputValues>
+      </output>
+      <output id="Output_MaxInterestRate" label="Max interest rate (%)" name="maxInterestRate" typeRef="double" />
+      <rule id="Rule_Fraud">
+        <inputEntry id="UnaryTests_Fraud_Fraud"><text>true</text></inputEntry>
+        <inputEntry id="UnaryTests_Fraud_Score"><text>-</text></inputEntry>
+        <inputEntry id="UnaryTests_Fraud_Amount"><text>-</text></inputEntry>
+        <outputEntry id="LiteralExpression_Fraud_Level"><text>"HIGH"</text></outputEntry>
+        <outputEntry id="LiteralExpression_Fraud_Rate"><text>0</text></outputEntry>
+      </rule>
+      <rule id="Rule_PoorScore">
+        <inputEntry id="UnaryTests_PoorScore_Fraud"><text>false</text></inputEntry>
+        <inputEntry id="UnaryTests_PoorScore_Score"><text>&lt; 500</text></inputEntry>
+        <inputEntry id="UnaryTests_PoorScore_Amount"><text>-</text></inputEntry>
+        <outputEntry id="LiteralExpression_PoorScore_Level"><text>"HIGH"</text></outputEntry>
+        <outputEntry id="LiteralExpression_PoorScore_Rate"><text>0</text></outputEntry>
+      </rule>
+      <rule id="Rule_FairScoreLargeAmount">
+        <inputEntry id="UnaryTests_FairLarge_Fraud"><text>false</text></inputEntry>
+        <inputEntry id="UnaryTests_FairLarge_Score"><text>[500..700[</text></inputEntry>
+        <inputEntry id="UnaryTests_FairLarge_Amount"><text>&gt; 50000</text></inputEntry>
+        <outputEntry id="LiteralExpression_FairLarge_Level"><text>"HIGH"</text></outputEntry>
+        <outputEntry id="LiteralExpression_FairLarge_Rate"><text>0</text></outputEntry>
+      </rule>
+      <rule id="Rule_FairScoreSmallAmount">
+        <inputEntry id="UnaryTests_FairSmall_Fraud"><text>false</text></inputEntry>
+        <inputEntry id="UnaryTests_FairSmall_Score"><text>[500..700[</text></inputEntry>
+        <inputEntry id="UnaryTests_FairSmall_Amount"><text>&lt;= 50000</text></inputEntry>
+        <outputEntry id="LiteralExpression_FairSmall_Level"><text>"MEDIUM"</text></outputEntry>
+        <outputEntry id="LiteralExpression_FairSmall_Rate"><text>7.5</text></outputEntry>
+      </rule>
+      <rule id="Rule_GoodScoreLargeAmount">
+        <inputEntry id="UnaryTests_GoodLarge_Fraud"><text>false</text></inputEntry>
+        <inputEntry id="UnaryTests_GoodLarge_Score"><text>&gt;= 700</text></inputEntry>
+        <inputEntry id="UnaryTests_GoodLarge_Amount"><text>&gt; 100000</text></inputEntry>
+        <outputEntry id="LiteralExpression_GoodLarge_Level"><text>"MEDIUM"</text></outputEntry>
+        <outputEntry id="LiteralExpression_GoodLarge_Rate"><text>5.9</text></outputEntry>
+      </rule>
+      <rule id="Rule_GoodScoreSmallAmount">
+        <inputEntry id="UnaryTests_GoodSmall_Fraud"><text>false</text></inputEntry>
+        <inputEntry id="UnaryTests_GoodSmall_Score"><text>&gt;= 700</text></inputEntry>
+        <inputEntry id="UnaryTests_GoodSmall_Amount"><text>&lt;= 100000</text></inputEntry>
+        <outputEntry id="LiteralExpression_GoodSmall_Level"><text>"LOW"</text></outputEntry>
+        <outputEntry id="LiteralExpression_GoodSmall_Rate"><text>4.2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_LoanRisk">
+      <dmndi:DMNShape id="DMNShape_LoanRisk" dmnElementRef="loan-risk">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,53 @@
+package @@PKG@@.api;
+
+import @@PKG@@.camunda.ProcessInvocationException;
+import @@PKG@@.camunda.ProcessInvoker;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Status of an asynchronous service call (the caller got 202 and a statusUrl): RUNNING, COMPLETED (with the response the
+ * synchronous service would have sent: httpStatus and result), FAILED (an incident: the activity failed) or TERMINATED.
+ * One path per service package of an asynchronous service: BASE/PACKAGE/status/{id}.
+ */
+@RestController
+public class StatusController {
+    private final ProcessInvoker invoker;
+    private final Map<String, ResultMapper.Mapping> mappings = new HashMap<>();
+
+    public StatusController(ProcessInvoker invoker, List<ResultMapper> mappers) {
+        this.invoker = invoker;
+        mappers.forEach(m -> mappings.putAll(m.mappings()));
+    }
+
+    @GetMapping({@@PATHS@@})
+    public ResponseEntity<Object> status(@PathVariable("id") String id) {
+        ProcessInvoker.Instance i = invoker.status(id, List.of());
+        ResultMapper.Mapping m = mappings.get(i.processKey());
+        if (m == null) {
+            throw new ProcessInvocationException(404, "process instance " + id + " is not a call of an asynchronous service of this application", null);
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("processInstanceId", id);
+        switch (i.state()) {
+            case "COMPLETED" -> {
+                ResponseEntity<Object> r = m.response().apply(invoker.status(id, m.fetch()).variables());
+                body.put("status", "COMPLETED");
+                body.put("httpStatus", r.getStatusCode().value());
+                body.put("result", r.getBody());
+            }
+            case "ACTIVE" -> body.put("status", "RUNNING");
+            default -> {
+                body.put("status", i.state());
+                body.put("error", i.message());
+            }
+        }
+        return ResponseEntity.ok(body);
+    }
+}

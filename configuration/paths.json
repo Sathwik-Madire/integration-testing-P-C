@@ -1,0 +1,12 @@
+{
+  "_comment": "The one place that names the repository's data folders, relative to the repository root. Studio (apps/studio/server/src/config.ts) and the Python tools (.claude/skills/orkest-core/scripts/graph_common.py) both read it. BRD_DIR, PROJECTS_DIR and BACKUPS_DIR in the environment override it. The last five name the folders inside one generated project (projects/<slug>/requirements, docs, .agents = generation state, resources = Camunda 8 models, c7ModelRoot = where Camunda 7 and Kogito projects keep models); the Python tools read them through .claude/skills/orkest-core/scripts/project_paths.py and engine.js reads them here, so no tool writes them.",
+  "brdDir": "BRD",
+  "projectsDir": "projects",
+  "backupsDir": "backups",
+  "requirementsDir": "requirements",
+  "docsDir": "docs",
+  "stateDir": ".agents",
+  "resourcesDir": "resources",
+  "schemaDir": "database/schema",
+  "c7ModelRoot": "backend/src/main/resources"
+}

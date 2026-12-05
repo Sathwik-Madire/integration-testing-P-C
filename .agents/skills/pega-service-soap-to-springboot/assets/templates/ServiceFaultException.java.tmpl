@@ -1,0 +1,12 @@
+package @@PKG@@.soap;
+
+import org.springframework.ws.soap.server.endpoint.annotation.FaultCode;
+import org.springframework.ws.soap.server.endpoint.annotation.SoapFault;
+
+/** Pega "Service Error" fault, and the When faults of the Faults tab: a Server fault carrying the message (HTTP 500). */
+@SoapFault(faultCode = FaultCode.SERVER)
+public class ServiceFaultException extends RuntimeException {
+    public ServiceFaultException(String message) {
+        super(message);
+    }
+}

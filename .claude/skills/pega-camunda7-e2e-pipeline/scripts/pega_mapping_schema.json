@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pega-to-Camunda mapping matrix - schema v1.0",
+  "description": "projects/<slug>/requirements/<slug>-pega-mapping.json: one row for every Pega workflow, every step (node) and every edge with a condition of the Pega application graph (BRD/<slug>/pega-graph.json), each with its Camunda target or an explicit unsupported. pegaId is the workflow id for a workflow, '<workflow id>/<node id>' for a step and '<workflow id>/<edge id>' for an edge (node and edge ids repeat across workflows). pega_coverage.py checks the rows against the graph, the BPMN and the executed tests.",
+  "type": "object",
+  "required": ["meta", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schemaVersion", "slug", "pegaGraphSha256"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "type": "string", "enum": ["1.0"] },
+        "slug": { "type": "string", "minLength": 1 },
+        "pegaGraphSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the Pega graph file the matrix was written from; a changed graph makes the matrix stale." }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pegaId", "kind", "pegaLabel", "evidence", "c7Construct", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "pegaId": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["workflow", "step", "edge"] },
+          "pegaLabel": { "type": "string" },
+          "evidence": { "type": "string", "description": "What the graph states for this row, verbatim (display name, type, condition)." },
+          "c7Construct": { "type": "string", "description": "The target construct, for example 'userTask', 'serviceTask (delegate)', 'sequenceFlow with condition'. Camunda 8 matrices name the Camunda 8 construct here." },
+          "bpmnElementId": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "enum": ["mapped", "deviation", "unsupported"] },
+          "reason": { "type": "string", "minLength": 1, "description": "The stated difference of a deviation, or why a row is unsupported." },
+          "testId": { "type": "string", "minLength": 1, "description": "scenarioId of the testScenarios[] entry that proves the row; written only from an executed, passing test." }
+        },
+        "allOf": [
+          { "if": { "properties": { "status": { "enum": ["mapped", "deviation"] } } },
+            "then": { "required": ["bpmnElementId"], "properties": { "c7Construct": { "minLength": 1 } } } },
+          { "if": { "properties": { "status": { "enum": ["deviation", "unsupported"] } } },
+            "then": { "required": ["reason"] } },
+          { "if": { "properties": { "status": { "const": "unsupported" } } },
+            "then": { "not": { "anyOf": [ { "required": ["bpmnElementId"] }, { "required": ["testId"] } ] } } }
+        ]
+      }
+    }
+  }
+}

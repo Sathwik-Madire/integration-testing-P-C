@@ -1,0 +1,9 @@
+vendor/
+node_modules/
+dist/
+target/
+.venv/
+.git/
+.agents/artifacts/*/v*.*
+*.zip
+*.generated.py

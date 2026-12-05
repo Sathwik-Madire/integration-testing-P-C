@@ -1,0 +1,61 @@
+<form role="form" name="reviewLoanForm">
+
+  <script cam-script type="text/form-script">
+    camForm.on('form-loaded', function() {
+      camForm.variableManager.fetchVariable('riskResult');
+    });
+    camForm.on('variables-fetched', function() {
+      var risk = camForm.variableManager.variableValue('riskResult') || {};
+      $scope.riskLevel = risk.riskLevel;
+      $scope.maxInterestRate = risk.maxInterestRate;
+    });
+  </script>
+
+  <h3>Review loan application</h3>
+  <p>Risk level: <strong>{{ riskLevel }}</strong> &middot; max. rate {{ maxInterestRate }} %</p>
+
+  <div class="form-group">
+    <label for="applicantName">Applicant</label>
+    <input id="applicantName" class="form-control" type="text" readonly
+           cam-variable-name="applicantName"
+           cam-variable-type="String" />
+  </div>
+
+  <div class="form-group">
+    <label for="loanAmount">Loan amount (EUR)</label>
+    <input id="loanAmount" class="form-control" type="text" readonly
+           cam-variable-name="loanAmount"
+           cam-variable-type="Long" />
+  </div>
+
+  <div class="form-group">
+    <label for="creditScore">Credit score</label>
+    <input id="creditScore" class="form-control" type="text" readonly
+           cam-variable-name="creditScore"
+           cam-variable-type="Integer" />
+  </div>
+
+  <div class="form-group">
+    <label for="offeredRate">Offered interest rate (%)</label>
+    <input id="offeredRate" class="form-control" type="text" required
+           cam-variable-name="offeredRate"
+           cam-variable-type="Double" />
+  </div>
+
+  <div class="form-group">
+    <label for="approved">Decision</label>
+    <select id="approved" class="form-control" required
+            cam-variable-name="approved"
+            cam-variable-type="Boolean">
+      <option value="true">Approve</option>
+      <option value="false">Decline</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="reviewComment">Comment</label>
+    <textarea id="reviewComment" class="form-control" rows="3"
+              cam-variable-name="reviewComment"
+              cam-variable-type="String"></textarea>
+  </div>
+</form>

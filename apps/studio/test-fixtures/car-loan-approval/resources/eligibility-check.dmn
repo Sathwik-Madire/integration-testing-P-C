@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" id="Definitions_Eligibility" name="Eligibility check" namespace="http://camunda.org/schema/1.0/dmn">
+  <decision id="eligibility-check" name="Eligibility check">
+    <decisionTable id="DecisionTable_1" hitPolicy="FIRST">
+      <input id="Input_score" label="Credit score">
+        <inputExpression id="InputExpression_score" typeRef="number">
+          <text>creditScore</text>
+        </inputExpression>
+      </input>
+      <input id="Input_amount" label="Loan amount">
+        <inputExpression id="InputExpression_amount" typeRef="number">
+          <text>loanAmount</text>
+        </inputExpression>
+      </input>
+      <output id="Output_result" label="Eligibility" name="eligibility" typeRef="string" />
+      <rule id="Rule_low_score">
+        <inputEntry id="Rule_low_score_in1"><text>&lt; 600</text></inputEntry>
+        <inputEntry id="Rule_low_score_in2"><text></text></inputEntry>
+        <outputEntry id="Rule_low_score_out"><text>"NOT_ELIGIBLE"</text></outputEntry>
+      </rule>
+      <rule id="Rule_high_amount">
+        <inputEntry id="Rule_high_amount_in1"><text>&gt;= 600</text></inputEntry>
+        <inputEntry id="Rule_high_amount_in2"><text>&gt; 80000</text></inputEntry>
+        <outputEntry id="Rule_high_amount_out"><text>"NOT_ELIGIBLE"</text></outputEntry>
+      </rule>
+      <rule id="Rule_eligible">
+        <inputEntry id="Rule_eligible_in1"><text>&gt;= 600</text></inputEntry>
+        <inputEntry id="Rule_eligible_in2"><text>&lt;= 80000</text></inputEntry>
+        <outputEntry id="Rule_eligible_out"><text>"ELIGIBLE"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_1">
+      <dmndi:DMNShape id="DMNShape_eligibility" dmnElementRef="eligibility-check">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,28 @@
+[
+  {
+    "scenarioId": "review-expired",
+    "_comment": "CPT-only: the review SLA timer (Event_ReviewTimeout, reviewSla PT72H for amount 20000) is fired by CPT time travel (wait-time -> context.increaseTime). The C7 baseline runner does not support wait-time, so this scenario is not in loan-scenarios.json.",
+    "processId": "loan-origination",
+    "variables": {
+      "applicantName": "Ada Lovelace",
+      "applicantEmail": "ada@example.com",
+      "loanAmount": 20000,
+      "employmentType": "EMPLOYED",
+      "businessKey": "bk-rev-expired"
+    },
+    "steps": [
+      {
+        "action": "wait-time",
+        "duration": "PT73H",
+        "elementId": "Task_ReviewLoan"
+      }
+    ],
+    "expectedEndEventIds": [
+      "End_ReviewExpired"
+    ],
+    "expectedVariables": {
+      "loanAmount": 20000,
+      "reviewSla": "PT72H"
+    }
+  }
+]

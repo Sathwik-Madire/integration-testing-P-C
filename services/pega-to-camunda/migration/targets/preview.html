@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case preview</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#1c2430; --muted:#5d6b7a; --line:#d5dce3; --accent:#0b5cab; --alt:#9a3412; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header, main { max-width:900px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0 0 8px; }
+  select, input, textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); }
+  input[readonly], textarea[readonly] { background:#eef1f4; color:var(--muted); }
+  .chevron { display:flex; flex-wrap:wrap; gap:2px; margin:12px 0 4px; }
+  .chevron button { border:0; cursor:pointer; padding:10px 22px 10px 26px; background:var(--line); color:var(--ink); font:inherit;
+    clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%); }
+  .chevron button.done { background:#b9d3ee; }
+  .chevron button.current { background:var(--accent); color:#fff; }
+  .chevron.alt button { background:#f6ddd1; }
+  .chevron.alt button.current { background:var(--alt); color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  label { display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:13px; }
+  label > :not(span) { color:var(--ink); font-size:15px; }
+  .wide { grid-column:1 / -1; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; } th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  .muted { color:var(--muted); font-size:13px; }
+  .actions { margin-top:12px; display:flex; gap:8px; justify-content:flex-end; }
+  .actions button { padding:8px 16px; border-radius:4px; border:1px solid var(--accent); background:var(--accent); color:#fff; font:inherit; }
+  .actions button.secondary { background:#fff; color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <label><span>Case type</span><select id="case"></select></label>
+  <div class="muted">A preview of the migrated screens, built from the Pega export. It is not connected to an engine.</div>
+</header>
+<main>
+  <div class="chevron" id="primary"></div>
+  <div class="chevron alt" id="alternate"></div>
+  <div id="stage"></div>
+</main>
+<script>
+const MODEL = /*MODEL*/null;
+const forms = new Map(MODEL.forms.map(f => [f.id, f]));
+let caseIndex = 0, stageId = null;
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function control(field) {
+  if (field.type === "table") {
+    const head = el("tr", {}, ...field.columns.map(c => el("th", { textContent: c.label })));
+    const row = el("tr", {}, ...field.columns.map(() => el("td", { textContent: "…" })));
+    return el("table", {}, el("thead", {}, head), el("tbody", {}, row));
+  }
+  if (field.type === "select")
+    return el("select", { disabled: field.readonly }, ...field.options.map(o => el("option", { value: o.value, textContent: o.label })));
+  if (field.type === "radio")
+    return el("div", {}, ...field.options.map(o => el("div", {},
+      el("input", { type: "radio", name: field.key, value: o.value, disabled: field.readonly }), " " + o.label)));
+  if (field.type === "textarea") return el("textarea", { rows: 3, readOnly: field.readonly, required: field.required });
+  const types = { number: "number", checkbox: "checkbox", date: "date", datetime: "datetime-local", email: "email" };
+  return el("input", { type: types[field.type] || "text", readOnly: field.readonly, required: field.required });
+}
+
+function formCard(task, flow) {
+  const form = forms.get(task.form);
+  const grid = el("div", { className: "grid" }, ...(form ? form.fields : []).map(f =>
+    el("label", { className: f.type === "table" || f.type === "textarea" ? "wide" : "" },
+      el("span", { textContent: f.label + (f.required ? " *" : "") + (f.pega_component ? "  ·  " + f.pega_component : "") }), control(f))));
+  const to = task.assignment.value ? `${task.assignment.type}: ${task.assignment.value}` : task.assignment.type;
+  return el("section", { className: "card" },
+    el("h3", { textContent: task.name }),
+    el("div", { className: "muted", textContent: `${flow.label || flow.name} · assigned to ${to}` + (form && form.synthesized ? " · form built without a Pega screen" : "") }),
+    grid,
+    el("div", { className: "actions" }, el("button", { className: "secondary", type: "button", textContent: "Cancel" }),
+      ...(task.actions || []).map(a => el("button", { type: "button", textContent: a.id === "approve" || a.id === "reject" ? a.label : "Submit: " + a.label }))));
+}
+
+function render() {
+  const c = MODEL.cases[caseIndex];
+  if (!c) { document.getElementById("stage").textContent = "The export holds no case type."; return; }
+  stageId = c.stages.some(s => s.id === stageId) ? stageId : c.initial_stage;
+  const primaries = c.stages.filter(s => s.kind === "primary");
+  const at = primaries.findIndex(s => s.id === stageId);
+  for (const [box, kind] of [["primary", "primary"], ["alternate", "alternate"]]) {
+    document.getElementById(box).replaceChildren(...c.stages.filter(s => s.kind === kind).map((s, i) => el("button", {
+      type: "button", textContent: s.name, className: s.id === stageId ? "current" : kind === "primary" && i < at ? "done" : "",
+      onclick: () => { stageId = s.id; render(); } })));
+  }
+  const stage = c.stages.find(s => s.id === stageId);
+  const flows = new Map(c.flows.map(f => [f.id, f]));
+  const parts = [];
+  if (stage) {
+    parts.push(el("div", { className: "muted", textContent:
+      [stage.entry_status && "Status: " + stage.entry_status, stage.resolution_status && "Resolves as: " + stage.resolution_status,
+       c.sla && `Case SLA ${c.sla.name}: goal ${c.sla.goal || "-"}, deadline ${c.sla.deadline || "-"}`].filter(Boolean).join(" · ") }));
+    for (const group of stage.groups) for (const item of group) {
+      const flow = flows.get(item.flow);
+      if (item.condition) parts.push(el("div", { className: "muted", textContent: "Only when: " + item.condition.source }));
+      parts.push(...flow.nodes.filter(n => n.type === "user_task").map(n => formCard(n, flow)));
+    }
+    if (parts.length === 1) parts.push(el("section", { className: "card", textContent: "No screens in this stage." }));
+  }
+  document.getElementById("stage").replaceChildren(...parts);
+}
+
+document.getElementById("title").textContent = MODEL.application.name;
+const picker = document.getElementById("case");
+picker.append(...MODEL.cases.map((c, i) => el("option", { value: i, textContent: c.name })));
+picker.onchange = () => { caseIndex = Number(picker.value); stageId = null; render(); };
+render();
+</script>
+</body>
+</html>

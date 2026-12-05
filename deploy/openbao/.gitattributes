@@ -1,0 +1,4 @@
+# Scripts and configuration run on Linux: keep Unix line endings even when checked out on Windows.
+*.sh  text eol=lf
+*.hcl text eol=lf
+*.yml text eol=lf

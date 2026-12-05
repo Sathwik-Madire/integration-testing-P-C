@@ -1,0 +1,107 @@
+{
+  "_comment": "The one place for the plain help Studio shows under each setting in the card 'Settings this project needs from you' when the agent wrote none (the agent's own howToGet in <slug>-required-env.json always wins). limits are what a howToGet may hold (.claude/skills/orkest-core/scripts/required_env.py and apps/studio/server/src/openbao/required-env.ts both read them). commentWidth wraps the comments of a generated .env.example. ignoreEnvNames are common system variables the undeclared-variable warning skips. exampleFiles says how .claude/skills/orkest-core/scripts/required_env.py finds the application folders of a generated project (a folder with one of buildMarkers, searched maxScanDepth levels down, skipping skipFolders) and which source files it reads. Each entry has a case-insensitive `match` pattern tried against the setting NAME, in order, first hit wins; `steps` in plain words for a business user; `format` with a made-up placeholder, never a realistic secret; `source` the official page every factual step was checked against on 2026-11-17 (shown as 'More help'). An entry with `unverified: true` holds general advice no official page was checked for: the card adds 'check this with your administrator'. Never write a real value here.",
+  "limits": { "maxSteps": 5, "maxStepLength": 220, "maxFormatLength": 160, "commentWidth": 96 },
+  "ignoreEnvNames": ["PATH", "HOME", "USER", "USERNAME", "SHELL", "TERM", "LANG", "TZ", "CI", "JAVA_HOME", "NODE_ENV", "PORT", "PWD", "TEMP", "TMP"],
+  "exampleFiles": { "sourceExtensions": [".java", ".kt", ".ts", ".tsx", ".js", ".mjs", ".py", ".yaml", ".yml", ".properties"], "buildMarkers": ["pom.xml", "build.gradle", "build.gradle.kts", "pyproject.toml", "requirements.txt", "go.mod", "package.json"], "skipFolders": ["node_modules", "target", "build", "dist", "out", "versions", "security", "c7-source", "pega-to-camunda"], "maxScanBytes": 524288, "maxScanDepth": 2 },
+  "entries": [
+    {
+      "id": "gmail-app-password",
+      "match": "^(GMAIL|GOOGLE)[A-Z0-9_]*(PASSWORD|PASS|PASSCODE)$",
+      "steps": [
+        "Sign in to the Google account that will send the e-mail and turn on 2-Step Verification (an App Password cannot be made without it).",
+        "Open myaccount.google.com/apppasswords, give the password a name such as the name of this project, and create it.",
+        "Copy the password Google shows and type it into the box below. If you lose it, delete it in Google and make a new one.",
+        "Use it for this project only, and remove it in your Google account if it is ever lost or shared."
+      ],
+      "format": "the password Google shows, for example <your-app-password>",
+      "source": "https://support.google.com/accounts/answer/185833"
+    },
+    {
+      "id": "mail-host",
+      "match": "(MAIL|SMTP)[A-Z0-9_]*HOST",
+      "steps": [
+        "This is the address of the mail server that sends the e-mail. Your IT team or your e-mail provider gives it to you.",
+        "For a Gmail or Google Workspace account it is smtp.gmail.com."
+      ],
+      "format": "a server name such as <mail.your-company.com>",
+      "source": "https://knowledge.workspace.google.com/admin/gmail/send-email-from-a-printer-scanner-or-app"
+    },
+    {
+      "id": "mail-port",
+      "match": "(MAIL|SMTP)[A-Z0-9_]*PORT",
+      "steps": [
+        "This is the number the mail server listens on for sending. Your IT team or e-mail provider gives it to you.",
+        "For Gmail use 587 for a TLS connection or 465 for an SSL connection."
+      ],
+      "format": "a number such as <587>",
+      "source": "https://knowledge.workspace.google.com/admin/gmail/send-email-from-a-printer-scanner-or-app"
+    },
+    {
+      "id": "mail-username",
+      "match": "(MAIL|SMTP)[A-Z0-9_]*(USER|USERNAME|LOGIN)",
+      "steps": [
+        "This is the account that signs in to the mail server to send the e-mail.",
+        "For Gmail it is the full e-mail address of the Google account, for example <you@your-company.com>."
+      ],
+      "format": "an e-mail address such as <you@your-company.com>",
+      "source": "https://knowledge.workspace.google.com/admin/gmail/send-email-from-a-printer-scanner-or-app"
+    },
+    {
+      "id": "mail-password",
+      "match": "(MAIL|SMTP)[A-Z0-9_]*(PASSWORD|PASS)",
+      "steps": [
+        "This is the password of the account that sends the e-mail. Ask your IT team or e-mail provider which one to use.",
+        "For a Gmail account use an App Password, not the normal password: it needs 2-Step Verification, and a work or school account may not allow it (ask your administrator).",
+        "Open myaccount.google.com/apppasswords to make one, copy it when it appears, and keep it for this project only."
+      ],
+      "format": "the password, or for Gmail the one Google shows, such as <your-app-password>",
+      "source": "https://support.google.com/accounts/answer/185833"
+    },
+    {
+      "id": "postgres-url",
+      "match": "(^|_)(DB|DATABASE|POSTGRES|POSTGRESQL|PG)[A-Z0-9_]*(URL|URI)$",
+      "steps": [
+        "This is the address of the PostgreSQL database. Whoever runs the database (your IT team or the person who installed it) gives you the host, the port and the database name.",
+        "Put them together in the form shown below. If the database is on this computer the host is localhost, and PostgreSQL's usual port is 5432."
+      ],
+      "format": "jdbc:postgresql://<host>:<port>/<database>",
+      "source": "https://jdbc.postgresql.org/documentation/use/"
+    },
+    {
+      "id": "postgres-username",
+      "match": "(^|_)(DB|DATABASE|POSTGRES|POSTGRESQL|PG)[A-Z0-9_]*(USER|USERNAME)$",
+      "steps": [
+        "This is the database account the application signs in with. Ask whoever runs the database which account to use for this project."
+      ],
+      "format": "an account name such as <app_user>",
+      "unverified": true
+    },
+    {
+      "id": "postgres-password",
+      "match": "(^|_)(DB|DATABASE|POSTGRES|POSTGRESQL|PG)[A-Z0-9_]*(PASSWORD|PASS)$",
+      "steps": [
+        "This is the password of that database account. Whoever runs the database sets it or gives it to you.",
+        "If you installed the database yourself, it is the password you chose for that account."
+      ],
+      "unverified": true
+    },
+    {
+      "id": "webhook-url",
+      "match": "WEBHOOK",
+      "steps": [
+        "This is the web address the other service gave you to send messages to. Look for the word webhook in that service's settings, and copy the address it shows."
+      ],
+      "format": "an address such as <https://your-service.example/hooks/your-id>",
+      "unverified": true
+    },
+    {
+      "id": "api-key",
+      "match": "(API[_]?KEY|TOKEN|SECRET)",
+      "steps": [
+        "This is a key or token that the other service gives you so the application can use it. Sign in to that service and look for API keys, tokens or developer settings.",
+        "Create a new key for this project, copy it when it appears, and keep it for this project only."
+      ],
+      "unverified": true
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Orkest-Migrate: application.yaml template for <slug>/app/src/main/resources/application.yaml
+# Keys are defined once in .claude/standards/migration-implementation.md section 5. Do not invent others.
+#
+# Placeholders: {{artifactId}} (= <slug>-app)
+#
+# Target: local Camunda 8 Run started by /start (c8ctl cluster start), self-managed, no authentication.
+#   Orchestration Cluster REST API: http://localhost:8080   (the API itself is under /v2)
+#   Zeebe gRPC gateway:             http://localhost:26500
+# Override per environment with CAMUNDA_CLIENT_* environment variables or a Spring profile; never commit
+# credentials here (migration standard section 1, rule 7).
+
+spring:
+  application:
+    name: {{artifactId}}
+
+# C8 Run serves Operate/Tasklist/REST on 8080, so the app must use a different port.
+server:
+  port: 8090
+
+camunda:
+  client:
+    mode: self-managed
+    auth:
+      method: none
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8080
+    # Resource deployment at startup is driven by @Deployment on the Application class.
+    # Tests that deploy their own set with @TestDeployment set camunda.client.deployment.enabled=false.
+    # Per-job-type tuning goes under camunda.client.worker.override.<jobType>.* (see the standard).
+
+# OPTIONAL-WEB: only when spring-boot-starter-actuator is on the classpath.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    # Raise to DEBUG to see job activation details while debugging workers.
+    io.camunda.client: INFO

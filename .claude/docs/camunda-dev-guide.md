@@ -1,0 +1,594 @@
+# Camunda 8 Development Guide
+
+Only non-obvious, Camunda-specific patterns that you can't infer from general knowledge. Read before generating any Camunda resources.
+
+---
+
+## MCP Server Setup
+
+### Camunda Docs MCP — REQUIRED (documentation lookups)
+
+URL: `https://camunda-docs.mcp.kapa.ai`
+Provides: `search_camunda_knowledge_sources` — semantic search over Camunda 8 docs, forum posts, blogs.
+This is how the AI agent looks up connector-specific configs (Slack, Kafka, SendGrid task types and input targets), current API patterns, and BPMN element support. Without it, the agent relies on training data which may be outdated.
+
+First use requires Google sign-in (rate limiting: 40 req/hr, 200 req/day).
+
+**Claude Code:**
+```bash
+claude mcp add camunda-docs --transport http https://camunda-docs.mcp.kapa.ai
+```
+
+**Other tools (VS Code Copilot, Cursor, ChatGPT Desktop):**
+```json
+{ "mcpServers": { "camunda docs": { "url": "https://camunda-docs.mcp.kapa.ai" } } }
+```
+See https://docs.camunda.io/docs/reference/mcp-docs/ for IDE-specific setup.
+
+### Camunda Orchestration Cluster MCP — OPTIONAL (C8 Run 8.9+)
+
+URL: `http://localhost:8080/mcp/cluster` (built-in, enabled by default)
+Provides: start instances, search tasks/instances/incidents, resolve incidents, get BPMN XML.
+Does NOT provide deployment.
+
+This overlaps with c8ctl (which covers all the same operations plus deployment, watch mode, profiles). Use if your tool supports MCP natively (e.g., Claude Desktop), otherwise c8ctl is preferred.
+
+**Claude Code:** `claude mcp add camunda --transport http http://localhost:8080/mcp/cluster`
+SaaS does not have a built-in MCP endpoint — use c8ctl instead for SaaS operations.
+
+---
+
+## BPMN for Camunda 8 (Zeebe)
+
+### Required Namespaces and Attributes
+
+```xml
+<bpmn:definitions
+  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+  modeler:executionPlatform="Camunda Cloud"
+  modeler:executionPlatformVersion="<templateEngineVersion of the project's row in camunda-versions.json>"
+  ...>
+  <bpmn:process id="my-process" isExecutable="true">
+```
+
+The `zeebe` namespace and `isExecutable="true"` are mandatory. Without `modeler:executionPlatform`, Camunda Modeler won't recognize it as a C8 process.
+
+### Zeebe Extension Elements
+
+**Service task (custom job worker):**
+```xml
+<zeebe:taskDefinition type="my-task-type" retries="3"/>
+```
+The `type` string must exactly match the `taskType` in worker registration. Case-sensitive.
+
+**Business rule task (DMN):**
+```xml
+<zeebe:calledDecision decisionId="risk-assessment" resultVariable="riskLevel"/>
+```
+
+**User task (Camunda Form):**
+```xml
+<zeebe:formDefinition formId="my-form-id"/>
+<zeebe:userTask/>
+```
+The `formId` must match the `id` field in the `.form` JSON file.
+The `<zeebe:userTask/>` element is **required** for native Camunda user tasks (8.5+). Without it, the task falls back to the deprecated job-based implementation and won't appear in the user-tasks API or Tasklist.
+
+**Setting variables via IO mapping (e.g., before a notification task):**
+```xml
+<zeebe:ioMapping>
+  <zeebe:input source="some-value" target="myVariable"/>
+</zeebe:ioMapping>
+```
+
+### FEEL Expressions in BPMN
+
+All FEEL expressions must be prefixed with `=`:
+```xml
+<bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=riskLevel = "HIGH"</bpmn:conditionExpression>
+```
+
+**Timer durations** — use ISO 8601 directly (no `=` FEEL prefix needed for static values):
+```xml
+<!-- Days — P prefix (no T): -->
+<bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+
+<!-- Hours — PT prefix: -->
+<bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT120H</bpmn:timeDuration>
+```
+
+**Common mistakes that cause `EXTRACT_VALUE_ERROR` incidents:**
+- `="PT7D"` — WRONG: evaluates as FEEL string literal, not a duration
+- `PT7D` — WRONG: invalid ISO 8601 (`D` cannot follow `T`; days go BEFORE the `T` separator)
+- `=duration("PT7D")` — WRONG: `duration("PT7D")` returns NULL because `PT7D` is invalid
+
+**Correct FEEL form when you need a dynamic/variable duration:**
+```xml
+<bpmn:timeDuration xsi:type="bpmn:tFormalExpression">=duration("P7D")</bpmn:timeDuration>
+```
+
+### Message Catch Events — Subscription Config (CRITICAL)
+
+Every message catch event (`bpmn:intermediateCatchEvent` or `bpmn:boundaryEvent` with a `<bpmn:messageEventDefinition>`) **requires exactly ONE `<zeebe:subscription>`** inside the message event definition's extension elements.
+
+- **Zero subscriptions** → process gets stuck — incoming messages are never matched
+- **Two or more subscriptions** → deployment fails with "Too many subscription configurations"
+
+**Correct pattern for C8 Run (localhost):**
+```xml
+<bpmn:intermediateCatchEvent id="Event_WaitForPayment" name="Payment received">
+  <bpmn:extensionElements/>
+  <bpmn:messageEventDefinition id="MessageDef_Payment" messageRef="Message_PaymentReceived">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:messageEventDefinition>
+</bpmn:intermediateCatchEvent>
+```
+
+The `Message_PaymentReceived` ref must be defined in `<bpmn:definitions>`:
+```xml
+<bpmn:message id="Message_PaymentReceived" name="PaymentReceived" />
+```
+
+**Rules:**
+- `correlationKey` is a FEEL expression — must reference a process variable: `="staticValue"` or `=orderId`
+- The value of `correlationKey` at runtime must match what the sender passes in `correlationKeys` on the publish-message API call
+- **Message start events** do NOT need a `correlationKey` — they create new instances, not correlate to existing ones
+- One `<bpmn:message>` definition per unique message name — reuse the same `messageRef` if the same message name is used in multiple places
+
+**C8 Run publish message (via c8ctl):**
+```bash
+c8 publish message --name PaymentReceived --correlationKey "order-123"
+```
+
+**C8 Run publish message (via REST API):**
+```bash
+curl -X POST http://localhost:8080/v2/messages/publication \
+  -H "Content-Type: application/json" \
+  -d '{ "messageName": "PaymentReceived", "correlationKey": "order-123" }'
+```
+
+---
+
+### Wildcard Error Catching
+
+An empty `<bpmn:errorEventDefinition/>` on a boundary event catches ANY error (wildcard). To catch specific errors, add `errorRef`.
+
+### Non-Interrupting Events
+
+Boundary events default to `cancelActivity="true"` (interrupting). For non-interrupting (e.g., reminder timers), explicitly set `cancelActivity="false"`.
+
+**CRITICAL — Error boundary events MUST be interrupting in Zeebe:**
+`cancelActivity="false"` on an error boundary event causes deployment to fail:
+`"Non-Interrupting event of this type is not allowed"`
+
+Only **timer** and **message** boundary events support `cancelActivity="false"`. Error, escalation, and compensation boundary events must always interrupt the activity (omit `cancelActivity` or set to `"true"`).
+
+```xml
+<!-- CORRECT — error boundary event (interrupting, no cancelActivity needed) -->
+<bpmn:boundaryEvent id="BoundaryEvent_OnError" attachedToRef="Task_A">
+  <bpmn:outgoing>Flow_Error</bpmn:outgoing>
+  <bpmn:errorEventDefinition errorRef="Error_Code" />
+</bpmn:boundaryEvent>
+
+<!-- CORRECT — timer boundary event (non-interrupting allowed) -->
+<bpmn:boundaryEvent id="BoundaryEvent_Reminder" cancelActivity="false" attachedToRef="Task_A">
+  <bpmn:outgoing>Flow_Reminder</bpmn:outgoing>
+  <bpmn:timerEventDefinition>
+    <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+  </bpmn:timerEventDefinition>
+</bpmn:boundaryEvent>
+
+<!-- WRONG — error boundary event with cancelActivity="false" → deployment fails -->
+<bpmn:boundaryEvent id="BoundaryEvent_OnError" cancelActivity="false" attachedToRef="Task_A">
+  <bpmn:errorEventDefinition errorRef="Error_Code" />
+</bpmn:boundaryEvent>
+```
+
+### Timer Start Events
+
+Processes with **only** a timer start event cannot be started manually via `createProcessInstance` API or `c8 create pi`. For local development and testing, add a second `<bpmn:startEvent>` (none type) alongside the timer. Both are valid — the timer fires on schedule, the none event allows manual triggering.
+
+---
+
+## DMN Decision Tables
+
+### Namespace (must be exact):
+```xml
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" ...>
+```
+
+### Non-obvious rules:
+- Output string values **must be quoted**: `"HIGH"` not `HIGH` — unquoted = silent evaluation failure
+- Empty `<text></text>` in input entries = **wildcard** (matches anything)
+- List matching for strings: `"US","GB","DE"` (comma-separated, each quoted)
+- Reference from BPMN: `<zeebe:calledDecision decisionId="..." resultVariable="..."/>`
+- **`resultVariable` overwrites**: The DMN output is stored in the variable named by `resultVariable`. If this matches an existing process variable (e.g., an input), it **overwrites** it. Use a distinct name (e.g., `qualified` not `resumeScore`) to avoid clobbering input data.
+
+### Result variable type mapping (critical for BPMN gateway conditions)
+
+The type of value stored in `resultVariable` depends on the number of output columns:
+
+| Output columns | Hit policy | `resultVariable` type | Correct BPMN condition |
+|---------------|------------|----------------------|------------------------|
+| 1 column | FIRST / UNIQUE / ANY | **Plain primitive** (`"ELIGIBLE"`, `42`, `true`) | `=myVar = "ELIGIBLE"` |
+| 2+ columns | FIRST / UNIQUE / ANY | **Context object** (`{decision: "DENY", code: "50"}`) | `=myVar.decision = "DENY"` |
+| any | COLLECT / RULE ORDER | **List** of primitives or contexts | `=some(x in myVar satisfies x = "OK")` |
+
+**Never** access `.outputColumnName` on the result of a single-output DMN — it returns `null`,
+causing a `CONDITION_ERROR: Expected at least one condition to evaluate to true` incident on every instance.
+
+---
+
+## Camunda Forms
+
+- File extension: `.form`
+- Schema: `"type": "default"`, `"schemaVersion": 18` (for Camunda 8.7+)
+- Always set `"executionPlatform": "Camunda Cloud"` and `"executionPlatformVersion": "<templateEngineVersion of the project's row in camunda-versions.json>"`
+- The `id` field links to `<zeebe:formDefinition formId="..."/>` in the BPMN
+- Form `key` values map directly to process variables
+- Deploy `.form` files alongside BPMN in the same deployment request
+
+---
+
+## Connectors (40+ built-in)
+
+All outbound connectors (REST, Slack, Kafka, SendGrid, OpenAI, AWS, etc.) use the **same BPMN structure**. Only the task type and input target names change per connector.
+
+### Universal pattern:
+```xml
+<zeebe:taskDefinition type="<CONNECTOR_TASK_TYPE>" retries="3"/>
+<zeebe:ioMapping>
+  <zeebe:input source="<value or FEEL expression>" target="<connector-specific-field>"/>
+  <!-- more inputs as needed -->
+</zeebe:ioMapping>
+<zeebe:taskHeaders>
+  <zeebe:header key="resultVariable" value="myResult"/>
+  <zeebe:header key="resultExpression" value="=<FEEL expression to extract fields>"/>
+  <zeebe:header key="retryBackoff" value="PT0S"/>
+</zeebe:taskHeaders>
+```
+
+### To configure any specific connector:
+1. Look up the connector in Camunda docs (use the Docs MCP tool or https://docs.camunda.io/docs/components/connectors/out-of-the-box-connectors/)
+2. Find the **task type** (e.g., `io.camunda:http-json:1`, `io.camunda:slack:1`, `io.camunda:kafka:1`)
+3. Find the **required input target names** and expected values
+4. Apply them to the pattern above
+
+Secrets (API keys, tokens) are referenced as `{{secrets.MY_SECRET}}` in input values.
+
+### Non-obvious connector behaviors:
+- Inputs (method, URL, body, auth, etc.) go in `<zeebe:ioMapping>` as `<zeebe:input>`
+- Outputs (result extraction) go in `<zeebe:taskHeaders>` as `<zeebe:header>` — NOT in ioMapping
+- Response shape for REST: `response.status`, `response.headers`, `response.body`
+- `retryBackoff` is a reserved header key handled by the connector runtime
+
+### REST connector example (most common, `io.camunda:http-json:1`):
+```xml
+<zeebe:taskDefinition type="io.camunda:http-json:1" retries="1"/>
+<zeebe:ioMapping>
+  <zeebe:input source="noAuth" target="authentication.type"/>
+  <zeebe:input source="POST" target="method"/>
+  <zeebe:input source="http://localhost:3001/api/endpoint" target="url"/>
+  <zeebe:input source="={&#10;  &quot;name&quot;: applicantName,&#10;  &quot;email&quot;: email&#10;}" target="body"/>
+  <zeebe:input source="20" target="connectionTimeoutInSeconds"/>
+  <zeebe:input source="20" target="readTimeoutInSeconds"/>
+</zeebe:ioMapping>
+<zeebe:taskHeaders>
+  <zeebe:header key="resultExpression" value="={&#10;  verified: response.body.verified,&#10;  score: response.body.score&#10;}"/>
+  <zeebe:header key="retryBackoff" value="PT0S"/>
+</zeebe:taskHeaders>
+```
+
+### REST connector input targets (must be exact):
+`method`, `url`, `body`, `headers`, `queryParameters`, `authentication.type`, `authentication.token`, `authentication.username`, `authentication.password`, `connectionTimeoutInSeconds`, `readTimeoutInSeconds`
+
+---
+
+## Agentic BPMN (AI Agents)
+
+Requires Camunda 8.8+ (C8 Run 8.8+ bundles the Connector Runtime with AI Agent support).
+
+### Ad-hoc Sub-process
+
+The agent's toolbox. Each inner activity is a "tool" the agent can invoke dynamically.
+
+```xml
+<bpmn:adHocSubProcess id="agent-tools" name="Support Agent">
+  <bpmn:extensionElements>
+    <zeebe:taskDefinition type="io.camunda.agenticai:aiagent-job-worker:1" retries="3"/>
+    <zeebe:adHoc outputCollection="toolCallResults"
+      outputElement="={id: toolCall._meta.id, name: toolCall._meta.name, content: toolCallResult}"/>
+    <zeebe:ioMapping>
+      <!-- AI Agent connector inputs go here -->
+    </zeebe:ioMapping>
+    <zeebe:taskHeaders>
+      <zeebe:header key="resultVariable" value="agent"/>
+    </zeebe:taskHeaders>
+  </bpmn:extensionElements>
+  <!-- Tools: root activities with NO incoming sequence flows, NO start/end events -->
+  <bpmn:serviceTask id="MyTool" name="My Tool">...</bpmn:serviceTask>
+</bpmn:adHocSubProcess>
+```
+
+Non-obvious rules:
+- **No start/end events** inside — activities are activated by the agent, not by flow
+- Must contain at least one activity
+- Do **not** set `cancelRemainingInstances` when using `zeebe:taskDefinition` (job worker / AI Agent Sub-process) — the engine rejects this combination
+- Tool name = activity `name` attribute, tool description = `<bpmn:documentation>` element (or name if no docs)
+- Tools can be any activity: service tasks, connectors, script tasks, user tasks, or sub-processes
+
+### AI Agent Connector
+
+**AI Agent Sub-process** (recommended) — applied directly to the ad-hoc sub-process:
+- Task type: `io.camunda.agenticai:aiagent-job-worker:1`
+- Tool calling loop handled internally (no explicit loop in BPMN)
+
+**AI Agent Task** (explicit loop) — applied to a regular service task:
+- Task type: `io.camunda:agentic-ai:1`
+- Requires explicit BPMN loop: agent task → gateway (`=not(agent.toolCalls = null) and count(agent.toolCalls) > 0`) → ad-hoc sub-process (parallel multi-instance) → back to agent task
+
+Input targets are **provider-specific** — nested under `provider.<type>.*`. Example for Anthropic:
+
+| Input target | Description |
+|---|---|
+| `provider.type` | `anthropic`, `openai`, `azureOpenAi`, `googleVertexAi`, `bedrock`, `openaiCompatible` |
+| `provider.anthropic.authentication.apiKey` | API key — use `{{secrets.MY_KEY}}` |
+| `provider.anthropic.model.model` | Model ID exactly as the provider names it (the person's choice) |
+| `provider.anthropic.model.parameters.maxTokens` | Max tokens per LLM call |
+| `provider.anthropic.model.parameters.temperature` | Temperature (0-1) |
+| `data.systemPrompt.prompt` | Agent behavior and goal (**FEEL required** — use `="prompt text"`) |
+| `data.userPrompt.prompt` | The user request (**FEEL required** — e.g. `="Handle: " + issue`) |
+| `agentContext` | `=agent.context` — pass back for memory across iterations |
+| `data.memory.storage.type` | `in-process` (default), `camunda-document`, `custom` — **hyphenated, not camelCase** |
+| `data.memory.contextWindowSize` | Number of messages to retain |
+| `data.limits.maxModelCalls` | Max LLM calls before stopping (safety limit) |
+
+Other providers follow the same pattern: `provider.openai.authentication.apiKey`, `provider.openai.model.model`, etc.
+
+Result variable: `agent` — contains `agent.context`, `agent.response`, `agent.toolCalls`.
+
+### `fromAi()` — Tool Parameter Definitions
+
+Tags input values as AI-generated so the connector auto-builds JSON Schema tool definitions. Used in `zeebe:input` mappings of tools inside the ad-hoc sub-process.
+
+```
+=fromAi(toolCall.<paramName>, "<description>", "<type>")
+```
+
+Types: `string` (default), `number`, `boolean`, `array`, `object`. The `toolCall.` prefix is required.
+
+Example — REST connector tool with an AI-generated URL parameter:
+```xml
+<zeebe:input source="=&quot;http://localhost:3001/api/customers/&quot; + fromAi(toolCall.customerId, &quot;Customer ID to look up&quot;, &quot;string&quot;)" target="url"/>
+```
+
+### Tool Result Collection (critical)
+
+Every tool **must** write its output to a variable named `toolCallResult`. The `zeebe:adHoc` element on the ad-hoc sub-process collects these and maps them back to tool call IDs for the LLM. Without this, the agent stalls after the first tool call.
+
+How to set `toolCallResult` depends on the task type:
+- **HTTP/REST connector:** `resultExpression` header → `={toolCallResult: response.body}`
+- **Script task:** `<zeebe:script resultVariable="toolCallResult" .../>`
+- **User task:** output mapping → `<zeebe:output source="=myFormVar" target="toolCallResult"/>`
+
+### Sub-flow Tool Pattern
+
+The agent discovers tools by finding **root elements** in the ad-hoc sub-process (elements with no incoming sequence flows). A sub-process counts as one root element, so everything inside it is hidden from the agent — it's implementation detail.
+
+This enables multi-step tools:
+```
+[sub-process "Send message and wait for reply"]
+  └── Service Task (send) → Sequence Flow → Intermediate Catch Event (wait for callback)
+```
+
+The agent sees one tool. BPMN executes two steps. The sub-process is the tool entry point; the catch event inside has an incoming flow so it's not discovered as a separate tool.
+
+Use this for any tool that needs to:
+- Send a message and wait for an async callback
+- Start an external process and poll for completion
+- Make a request, wait for human approval, then continue
+
+### Webhook Connector in Agent Tools
+
+Use `io.camunda:webhook:1` as an intermediate catch event inside a sub-flow tool. This enables tools that send a request and wait for an async reply via HTTP callback.
+
+```xml
+<bpmn:intermediateCatchEvent id="WaitForReply" name="Wait for reply">
+  <bpmn:extensionElements>
+    <zeebe:taskDefinition type="io.camunda:webhook:1" />
+    <zeebe:properties>
+      <zeebe:property name="inbound.type" value="io.camunda:webhook:1" />
+      <zeebe:property name="inbound.context" value="my-webhook-path" />
+      <zeebe:property name="inbound.shouldValidateHmac" value="disabled" />
+      <zeebe:property name="correlationKeyExpression" value="=request.body.correlationKey" />
+      <zeebe:property name="resultExpression" value="={toolCallResult: request.body.text}" />
+    </zeebe:properties>
+  </bpmn:extensionElements>
+  <bpmn:messageEventDefinition>
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=myCorrelationKeyVariable" />
+    </bpmn:extensionElements>
+  </bpmn:messageEventDefinition>
+</bpmn:intermediateCatchEvent>
+```
+
+Key points:
+- The endpoint is auto-created at `http://<connectors-host>/inbound/<context-path>`
+- `correlationKeyExpression` extracts the key from the incoming request body
+- `correlationKey` on the subscription references the process variable to match against
+- `resultExpression` **must** wrap in `toolCallResult` for the agent to receive the result
+- Set `inbound.shouldValidateHmac` to `disabled` for local dev; enable for production
+
+### Correlation Key Uniqueness
+
+When an agent tool sends a message and waits for an async reply, the correlation key must be **unique per tool invocation** — not per process instance, not static.
+
+Pattern:
+```javascript
+// In the send-message worker:
+const replyCorrelationKey = `${chatId}-${crypto.randomUUID()}`;
+// Send key alongside the message to the external system
+// Return key to the process so the webhook can correlate
+job.complete({ replyCorrelationKey });
+```
+
+The webhook subscriber references this variable: `correlationKey="=replyCorrelationKey"`. When the external system replies, it includes the key in the request body. The webhook extracts it via `correlationKeyExpression="=request.body.correlationKey"` and matches it to the waiting subscription.
+
+Why not static keys: Zeebe picks randomly among matching subscriptions. With static keys, two concurrent instances create two subscriptions on the same key — replies go to the wrong one with no error.
+
+### Document Store for Large Data
+
+Process variables work well for small data (< ~100KB). For larger payloads (API responses, file contents), use the Camunda document store:
+
+```javascript
+// Upload (in a worker)
+const docRef = await uploadDocument(largeData, 'my-data.json');
+job.complete({ myDataRef: docRef }); // Only the small reference is stored
+
+// Download (in a downstream worker)
+const data = await downloadDocument(variables.myDataRef);
+```
+
+Pattern: Store large raw data as documents, pass references as variables. When a downstream task needs only a small subset, that subset can be a regular variable.
+
+The document store REST API is at `http://localhost:8080/v2/documents`. Node.js helpers:
+
+```javascript
+async function uploadDocument(data, fileName) {
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const form = new FormData();
+  form.append('file', blob, fileName);
+  form.append('metadata', JSON.stringify({ fileName }));
+  const res = await fetch(`${ZEEBE_REST}/v2/documents`, { method: 'POST', body: form });
+  return (await res.json());
+}
+
+async function downloadDocument(docRef) {
+  const res = await fetch(`${ZEEBE_REST}/v2/documents/${docRef.documentId}`);
+  return res.json();
+}
+```
+
+### Secrets for LLM API Keys
+
+Use Camunda secrets: `{{secrets.ANTHROPIC_API_KEY}}`
+- **C8 Run:** `export ANTHROPIC_API_KEY=<key>` (env var before starting C8 Run — C8 Run exposes all env vars as connector secrets by default)
+- **SaaS:** Console → Manage Clusters → Connector Secrets
+
+---
+
+## CLI: c8ctl
+
+Install: `npm install @camunda8/cli -g` (requires Node.js >= 22.18)
+
+Camunda 8 developer CLI. Falls back to `localhost:8080` by default — zero config needed for C8 Run.
+
+Run `c8 help` to discover all commands. Key non-obvious features:
+- `c8 deploy .` deploys all resources atomically (all-or-nothing)
+- `c8 run ./resources/process.bpmn` deploys AND starts in one command
+- `c8 watch` monitors folder and auto-redeploys on file changes
+- `c8 use profile "modeler:Local Dev"` reads profiles from Camunda Desktop Modeler
+- `c8 await pi --id=myProcess` starts and waits for process completion
+
+### Deployment
+
+Atomic (all-or-nothing): `c8 deploy ./resources` or `c8 deploy .`
+
+Java/Spring Boot: BPMN/DMN/Forms in `src/main/resources/` are deployed on startup only through the application's `@Deployment` annotation; there is no classpath auto-deploy.
+
+---
+
+## API Gotchas (v2 — Camunda 8.9)
+
+These matter when writing UI code or using the REST API directly. c8ctl abstracts most of these away.
+
+| What | Wrong (v1/old) | Correct (v2/8.9) |
+|------|---------------|-------------------|
+| Start process field | `bpmnProcessId` | `processDefinitionId` |
+| Flow node endpoint | `/v2/flownode-instances/search` | `/v2/element-instances/search` |
+| Flow node ID field | `flowNodeId` | `elementId` |
+
+### Long keys returned as JSON strings:
+Camunda v2 returns all 64-bit keys (`processInstanceKey`, `userTaskKey`, `elementInstanceKey`) as **JSON strings**, not numbers, to avoid JavaScript precision loss on large values.
+
+**Java — always parse, never cast:**
+```java
+// WRONG — throws ClassCastException: String cannot be cast to Number
+Long key = ((Number) result.get("processInstanceKey")).longValue();
+
+// CORRECT — handles both String and Number defensively
+Long key = Long.parseLong(String.valueOf(result.get("processInstanceKey")));
+```
+
+**React/JS — already strings:** no `parseInt` needed; pass them as-is when filtering the API.
+
+### Variable serialization:
+Variables from the API are double-serialized. String values come back as `"\"MEDIUM\""`. Always `JSON.parse(v.value)` to get the actual value.
+
+---
+
+## Worker SDK
+
+### Node.js (@camunda8/sdk):
+```typescript
+import { Camunda8 } from '@camunda8/sdk';
+const c8 = new Camunda8();
+const zeebe = c8.getZeebeGrpcApiClient();
+zeebe.createWorker({ taskType: 'my-type', taskHandler: async (job) => {
+  return job.complete({ output: 'value' });
+  // or: job.fail('reason')
+  // or: job.error('BPMN_ERROR_CODE', 'message')
+}});
+```
+
+Environment variables (SDK reads these automatically):
+```
+ZEEBE_REST_ADDRESS=http://localhost:8080
+ZEEBE_GRPC_ADDRESS=grpc://localhost:26500
+CAMUNDA_AUTH_STRATEGY=NONE
+```
+
+### Java (Camunda Spring Boot Starter):
+```java
+@JobWorker(type = "my-type")
+public Map<String, Object> handle(@Variable String input) {
+    return Map.of("output", "value");
+}
+// BPMN error: throw new ZeebeBpmnError("CODE", "message")
+// Failure: throw any other exception (retries automatically)
+```
+
+Maven: `io.camunda:camunda-spring-boot-starter`
+
+Config (`application.yaml` for C8 Run):
+```yaml
+camunda:
+  client:
+    mode: self-managed          # MUST be kebab-case. "selfManaged" and "simple" don't exist.
+    grpc-address: grpc://localhost:26500
+    rest-address: http://localhost:8080
+    auth:
+      method: none              # required for C8 Run without Keycloak
+```
+
+**CRITICAL — common yaml mistakes that cause `No enum constant ClientMode` startup failure:**
+- `mode: simple` → WRONG (this enum value does not exist)
+- `mode: selfManaged` → WRONG (enum binding is kebab-case only)
+- `zeebe.gateway-url` / `zeebe.base-url` → WRONG (stale property names, ignored silently)
+- `grpc-address` and `rest-address` are **direct children of `camunda.client`**, not under a `zeebe:` block
+
+**Java deploys through `@Deployment`**: BPMN/DMN/Forms from `src/main/resources/` are deployed on startup only when the application class carries it; there is no classpath auto-deploy.
+
+---
+
+## SaaS Differences (vs. C8 Run)
+
+- Auth: OAuth2 client credentials. Audience: `<clusterId>.zeebe.camunda.io`
+- c8ctl: use `c8 add profile` + `c8 use profile` to switch between C8 Run and SaaS (run `c8 help profiles`)
+- REST connector URLs **cannot reach localhost** — APIs must be publicly accessible or tunneled (ngrok)
+- Cluster MCP: not available on SaaS (no built-in endpoint) — use c8ctl for all operations
+- SDK env vars: `CAMUNDA_CLIENT_ID`, `CAMUNDA_CLIENT_SECRET`, `CAMUNDA_CLUSTER_ID`, `CAMUNDA_CLUSTER_REGION`
+- Java config: `camunda.client.mode: saas` with auth block

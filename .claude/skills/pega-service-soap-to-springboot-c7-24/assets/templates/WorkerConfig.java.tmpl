@@ -1,0 +1,30 @@
+package @@PKG@@.worker;
+
+import org.camunda.bpm.client.backoff.BackoffStrategy;
+import org.camunda.bpm.client.backoff.ExponentialBackoffStrategy;
+import org.camunda.bpm.client.interceptor.ClientRequestInterceptor;
+import org.camunda.bpm.client.interceptor.auth.BasicAuthProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Settings of the external task client that have no camunda.bpm.client.* property (the starter picks both beans up): a short back-off
+ * between empty polls, so the first call after a quiet period is not delayed, and Basic authentication from the same
+ * ENGINE_REST_USER / ENGINE_REST_PASSWORD the SOAP facade uses for the engine REST API.
+ */
+@Configuration(proxyBeanMethods = false)
+public class WorkerConfig {
+    @Bean
+    BackoffStrategy pegaBackoffStrategy() {
+        return new ExponentialBackoffStrategy(100, 2, 2000);
+    }
+
+    @Bean
+    @ConditionalOnExpression("!'${pega.engine-rest-user:}'.isEmpty()")
+    ClientRequestInterceptor pegaEngineBasicAuth(@Value("${pega.engine-rest-user}") String user,
+                                                 @Value("${pega.engine-rest-password:}") String password) {
+        return new BasicAuthProvider(user, password);
+    }
+}

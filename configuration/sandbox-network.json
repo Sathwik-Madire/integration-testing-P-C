@@ -1,0 +1,19 @@
+{
+  "$comment": "Where the agent's protected environment may connect. Its only way out is the allow-list proxy (.claude/skills/orkest-core/scripts/sandbox/egress-proxy.js): the agent's own model service, the package registries, and this computer. Everything else is refused, and each refusal is logged (the log is capped: limits.logMaxBytes, lines cut at limits.logMaxLine) in the environment at /var/log/orkest-egress.log so a missing host can be added here on purpose. A leading dot allows the name and everything below it. `loopbackPorts` are the ports on this computer (127.0.0.1) the agent may reach: Studio, the web page, PostgreSQL, Camunda Run, and the range its own applications use. The secret store (8200) is deliberately outside every range.",
+  "schema": 1,
+  "proxyPort": 3128,
+  "limits": {
+    "maxConnections": 256,
+    "idleSeconds": 600,
+    "logMaxBytes": 5242880,
+    "logMaxLine": 160,
+    "maxProcesses": 8192,
+    "maxOpenFiles": 65536
+  },
+  "common": ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org", "repo.maven.apache.org", "repo1.maven.org"],
+  "agents": {
+    "claude": [".anthropic.com", "claude.ai", ".claude.ai"],
+    "codex": ["api.openai.com", "auth.openai.com", "chatgpt.com", ".chatgpt.com"]
+  },
+  "loopbackPorts": ["3000:3999", "4100", "5173", "5432", "8080:8099", "8100:8199", "9600", "26500"]
+}

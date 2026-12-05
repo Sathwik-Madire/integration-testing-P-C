@@ -1,0 +1,137 @@
+{
+  "$schema": "https://unpkg.com/@camunda/element-templates-json-schema/resources/schema.json",
+  "name": "Send email (community extension)",
+  "id": "orkest.c7.mail-send",
+  "description": "Sends an email from a send task (a service task also works for older diagrams). Community extension (not maintained by Camunda), needs Java 17 and Camunda 7.20 or later; Maven: org.camunda.bpm.extension:camunda-bpm-mail-core:1.5.1. Mail server settings and passwords come from the extension's mail-config.properties, not from this template.",
+  "version": 1,
+  "appliesTo": [
+    "bpmn:SendTask",
+    "bpmn:ServiceTask"
+  ],
+  "icon": {
+    "contents": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='#1f2937' stroke-width='1.4' stroke-linejoin='round'><rect x='1.5' y='3.5' width='15' height='11' rx='1.5'/><path d='M2 4.5l7 5.5 7-5.5'/></svg>"
+  },
+  "documentationRef": "https://github.com/camunda-community-hub/camunda-bpm-mail",
+  "scopes": [
+    {
+      "type": "camunda:Connector",
+      "properties": [
+        {
+          "type": "Hidden",
+          "value": "mail-send",
+          "binding": {
+            "type": "property",
+            "name": "connectorId"
+          }
+        },
+        {
+          "label": "To",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "to"
+          },
+          "description": "Recipient address or addresses.",
+          "constraints": {
+            "notEmpty": true
+          }
+        },
+        {
+          "label": "Subject",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "subject"
+          },
+          "description": "Email subject.",
+          "constraints": {
+            "notEmpty": true
+          }
+        },
+        {
+          "label": "Text body",
+          "type": "Text",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "text"
+          },
+          "description": "Plain text body (optional)."
+        },
+        {
+          "label": "HTML body",
+          "type": "Text",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "html"
+          },
+          "description": "HTML body (optional)."
+        },
+        {
+          "label": "Cc",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "cc"
+          },
+          "description": "Copy recipients (optional)."
+        },
+        {
+          "label": "Bcc",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "bcc"
+          },
+          "description": "Blind copy recipients (optional)."
+        },
+        {
+          "label": "From",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "from"
+          },
+          "description": "Sender address (optional; read from the mail configuration when empty)."
+        },
+        {
+          "label": "From name (alias)",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "fromAlias"
+          },
+          "description": "Sender display name (optional; read from the mail configuration when empty)."
+        },
+        {
+          "label": "Attachment file paths",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "fileNames"
+          },
+          "description": "Optional expression that gives a list of file paths to attach, for example ${attachmentPaths}."
+        },
+        {
+          "label": "Attachment file variables",
+          "type": "String",
+          "value": "",
+          "binding": {
+            "type": "camunda:inputParameter",
+            "name": "files"
+          },
+          "description": "Optional expression that gives a Map of attachment names to file process variables, for example ${attachmentFiles}."
+        }
+      ]
+    }
+  ],
+  "properties": []
+}

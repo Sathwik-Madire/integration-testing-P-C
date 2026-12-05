@@ -1,0 +1,41 @@
+{
+  "_comment": "The local OpenBao that keeps credentials (docs/superpowers/specs/2026-11-28-openbao-credentials-design.md). the address is this computer on the openbao port of configuration/ports.json, plain HTTP; BAO_ADDR overrides it. mount is the key-value (version 2) store: <mount>/<project slug> holds one project's values and <mount>/<sharedName> the values used by all projects (ORKEST_BAO_MOUNT overrides mount). homeFolder is the folder in the person's user folder that holds the server's configuration, data and log, outside the repository (ORKEST_BAO_HOME, a full path, overrides it). The bao program is found on the PATH, or at ORKEST_BAO_CLI. The token is read only from BAO_TOKEN and is never written to a file. credentialNamePatterns say which names of the repository .env and of the Windows user settings are credentials (the move command takes only those). Read by apps/studio/server/src/openbao/client.ts, .claude/skills/orkest-core/scripts/secrets_run.py and apps/studio/server/src/guard.ts.",
+  "mount": "orkest-ai",
+  "sharedName": "shared",
+  "homeFolder": ".orkest-openbao",
+  "policyName": "orkest-studio",
+  "tokenPeriod": "768h",
+  "keyShares": 3,
+  "keyThreshold": 2,
+  "requestTimeoutMs": 5000,
+  "auditFile": "audit.log",
+  "mountRetries": 10,
+  "mountRetryMs": 300,
+  "mountDescription": "Orkest AI credentials",
+  "localHosts": ["127.0.0.1", "localhost", "[::1]"],
+  "startTimeoutMs": 20000,
+  "cacheMs": 3000,
+  "refreshMs": 30000,
+  "renewEveryMs": 43200000,
+  "maxCachedNames": 200,
+  "mode": "local",
+  "central": {
+    "_comment": "Used only when mode is \"central\" (the shared OpenBao: https, a private certificate authority, a sign-in with the person's Keycloak token). The values in angle brackets are placeholders that Studio refuses; set the real ones in the git-ignored configuration/openbao.local.json, which holds only \"mode\" and \"central\" and is merged key by key over this file (unknown keys are refused). address is the origin of the shared vault; caFile is the certificate authority file (a full path, or relative to the repository); jwtMount, transitMount and approvalKey name the vault's JWT sign-in mount, its transit mount and its approval key; roles map the Studio roles admin and developer to the vault role names. requestTimeoutMs is the deadline for one request, maxResponseBytes and maxRequestBytes cap an answer and a request, renewBeforeSeconds is how long before a login's lease ends a new login is made, maxCachedLogins bounds the logins kept, casAttempts is how often a change that clashed with another is read and tried again. mount, sharedName, cacheMs, refreshMs and renewEveryMs above are used for the shared vault too.",
+    "address": "<https address of the shared vault, set in openbao.local.json>",
+    "caFile": "<certificate authority file of the shared vault, set in openbao.local.json>",
+    "jwtMount": "<name of the vault's JWT sign-in mount, set in openbao.local.json>",
+    "transitMount": "<name of the vault's transit mount, set in openbao.local.json>",
+    "approvalKey": "<name of the vault's approval signing key, set in openbao.local.json>",
+    "roles": {
+      "admin": "<vault role name for administrators, set in openbao.local.json>",
+      "developer": "<vault role name for developers, set in openbao.local.json>"
+    },
+    "requestTimeoutMs": 10000,
+    "maxResponseBytes": 1048576,
+    "maxRequestBytes": 262144,
+    "renewBeforeSeconds": 120,
+    "maxCachedLogins": 50,
+    "casAttempts": 5
+  },
+  "credentialNamePatterns": ["PASSWORD", "PASSWD", "(^|_)PASS$", "(^|_)PWD$", "(^|_)SECRET(_|$)", "(^|_)TOKEN$", "API_?KEY", "_KEY$", "CREDENTIAL", "(^|_)CLIENT_ID$"]
+}

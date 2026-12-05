@@ -1,0 +1,10 @@
+{
+  "name": "pega-reports-api",
+  "private": true,
+  "type": "module",
+  "description": "Serves migrated Pega reports/data pages from SQL; syncs Camunda 7/8 case data into the reporting tables.",
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.13.1"
+  }
+}

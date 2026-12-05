@@ -1,0 +1,355 @@
+{
+  "$comment": "The one table of the 50 governance rules: id, rule file name (rules/<rule>.js), name, priority and group, in the order of the group files of the camunda-agentic-ai-governance skill. Critical and High rules are errors in the recommended config, Medium and Low are warnings.",
+  "rules": [
+    {
+      "id": "GOV-001",
+      "rule": "token-limit-guardrail",
+      "name": "Token Limit Guardrail",
+      "severity": "High",
+      "group": 1
+    },
+    {
+      "id": "GOV-002",
+      "rule": "pii-redaction-check",
+      "name": "PII Redaction Check",
+      "severity": "Critical",
+      "group": 1
+    },
+    {
+      "id": "GOV-003",
+      "rule": "model-version-locking",
+      "name": "Model Version Locking",
+      "severity": "Medium",
+      "group": 1
+    },
+    {
+      "id": "GOV-004",
+      "rule": "semantic-cache-toggle",
+      "name": "Semantic Cache Toggle",
+      "severity": "Low",
+      "group": 1
+    },
+    {
+      "id": "GOV-005",
+      "rule": "system-prompt-versioning",
+      "name": "System Prompt Versioning",
+      "severity": "High",
+      "group": 1
+    },
+    {
+      "id": "GOV-006",
+      "rule": "output-schema-validation",
+      "name": "Output Schema Validation",
+      "severity": "Critical",
+      "group": 1
+    },
+    {
+      "id": "GOV-007",
+      "rule": "temperature-bound",
+      "name": "Temperature Bound",
+      "severity": "Medium",
+      "group": 1
+    },
+    {
+      "id": "GOV-008",
+      "rule": "context-window-warning",
+      "name": "Context Window Warning",
+      "severity": "High",
+      "group": 1
+    },
+    {
+      "id": "GOV-009",
+      "rule": "agent-identity-audit",
+      "name": "Agent Identity Audit",
+      "severity": "Medium",
+      "group": 1
+    },
+    {
+      "id": "GOV-010",
+      "rule": "tool-use-authorization",
+      "name": "Tool-Use Authorization",
+      "severity": "Critical",
+      "group": 1
+    },
+    {
+      "id": "GOV-011",
+      "rule": "job-retries-backoff",
+      "name": "Job Retries Backoff",
+      "severity": "High",
+      "group": 2
+    },
+    {
+      "id": "GOV-012",
+      "rule": "compensation-handler",
+      "name": "Compensation Handler",
+      "severity": "High",
+      "group": 2
+    },
+    {
+      "id": "GOV-013",
+      "rule": "variable-scoping-guard",
+      "name": "Variable Scoping Guard",
+      "severity": "Medium",
+      "group": 2
+    },
+    {
+      "id": "GOV-014",
+      "rule": "multi-region-cluster-pinning",
+      "name": "Multi-Region Cluster Pinning",
+      "severity": "High",
+      "group": 2
+    },
+    {
+      "id": "GOV-015",
+      "rule": "signal-start-restriction",
+      "name": "Signal Start Restriction",
+      "severity": "Medium",
+      "group": 2
+    },
+    {
+      "id": "GOV-016",
+      "rule": "mandatory-boundary-error",
+      "name": "Mandatory Boundary Error",
+      "severity": "Critical",
+      "group": 3
+    },
+    {
+      "id": "GOV-017",
+      "rule": "timeout-guardrail",
+      "name": "Timeout Guardrail",
+      "severity": "High",
+      "group": 3
+    },
+    {
+      "id": "GOV-018",
+      "rule": "safe-loop-counter",
+      "name": "Safe Loop Counter",
+      "severity": "Critical",
+      "group": 3
+    },
+    {
+      "id": "GOV-019",
+      "rule": "message-correlation-key",
+      "name": "Message Correlation Key",
+      "severity": "High",
+      "group": 3
+    },
+    {
+      "id": "GOV-020",
+      "rule": "user-task-candidate-groups",
+      "name": "User Task Candidate Groups",
+      "severity": "High",
+      "group": 3
+    },
+    {
+      "id": "GOV-021",
+      "rule": "zeebe-job-type-check",
+      "name": "Zeebe Job Type Check",
+      "severity": "Critical",
+      "group": 4
+    },
+    {
+      "id": "GOV-022",
+      "rule": "private-connector-enforcement",
+      "name": "Private Connector Enforcement",
+      "severity": "Medium",
+      "group": 4
+    },
+    {
+      "id": "GOV-023",
+      "rule": "idempotency-header",
+      "name": "Idempotency Header",
+      "severity": "High",
+      "group": 4
+    },
+    {
+      "id": "GOV-024",
+      "rule": "call-activity-versioning",
+      "name": "Call Activity Versioning",
+      "severity": "Medium",
+      "group": 4
+    },
+    {
+      "id": "GOV-025",
+      "rule": "secret-management",
+      "name": "Secret Management",
+      "severity": "Critical",
+      "group": 4
+    },
+    {
+      "id": "GOV-026",
+      "rule": "verb-noun-naming",
+      "name": "Verb-Noun Naming",
+      "severity": "Medium",
+      "group": 5
+    },
+    {
+      "id": "GOV-027",
+      "rule": "xor-gateway-labeling",
+      "name": "XOR Gateway Labeling",
+      "severity": "High",
+      "group": 5
+    },
+    {
+      "id": "GOV-028",
+      "rule": "complexity-threshold",
+      "name": "Complexity Threshold",
+      "severity": "Medium",
+      "group": 5
+    },
+    {
+      "id": "GOV-029",
+      "rule": "agent-confidence-check",
+      "name": "Agent Confidence Check",
+      "severity": "High",
+      "group": 6
+    },
+    {
+      "id": "GOV-030",
+      "rule": "hitl-fallback",
+      "name": "Human-in-the-Loop (HITL) Fallback",
+      "severity": "Critical",
+      "group": 6
+    },
+    {
+      "id": "GOV-031",
+      "rule": "parallel-gateway-balance",
+      "name": "Parallel Gateway Balance",
+      "severity": "Critical",
+      "group": 7
+    },
+    {
+      "id": "GOV-032",
+      "rule": "terminate-end-event-guard",
+      "name": "Terminate End Event Guard",
+      "severity": "High",
+      "group": 7
+    },
+    {
+      "id": "GOV-033",
+      "rule": "start-event-type-restriction",
+      "name": "Start Event Type Restriction",
+      "severity": "High",
+      "group": 7
+    },
+    {
+      "id": "GOV-034",
+      "rule": "process-versioning-tag",
+      "name": "Process Versioning Tag",
+      "severity": "High",
+      "group": 7
+    },
+    {
+      "id": "GOV-035",
+      "rule": "link-event-pair-validation",
+      "name": "Link Event Pair Validation",
+      "severity": "High",
+      "group": 7
+    },
+    {
+      "id": "GOV-036",
+      "rule": "subprocess-boundary-check",
+      "name": "Subprocess Boundary Check",
+      "severity": "Medium",
+      "group": 7
+    },
+    {
+      "id": "GOV-037",
+      "rule": "dead-lane-detection",
+      "name": "Dead Lane Detection",
+      "severity": "Medium",
+      "group": 7
+    },
+    {
+      "id": "GOV-038",
+      "rule": "call-activity-input-mapping",
+      "name": "Call Activity Input Mapping",
+      "severity": "Medium",
+      "group": 7
+    },
+    {
+      "id": "GOV-039",
+      "rule": "escalation-handler-required",
+      "name": "Escalation Handler Required",
+      "severity": "Medium",
+      "group": 7
+    },
+    {
+      "id": "GOV-040",
+      "rule": "dead-letter-queue-binding",
+      "name": "Dead Letter Queue Binding",
+      "severity": "High",
+      "group": 8
+    },
+    {
+      "id": "GOV-041",
+      "rule": "incident-notification-hook",
+      "name": "Incident Notification Hook",
+      "severity": "High",
+      "group": 8
+    },
+    {
+      "id": "GOV-042",
+      "rule": "sla-metadata-declaration",
+      "name": "SLA Metadata Declaration",
+      "severity": "High",
+      "group": 8
+    },
+    {
+      "id": "GOV-043",
+      "rule": "process-observability-tags",
+      "name": "Process Observability Tags",
+      "severity": "High",
+      "group": 8
+    },
+    {
+      "id": "GOV-044",
+      "rule": "circuit-breaker-pattern",
+      "name": "Circuit Breaker Pattern",
+      "severity": "High",
+      "group": 8
+    },
+    {
+      "id": "GOV-045",
+      "rule": "worker-health-tag",
+      "name": "Worker Health Tag",
+      "severity": "Medium",
+      "group": 8
+    },
+    {
+      "id": "GOV-046",
+      "rule": "batch-size-guard",
+      "name": "Batch Size Guard",
+      "severity": "Medium",
+      "group": 8
+    },
+    {
+      "id": "GOV-047",
+      "rule": "clock-sensitive-timer-audit",
+      "name": "Clock-Sensitive Timer Audit",
+      "severity": "Medium",
+      "group": 8
+    },
+    {
+      "id": "GOV-048",
+      "rule": "graceful-shutdown-signal",
+      "name": "Graceful Shutdown Signal",
+      "severity": "Medium",
+      "group": 8
+    },
+    {
+      "id": "GOV-049",
+      "rule": "provider-fallback-declared",
+      "name": "Provider Fallback Declared",
+      "severity": "Medium",
+      "group": 9
+    },
+    {
+      "id": "GOV-050",
+      "rule": "exhausted-state-non-terminal",
+      "name": "Exhausted State Non-Terminal",
+      "severity": "High",
+      "group": 9
+    }
+  ]
+}

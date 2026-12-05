@@ -1,0 +1,6 @@
+^(.*[/\\])?\.(claude|agents|kiro)[/\\]skills[/\\]kogito-persistence[/\\]references[/\\]spring-boot\.md$
+^(.*[/\\])?apps[/\\]studio[/\\]server[/\\]test[/\\]database-(fake|flyway|import|link|postgres|schema|service|units)(\.test)?\.ts$
+^(.*[/\\])?apps[/\\]studio[/\\]server[/\\]test[/\\](lean-env|openbao|vault-central-studio)\.test\.ts$
+^(.*[/\\])?apps[/\\]studio[/\\]web[/\\]src[/\\]components[/\\]DatabasePanel\.test\.tsx$
+^(.*[/\\])?tools[/\\]migrate[/\\]tests[/\\](test_data_deploy_report|test_evidence)\.py$
+^(.*[/\\])?apps[/\\]desktop[/\\]src-tauri[/\\]src[/\\]nav\.rs$

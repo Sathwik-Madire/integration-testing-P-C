@@ -1,0 +1,31 @@
+{
+  "_comment": "What a result must be attested by Studio to count, once Studio's key is in place (.claude/skills/orkest-core/scripts/trusted_results.js; design: docs/superpowers/specs/2026-11-29-approval-and-gate-trust-design.md). 'runs' names each command Studio itself runs and signs (argv and cwd are fixed here, {project} is the project folder's name, {projectPath} its path from the repository root, cwdBase is project or repo); 'roots' are the folders whose files must be exactly the tested ones when the result is checked, 'excludeDirs' are build output folders skipped at any depth, 'outputs' are the result files whose hash Studio signs. Nothing here is a secret, and the agent only reads this file.",
+  "kinds": {
+    "tests": {
+      "roots": ["resources", "backend", "frontend", "app", "database"],
+      "excludeDirs": ["target", "node_modules", "dist", "build", ".venv", "__pycache__", ".gradle"],
+      "runs": {
+        "process-tests": {
+          "cwdBase": "project",
+          "cwd": "backend",
+          "argv": ["mvn", "test"],
+          "outputs": ["{project}-test-results.json"],
+          "allowNonZero": false
+        }
+      }
+    },
+    "migration": {
+      "roots": ["resources", "app"],
+      "excludeDirs": ["target", "node_modules", "dist", "build", ".venv", "__pycache__", ".gradle"],
+      "runs": {
+        "run-checks": {
+          "cwdBase": "repo",
+          "cwd": ".",
+          "argv": ["python", ".claude/skills/c7-test-to-cpt/scripts/run_checks.py", "--project", "{projectPath}"],
+          "outputs": [".camunda-migration/validation"],
+          "allowNonZero": true
+        }
+      }
+    }
+  }
+}

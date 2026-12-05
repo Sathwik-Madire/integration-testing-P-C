@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Defs" targetNamespace="http://example.com">
+  <bpmn:process id="P_clean" isExecutable="true">
+    <bpmn:startEvent id="Start"/>
+    <bpmn:scriptTask id="Feel"><bpmn:extensionElements><zeebe:script expression="=1+1" resultVariable="r"/></bpmn:extensionElements></bpmn:scriptTask>
+    <bpmn:callActivity id="Call">
+      <bpmn:extensionElements><zeebe:calledElement processId="Child" propagateAllChildVariables="false"/><zeebe:ioMapping><zeebe:output source="=r" target="r"/></zeebe:ioMapping></bpmn:extensionElements>
+    </bpmn:callActivity>
+    <bpmn:endEvent id="End"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Feel"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Feel" targetRef="Call"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="Call" targetRef="End"/>
+  </bpmn:process>
+</bpmn:definitions>

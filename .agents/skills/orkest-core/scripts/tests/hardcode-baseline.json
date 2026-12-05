@@ -1,0 +1,498 @@
+{
+ ".claude/skills/c7-data-migration/scripts/data_migrate.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/c7-outcome-report/scripts/outcome_report.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/c7-test-to-cpt/scripts/run_checks.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/c7-test-to-cpt/scripts/verification.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/c8-deploy/scripts/deploy_cluster.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/c8-worker-app/scripts/generate_app.py": {
+  "folder-literal": 3
+ },
+ ".claude/skills/camunda-bpmn/scripts/lint/bpmnlint-plugin-orkest/rules/provider-fallback-declared.js": {
+  "camunda-version": 3
+ },
+ ".claude/skills/camunda-bpmn/scripts/lint/bpmnlint-plugin-orkest/rules/secret-management.js": {
+  "camunda-version": 3
+ },
+ ".claude/skills/camunda-bpmn/scripts/validate_bpmn_camunda.py": {
+  "camunda-version": 5,
+  "spring-boot-version": 1
+ },
+ ".claude/skills/camunda-e2e-pipeline/scripts/graph_check.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/camunda-security-review/scripts/_common.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/camunda-security-review/scripts/classify_files.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/camunda-security-review/scripts/plain.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/camunda-security-review/scripts/rules.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/camunda-security-review/scripts/scan_config.py": {
+  "camunda-version": 3,
+  "spring-boot-version": 2
+ },
+ ".claude/skills/camunda-security-review/scripts/security_check.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/camunda7-bpmn/scripts/camunda-tool.mjs": {
+  "port-number": 1
+ },
+ ".claude/skills/camunda7-bpmn/scripts/lib.mjs": {
+  "camunda-version": 1
+ },
+ ".claude/skills/camunda7-e2e-pipeline/scripts/c7_project.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/kogito-e2e-pipeline/scripts/kogito_project.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/migrate-pipeline/scripts/c7c8/datamig.py": {
+  "folder-literal": 8
+ },
+ ".claude/skills/migrate-pipeline/scripts/c7c8/inventory.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/orkest-core/scripts/agent-sync/sync.js": {
+  "folder-literal": 1
+ },
+ ".claude/skills/orkest-core/scripts/document_guard.py": {
+  "folder-literal": 6
+ },
+ ".claude/skills/orkest-core/scripts/generation-state/engine.js": {
+  "folder-literal": 2
+ },
+ ".claude/skills/orkest-core/scripts/generation-state/engines.js": {
+  "camunda-version": 1
+ },
+ ".claude/skills/orkest-core/scripts/graph_common.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/orkest-core/scripts/integration_migration/__init__.py": {
+  "camunda-version": 27
+ },
+ ".claude/skills/orkest-core/scripts/integration_migration/__main__.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/orkest-core/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-access-to-camunda7/scripts/access_to_authorizations.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-alternate-stage-to-camunda7/scripts/convert_stages.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-alternate-stage-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-alternate-stage-to-camunda8/scripts/convert_stages.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-alternate-stage-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-approval-to-camunda7/scripts/convert_approval.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/pega-approval-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-approval-to-camunda8/scripts/convert_approval.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/pega-approval-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-camunda7-e2e-pipeline/scripts/pega_coverage.py": {
+  "folder-literal": 2
+ },
+ ".claude/skills/pega-casematch-to-camunda7/scripts/casematch_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-casematch-to-camunda7/scripts/convert_casematch.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-casematch-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-casematch-to-camunda8/scripts/casematch_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-casematch-to-camunda8/scripts/convert_casematch.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-casematch-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-collection-to-camunda7/scripts/convert_collection.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-collection-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-collection-to-camunda8/scripts/convert_collection.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-collection-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/c7_connector_catalog.py": {
+  "camunda-version": 5,
+  "folder-literal": 6
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/c8run_notify_test.py": {
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/c8run_runtime_test.py": {
+  "camunda-version": 2,
+  "port": 2,
+  "port-number": 2
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/connector_map_common.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/connector_map_email.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/connector_map_rest.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/connector_to_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda/scripts/notify_c8_map.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-connector-to-camunda7/scripts/c7_24_connector_catalog.py": {
+  "camunda-version": 5,
+  "folder-literal": 6
+ },
+ ".claude/skills/pega-connector-to-camunda7/scripts/c7_24_map_connectors.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-connector-to-camunda7/scripts/c7_connector_catalog.py": {
+  "camunda-version": 5,
+  "folder-literal": 6
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/c8run_notify_test.py": {
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/c8run_runtime_test.py": {
+  "camunda-version": 2,
+  "port": 2,
+  "port-number": 2
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/connector_map_common.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/connector_map_email.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/connector_map_rest.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/connector_match.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/connector_to_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/notify_c8_9_map.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-connector-to-camunda8/scripts/notify_c8_map.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-data-flow-to-camunda7/scripts/convert_dataflow.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-flow-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-flow-to-camunda8/scripts/convert_dataflow.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-flow-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-page-to-camunda7/scripts/convert_data_page.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-page-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-page-to-camunda8/scripts/convert_data_page.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-data-page-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda7/scripts/convert_decision_table.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda8/scripts/convert_decision_table.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda8/scripts/dmn_migration/common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda8/scripts/dmn_migration/table.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda8/scripts/dmn_migration/tree.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-table-to-dmn-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-decision-tree-to-dmn-camunda7/scripts/convert_decision_tree.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-tree-to-dmn-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-decision-tree-to-dmn-camunda8/scripts/convert_decision_tree.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-decision-tree-to-dmn-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-expression-to-camunda7/scripts/convert_declare_expression.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-expression-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-expression-to-camunda8/scripts/convert_declare_expression.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-expression-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-onchange-to-camunda7/scripts/convert_onchange.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-onchange-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-onchange-to-camunda8/scripts/convert_onchange.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-onchange-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda7/scripts/convert_onchange.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda7/scripts/convert_trigger.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda8/scripts/convert_onchange.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda8/scripts/convert_trigger.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-declare-trigger-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda/scripts/c8run_jobscheduler_test.py": {
+  "camunda-version": 1,
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda/scripts/jobsched_c8_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda/scripts/jobsched_c8_map.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda/scripts/simulate_timers_c8.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda7/scripts/schedule_to_camunda.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/c8run_jobscheduler_test.py": {
+  "camunda-version": 1,
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/c8run_queueproc_test.py": {
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/jobsched_c8_9_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/jobsched_c8_9_map.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/jobsched_c8_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/jobsched_c8_map.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/queueproc_c8_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/queueproc_c8_map.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/queueproc_c8_worker.py": {
+  "port": 2,
+  "port-number": 2
+ },
+ ".claude/skills/pega-job-scheduler-to-camunda8/scripts/simulate_timers_c8.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-portals-to-react/scripts/convert_portals.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_app.py": {
+  "camunda-version": 1,
+  "spring-boot-version": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_kafka.py": {
+  "port": 2,
+  "port-number": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_kafka_producer.py": {
+  "port": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_map.py": {
+  "camunda-version": 2,
+  "port": 2,
+  "port-number": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c7-24/scripts/queueproc_c7_24_worker.py": {
+  "port": 2,
+  "port-number": 2
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_kafka_producer.py": {
+  "port": 1
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_map.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-queue-processor-to-camunda-c8-9/scripts/queueproc_c8_9_worker.py": {
+  "port": 2,
+  "port-number": 2
+ },
+ ".claude/skills/pega-scorecard-to-camunda7/scripts/convert_scorecard.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-scorecard-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-scorecard-to-camunda8/scripts/convert_scorecard.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-scorecard-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-service-email-to-springboot-c7-24/scripts/c7_24_gen_springboot_email.py": {
+  "camunda-version": 2,
+  "port": 1,
+  "port-number": 1,
+  "spring-boot-version": 1
+ },
+ ".claude/skills/pega-service-email-to-springboot/scripts/gen_springboot_email.py": {
+  "camunda-version": 1,
+  "port": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-service-rest-to-springboot-c7-24/scripts/c7_24_gen_springboot.py": {
+  "camunda-version": 2,
+  "port": 1,
+  "port-number": 2,
+  "spring-boot-version": 1
+ },
+ ".claude/skills/pega-service-rest-to-springboot-c7-24/scripts/c7_24_service_rest_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-service-rest-to-springboot-c7-24/scripts/c7_24_service_rest_spec.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-service-rest-to-springboot/scripts/gen_springboot.py": {
+  "camunda-version": 1,
+  "port": 1,
+  "port-number": 2
+ },
+ ".claude/skills/pega-service-soap-to-springboot-c7-24/scripts/c7_24_gen_springboot_soap.py": {
+  "camunda-version": 2,
+  "port": 1,
+  "port-number": 2,
+  "spring-boot-version": 1
+ },
+ ".claude/skills/pega-service-soap-to-springboot/scripts/gen_springboot_soap.py": {
+  "camunda-version": 1,
+  "port-number": 1
+ },
+ ".claude/skills/pega-service-to-camunda7/scripts/service_to_bpmn.py": {
+  "camunda-version": 1
+ },
+ ".claude/skills/pega-spinoff-to-camunda7/scripts/convert_spinoff.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-spinoff-to-camunda7/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-spinoff-to-camunda8/scripts/convert_spinoff.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-spinoff-to-camunda8/scripts/pega_dmn_common.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-ui-foundation/scripts/bpmn.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/pega-ui-foundation/scripts/run_ui_migration.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/pega-ui-foundation/scripts/ui_migration/foundation/bpmn.py": {
+  "camunda-version": 5
+ },
+ ".claude/skills/pega-ui-foundation/scripts/ui_migration/portals/convert_portals.py": {
+  "camunda-version": 3
+ },
+ ".claude/skills/pega-ui-foundation/scripts/ui_migration/runner.py": {
+  "camunda-version": 2
+ },
+ ".claude/skills/temporal-e2e-pipeline/scripts/graph_check.py": {
+  "folder-literal": 1
+ },
+ ".claude/skills/view-process/scripts/viewer/req-graph-template.js": {
+  "folder-literal": 1
+ }
+}

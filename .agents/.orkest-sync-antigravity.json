@@ -1,0 +1,7 @@
+{
+  "tool": "orkest-agent-sync",
+  "agent": "antigravity",
+  "files": [
+    ".agents/rules/orkest-policy.md"
+  ]
+}

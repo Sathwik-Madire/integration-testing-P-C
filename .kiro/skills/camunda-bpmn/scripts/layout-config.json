@@ -1,0 +1,109 @@
+{
+  "_about": "The ONE place for the numbers of the BPMN layout rules. .claude/skills/camunda-bpmn/scripts/bpmn-layout-geometry.mjs (the audit) and .claude/skills/camunda-bpmn/scripts/lint/bpmn-relayout.mjs (the layout step) both read it; nothing is written twice. All lengths are diagram pixels at zoom 1.",
+  "sizes": {
+    "task": {
+      "width": 100,
+      "height": 80
+    },
+    "event": {
+      "width": 36,
+      "height": 36
+    },
+    "gateway": {
+      "width": 50,
+      "height": 50
+    },
+    "expandedSubProcessMinimum": {
+      "width": 200,
+      "height": 120
+    }
+  },
+  "grid": {
+    "columnGap": 90,
+    "rowPitch": 170,
+    "margin": 60,
+    "loopLaneGap": 36,
+    "boundaryDrop": 36,
+    "boundaryGap": 4,
+    "spacing": [1, 1.4, 2],
+    "jogStep": 14,
+    "portStep": 24,
+    "gatewayExitStep": 20,
+    "routeClearance": 20,
+    "routeSearchSteps": 40,
+    "subProcessPadding": {
+      "left": 30,
+      "right": 30,
+      "top": 50,
+      "bottom": 56
+    },
+    "bandGap": 90,
+    "bandColumnGap": 80,
+    "maxBandWidthFactor": 1.0
+  },
+  "router": {
+    "cell": 12,
+    "clearance": 12,
+    "turnCost": 30,
+    "crossCost": 60,
+    "reach": 600,
+    "passes": 6
+  },
+  "label": {
+    "charWidth": 6,
+    "lineHeight": 14,
+    "padding": 4,
+    "maxWidth": 100,
+    "defaultWidth": 90,
+    "defaultHeight": 20,
+    "flowDefaultOffset": 10,
+    "shapeClearance": 12,
+    "edgeClearance": 12,
+    "labelClearance": 2,
+    "ownLineGap": 3,
+    "sideGap": 6,
+    "alongGap": 14,
+    "wrapWidths": [
+      100,
+      76,
+      130
+    ]
+  },
+  "audit": {
+    "minParallelGap": 10,
+    "minSharedNodeGap": 20,
+    "labelOwnerMargin": 4,
+    "throughShapeMargin": 2,
+    "borderTolerance": 1.5,
+    "boundaryTolerance": 3,
+    "shapeSize": {
+      "event": { "min": 30, "max": 42 },
+      "gateway": { "min": 40, "max": 60 },
+      "activity": { "minWidth": 60, "minHeight": 50 },
+      "openSubProcess": { "minWidth": 100, "minHeight": 80 }
+    },
+    "spanTolerance": 0.5
+  },
+  "badge": {
+    "gapBelow": 22,
+    "gapAboveWhenBoundaryEvent": 22,
+    "height": 16,
+    "charWidth": 6,
+    "paddingX": 14,
+    "gap": 4,
+    "clearance": 3,
+    "iconWidth": 13,
+    "slots": [
+      "below-left",
+      "below-right",
+      "below-centre",
+      "above-left",
+      "above-right",
+      "above-centre",
+      "right-bottom",
+      "left-bottom",
+      "right-top",
+      "left-top"
+    ]
+  }
+}

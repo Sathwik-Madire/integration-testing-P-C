@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Orkest-Migrate: pom.xml template for <slug>/app/ (Camunda 8 Spring Boot application).
+  Versions are placeholders: .claude/skills/c8-worker-app/scripts/generate_app.py fills them from the `migration` block of the target's row in
+  .claude/skills/camunda-e2e-pipeline/scripts/camunda-versions.json (.claude/standards/migration-implementation.md section 1). Never write a version here.
+
+  Placeholders (replace every occurrence before writing <slug>/app/pom.xml):
+    {{groupId}}     Maven groupId. Migrated project: keep the C7 groupId. Generated: the base package (the project name without hyphens)
+    {{artifactId}}  <slug>-app
+    {{name}}        human-readable project name (from the inventory meta.projectName)
+    {{springBootVersion}} {{javaVersion}} {{camundaVersion}} {{httpclient5Version}} {{httpcore5Version}}
+                    from the version table (see above)
+
+  Blocks marked OPTIONAL-WEB are included for generated (BPMN-only) apps so /migrate-status and /start
+  can read /actuator/health. For a migrated project, include them only if the C7 app already had a web
+  server (implementation standard section 4: keep the dependency footprint).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>{{springBootVersion}}</version>
+    <relativePath />
+  </parent>
+
+  <groupId>{{groupId}}</groupId>
+  <artifactId>{{artifactId}}</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>{{name}} (Camunda 8)</name>
+
+  <properties>
+    <java.version>{{javaVersion}}</java.version>
+    <camunda.version>{{camundaVersion}}</camunda.version>
+    <!-- Spring Boot 4 manages older Apache HttpClient/HttpCore; the Camunda client needs these (NoSuchMethodError disableContentCompression otherwise) -->
+    <httpclient5.version>{{httpclient5Version}}</httpclient5.version>
+    <httpcore5.version>{{httpcore5Version}}</httpcore5.version>
+    <httpcore5-h2.version>{{httpcore5Version}}</httpcore5-h2.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Converted, deployable models live outside the module, in <slug>/resources (ARCHITECTURE section 3). -->
+    <orkest.models.dir>${project.basedir}/../resources</orkest.models.dir>
+  </properties>
+
+  <dependencies>
+    <!-- Camunda 8 client + @JobWorker + @Deployment. Bundled with Spring Boot 4.0.x. No Camunda BOM. -->
+    <dependency>
+      <groupId>io.camunda</groupId>
+      <artifactId>camunda-spring-boot-starter</artifactId>
+      <version>${camunda.version}</version>
+    </dependency>
+
+    <!-- OPTIONAL-WEB: begin -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <!-- OPTIONAL-WEB: end -->
+
+    <!-- Tests: JUnit 5, AssertJ, Mockito (@MockitoBean) and Camunda Process Test (remote runtime: the local Camunda 8 Run cluster, no Docker). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.camunda</groupId>
+      <artifactId>camunda-process-test-spring</artifactId>
+      <version>${camunda.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <!-- Application configuration (application.yaml). -->
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- Models are ALSO packed under classpath bpmn/ straight from <slug>/resources. NOTE: the generated Application
+           (@Deployment) and tests use classpath camunda/ (.claude/skills/c8-worker-app/scripts/generate_app.py copies resources there), so this
+           bpmn/ copy is a spare; if you remove it, nothing else changes. -->
+      <resource>
+        <directory>${orkest.models.dir}</directory>
+        <targetPath>bpmn</targetPath>
+        <includes>
+          <include>**/*.bpmn</include>
+          <include>**/*.dmn</include>
+          <include>**/*.form</include>
+        </includes>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+      <!-- Process tests run against the local Camunda 8 Run cluster (no Docker): see src/test/resources/application-cpt.yaml -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <spring.profiles.active>cpt</spring.profiles.active>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,7 @@
+{
+  "tool": "orkest-agent-sync",
+  "agent": "codex",
+  "files": [
+    ".codex/rules/orkest.rules"
+  ]
+}

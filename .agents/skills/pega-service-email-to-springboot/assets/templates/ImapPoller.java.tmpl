@@ -1,0 +1,110 @@
+package @@PKG@@.mail;
+
+import jakarta.mail.Flags;
+import jakarta.mail.Folder;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
+import jakarta.mail.Store;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.search.FlagTerm;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+/**
+ * The Pega Email Listener: every latency period it reads the unread messages of the folder (at most maxMessages), runs them with
+ * the configured number of threads, gives each at most maxProcessingTime, then deletes (keep messages on server = false) or marks
+ * them read. A message whose processing failed is marked read and logged so that it is not retried forever.
+ */
+@Component
+@ConditionalOnProperty(prefix = "pega.email", name = "enabled", havingValue = "true", matchIfMissing = true)
+public class ImapPoller {
+    private static final Logger log = LoggerFactory.getLogger(ImapPoller.class);
+    private final EmailListenerProperties props;
+    private final EmailService service;
+    private final EmailParser parser;
+
+    public ImapPoller(EmailListenerProperties props, EmailService service) {
+        this.props = props;
+        this.service = service;
+        this.parser = new EmailParser(props);
+    }
+
+    @Scheduled(fixedDelayString = "${pega.email.latency:PT100S}", initialDelayString = "${pega.email.initial-delay:PT1S}")
+    public void poll() {
+        try {
+            int n = pollOnce();
+            if (n > 0) {
+                log.info("processed {} message(s)", n);
+            }
+        } catch (MessagingException | RuntimeException e) {
+            log.error("mailbox poll failed: {}", e.getMessage());
+        }
+    }
+
+    /** One pass over the mailbox; returns the number of messages handled. */
+    public int pollOnce() throws MessagingException {
+        String protocol = props.ssl() ? "imaps" : "imap";
+        Properties p = new Properties();
+        p.put("mail.store.protocol", protocol);
+        if (props.sslProtocols() != null) {
+            p.put("mail." + protocol + ".ssl.protocols", props.sslProtocols());
+        }
+        Session session = Session.getInstance(p);
+        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, props.threads()));
+        try (Store store = session.getStore(protocol)) {
+            store.connect(props.host(), props.port(), props.username(), props.password());
+            Folder folder = store.getFolder(props.folder());
+            folder.open(Folder.READ_WRITE);
+            try {
+                Message[] unread = folder.search(new FlagTerm(new Flags(Flags.Flag.SEEN), false));
+                int count = Math.min(unread.length, props.maxMessages());
+                List<Future<Boolean>> results = new ArrayList<>();
+                for (int i = 0; i < count; i++) {
+                    InboundEmail mail = parser.parse((MimeMessage) unread[i]);
+                    results.add(pool.submit(() -> service.handle(mail)));
+                }
+                for (int i = 0; i < count; i++) {
+                    boolean ok = wait(results.get(i), unread[i]);
+                    if (ok && props.postProcess() == EmailListenerProperties.PostProcess.DELETE) {
+                        unread[i].setFlag(Flags.Flag.DELETED, true);
+                    } else {
+                        unread[i].setFlag(Flags.Flag.SEEN, true);
+                    }
+                }
+                return count;
+            } catch (IOException e) {
+                throw new MessagingException("cannot read a message: " + e.getMessage(), e);
+            } finally {
+                folder.close(true);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private boolean wait(Future<Boolean> f, Message m) {
+        try {
+            return f.get(props.maxProcessingTime().toMillis(), TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            f.cancel(true);
+            log.error("message processing exceeded the maximum processing time {}", props.maxProcessingTime());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException e) {
+            log.error("message processing failed: {}", e.getCause() == null ? e.getMessage() : e.getCause().getMessage());
+        }
+        return false;
+    }
+}

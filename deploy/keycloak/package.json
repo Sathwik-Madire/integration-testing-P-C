@@ -1,0 +1,7 @@
+{
+  "name": "orkest-keycloak-setup",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "A tool you run in your own terminal to give an Orkest-AI administrator the Keycloak permissions Studio needs and to switch on the sign-in limit. It has no packages of its own: it runs with the tsx that apps/studio installs.",
+  "type": "module"
+}

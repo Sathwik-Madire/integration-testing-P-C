@@ -1,0 +1,17 @@
+{
+  "name": "orkest-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Root convenience scripts for Orkest-AI Studio and tooling.",
+  "scripts": {
+    "setup": "npm --prefix apps/studio install && npm --prefix apps/studio run setup",
+    "setup:all": "npm --prefix apps/studio install && npm --prefix apps/studio run setup -- --all",
+    "doctor": "npm --prefix apps/studio run doctor",
+    "start": "npm --prefix apps/studio start",
+    "start:all": "powershell -ExecutionPolicy Bypass -File ./start.ps1 -All",
+    "pega:serve": "npm --prefix apps/studio run pega:serve",
+    "dev": "npm --prefix apps/studio run dev:hmr",
+    "typecheck": "npm --prefix apps/studio run typecheck",
+    "test": "npm --prefix apps/studio test"
+  }
+}

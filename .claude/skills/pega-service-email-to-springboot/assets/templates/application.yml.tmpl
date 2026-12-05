@@ -1,0 +1,42 @@
+# Camunda 8.9 Self-Managed (c8run) without authentication by default; use method basic or oidc for a secured cluster
+camunda:
+  client:
+    mode: self-managed
+    rest-address: ${CAMUNDA_REST_ADDRESS:http://localhost:8080}
+    grpc-address: ${CAMUNDA_GRPC_ADDRESS:http://localhost:26500}
+    auth:
+      method: none
+pega:
+  camunda:
+    request-timeout: ${PEGA_EMAIL_PROCESS_TIMEOUT:PT@@PROCESS_TIMEOUT@@S}
+  email:
+    # the exported Pega Email Listener @@LISTENER_NAME@@ and Email Account @@ACCOUNT_NAME@@; the password is never generated
+    enabled: ${PEGA_EMAIL_ENABLED:@@ENABLED@@}
+    host: ${PEGA_EMAIL_HOST:@@HOST@@}
+    port: ${PEGA_EMAIL_PORT:@@PORT@@}
+    ssl: ${PEGA_EMAIL_SSL:@@SSL@@}
+@@SSL_PROTOCOLS@@    username: ${PEGA_EMAIL_USERNAME:@@USERNAME@@}
+    password: ${PEGA_EMAIL_PASSWORD:}
+    folder: @@FOLDER@@
+    latency: ${PEGA_EMAIL_LATENCY:PT@@LATENCY@@S}
+    max-messages: @@MAX_MESSAGES@@
+    max-processing-time: PT@@MAX_PROCESSING@@S
+    threads: @@THREADS@@
+    post-process: @@POST_PROCESS@@
+    html-handling: PREFER_TEXT
+    save-attachments: true
+    attachment-dir: attachments
+    reply-from: ${PEGA_EMAIL_REPLY_FROM:@@ADDRESS@@}
+    # reply text per response condition (the Pega HTML Stream rules are not in a RAP); a worker can also return replySubject / replyBody
+    responses:
+@@RESPONSES@@
+spring:
+  mail:
+    # SMTP of the Email Account, used for the replies
+    host: ${PEGA_SMTP_HOST:@@SMTP_HOST@@}
+    port: ${PEGA_SMTP_PORT:@@SMTP_PORT@@}
+    username: ${PEGA_SMTP_USERNAME:@@SMTP_USER@@}
+    password: ${PEGA_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${PEGA_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${PEGA_SMTP_STARTTLS:true}

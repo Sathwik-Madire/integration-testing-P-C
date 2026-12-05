@@ -1,0 +1,1716 @@
+{
+  "schema": 1,
+  "byEngine": {
+    "camunda": [
+      "build-e2e",
+      "camunda-agentic-ai-governance",
+      "camunda-ai-agents",
+      "camunda-bpmn",
+      "camunda-c8ctl",
+      "camunda-connectors",
+      "camunda-connectors-development",
+      "camunda-development",
+      "camunda-dmn",
+      "camunda-docs",
+      "camunda-e2e-pipeline",
+      "camunda-feel",
+      "camunda-forms",
+      "camunda-job-workers",
+      "camunda-process-mgmt",
+      "camunda-process-test",
+      "camunda-security-review",
+      "fix-error",
+      "new-api",
+      "new-database",
+      "new-react-app",
+      "new-springboot-app",
+      "spring-boot-testing",
+      "start",
+      "tdd",
+      "vercel-react-best-practices",
+      "view-process"
+    ],
+    "camunda7": [
+      "camunda-security-review",
+      "camunda7-bpmn",
+      "camunda7-development",
+      "camunda7-dmn-forms",
+      "camunda7-e2e-pipeline",
+      "camunda7-process-test",
+      "new-database",
+      "new-react-app",
+      "spring-boot-testing",
+      "tdd",
+      "vercel-react-best-practices",
+      "view-process"
+    ],
+    "pega-camunda8": [
+      "camunda-agentic-ai-governance",
+      "camunda-ai-agents",
+      "camunda-bpmn",
+      "camunda-c8ctl",
+      "camunda-connectors",
+      "camunda-connectors-development",
+      "camunda-development",
+      "camunda-dmn",
+      "camunda-docs",
+      "camunda-feel",
+      "camunda-forms",
+      "camunda-job-workers",
+      "camunda-process-mgmt",
+      "camunda-process-test",
+      "camunda-security-review",
+      "fix-error",
+      "new-api",
+      "new-database",
+      "new-react-app",
+      "new-springboot-app",
+      "pega-23",
+      "pega-24",
+      "pega-25",
+      "pega-26",
+      "pega-8-8",
+      "pega-access-to-camunda-authorizations",
+      "pega-access-to-camunda8",
+      "pega-camunda8-e2e-pipeline",
+      "pega-casematch-to-camunda8",
+      "pega-collection-to-camunda8",
+      "pega-connector-to-camunda",
+      "pega-connector-to-camunda8",
+      "pega-correspondence-to-react-email",
+      "pega-data-page-to-camunda8",
+      "pega-decision-table-to-dmn-camunda8",
+      "pega-decision-tree-to-dmn-camunda8",
+      "pega-declare-expression-to-camunda8",
+      "pega-declare-onchange-to-camunda8",
+      "pega-declare-trigger-to-camunda8",
+      "pega-integration-migration-camunda8",
+      "pega-job-scheduler-to-camunda",
+      "pega-job-scheduler-to-camunda8",
+      "pega-portals-to-react",
+      "pega-questionnaire-to-surveyjs",
+      "pega-reports-to-react-charts",
+      "pega-scorecard-to-camunda8",
+      "pega-service-to-camunda",
+      "pega-service-to-camunda8",
+      "pega-to-camunda-integration-migration",
+      "pega-ui-foundation",
+      "spring-boot-testing",
+      "start",
+      "tdd",
+      "vercel-react-best-practices",
+      "view-process"
+    ],
+    "pega-camunda7": [
+      "camunda-security-review",
+      "camunda7-bpmn",
+      "camunda7-development",
+      "camunda7-dmn-forms",
+      "camunda7-process-test",
+      "new-database",
+      "new-react-app",
+      "pega-23",
+      "pega-24",
+      "pega-25",
+      "pega-26",
+      "pega-8-8",
+      "pega-access-to-camunda-authorizations",
+      "pega-access-to-camunda7",
+      "pega-camunda7-e2e-pipeline",
+      "pega-casematch-to-camunda7",
+      "pega-collection-to-camunda7",
+      "pega-connector-to-camunda",
+      "pega-connector-to-camunda7",
+      "pega-correspondence-to-react-email",
+      "pega-data-page-to-camunda7",
+      "pega-decision-table-to-dmn-camunda7",
+      "pega-decision-tree-to-dmn-camunda7",
+      "pega-declare-expression-to-camunda7",
+      "pega-declare-onchange-to-camunda7",
+      "pega-declare-trigger-to-camunda7",
+      "pega-integration-migration-camunda7",
+      "pega-job-scheduler-to-camunda",
+      "pega-job-scheduler-to-camunda7",
+      "pega-portals-to-react",
+      "pega-questionnaire-to-surveyjs",
+      "pega-reports-to-react-charts",
+      "pega-scorecard-to-camunda7",
+      "pega-service-to-camunda",
+      "pega-service-to-camunda7",
+      "pega-to-camunda-integration-migration",
+      "pega-ui-foundation",
+      "spring-boot-testing",
+      "tdd",
+      "vercel-react-best-practices",
+      "view-process"
+    ],
+    "migration": [
+      "c7-api-to-camundaclient",
+      "c7-assessment",
+      "c7-bpmn-conversion",
+      "c7-data-migration",
+      "c7-delegate-to-worker",
+      "c7-dmn-conversion",
+      "c7-forms-migration",
+      "c7-intake",
+      "c7-outcome-report",
+      "c7-remediation",
+      "c7-test-to-cpt",
+      "c8-deploy",
+      "c8-optimize",
+      "c8-worker-app",
+      "camunda-bpmn",
+      "camunda-c8ctl",
+      "camunda-connectors",
+      "camunda-connectors-development",
+      "camunda-development",
+      "camunda-dmn",
+      "camunda-docs",
+      "camunda-feel",
+      "camunda-forms",
+      "camunda-job-workers",
+      "camunda-process-mgmt",
+      "camunda-process-test",
+      "camunda-security-review",
+      "juel-to-feel",
+      "migrate-pipeline",
+      "migrate-status",
+      "spring-boot-testing",
+      "start",
+      "tdd",
+      "view-process"
+    ],
+    "kogito": [
+      "kogito-bpmn",
+      "kogito-decisions",
+      "kogito-development",
+      "kogito-docs",
+      "kogito-e2e-pipeline",
+      "kogito-eventing",
+      "kogito-expressions",
+      "kogito-persistence",
+      "kogito-process-mgmt",
+      "kogito-service-tasks",
+      "kogito-testing",
+      "kogito-user-tasks",
+      "new-database",
+      "new-kogito-app",
+      "new-react-app",
+      "tdd",
+      "vercel-react-best-practices",
+      "view-process"
+    ],
+    "temporal": [
+      "new-database",
+      "new-react-app",
+      "new-temporal-app",
+      "tdd",
+      "temporal-activity",
+      "temporal-agentic-governance",
+      "temporal-ai-agents",
+      "temporal-cli",
+      "temporal-development",
+      "temporal-docs",
+      "temporal-e2e-pipeline",
+      "temporal-schedule",
+      "temporal-testing",
+      "temporal-worker",
+      "temporal-workflow",
+      "temporal-workflow-mgmt",
+      "vercel-react-best-practices",
+      "view-process"
+    ]
+  },
+  "skills": [
+    {
+      "name": "build-e2e",
+      "engines": [
+        "camunda"
+      ],
+      "path": ".claude/skills/build-e2e/SKILL.md",
+      "description": "Hands a BRD, BDA or PDA build request to /build-camunda-e2e so exactly one Camunda 8 pipeline runs. Use when asked to build, generate or resume a workflow application from requirements documents without naming the command. Not for running stages itself (use camunda-e2e-pipeline)."
+    },
+    {
+      "name": "c7-api-to-camundaclient",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-api-to-camundaclient/SKILL.md",
+      "description": "Migrates Camunda 7 engine API calls (RuntimeService, TaskService, /engine-rest) and camunda.bpm.* config to CamundaClient. Use when a C7 Java project calls the engine from its own controllers or services (migration_query engine-api findings). Not for delegates (use c7-delegate-to-worker).",
+      "references": [
+        ".claude/skills/c7-api-to-camundaclient/references/api-mapping.md"
+      ]
+    },
+    {
+      "name": "c7-assessment",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-assessment/SKILL.md",
+      "description": "Inventories a Camunda 7 solution and writes the assessment for /migrate-c7-to-c8: complexity, blockers, decisions, effort. Use when running c7_inventory.py or migration_query.py, or estimating effort. Not for converting models, forms, code or data (use c7-bpmn-conversion, c7-data-migration).",
+      "references": [
+        ".claude/skills/c7-assessment/references/assessment-template.md",
+        ".claude/skills/c7-assessment/references/complexity-rubric.md",
+        ".claude/skills/c7-assessment/references/target-requirements.md",
+        ".claude/skills/c7-assessment/references/untranslatable.md"
+      ]
+    },
+    {
+      "name": "c7-bpmn-conversion",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-bpmn-conversion/SKILL.md",
+      "description": "Converts Camunda 7 BPMN to Camunda 8 with convert_models.py and fix_models.py, fixing findings in projects/SLUG/resources until the quality gate passes. Use when converting C7 processes or fixing gate errors. Not for DMN (use c7-dmn-conversion), JUEL (juel-to-feel) or new processes (camunda-bpmn).",
+      "references": [
+        ".claude/skills/c7-bpmn-conversion/references/bpmn-lint.md",
+        ".claude/skills/c7-bpmn-conversion/references/editing-bpmn.md",
+        ".claude/skills/c7-bpmn-conversion/references/element-mapping.md",
+        ".claude/skills/c7-bpmn-conversion/references/finding-playbook.md",
+        ".claude/skills/c7-bpmn-conversion/references/worked-examples.md",
+        ".claude/skills/c7-bpmn-conversion/references/zeebe-extensions.md"
+      ]
+    },
+    {
+      "name": "c7-data-migration",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-data-migration/SKILL.md",
+      "description": "Plans and, with explicit human approval only, runs Camunda 7 to 8 data migration (running instances, history, identity) with the official Data Migrator. Use when asked about running instances, history, cutover or the Data Migrator. Not for model or code conversion (use c7-bpmn-conversion).",
+      "references": [
+        ".claude/skills/c7-data-migration/references/best-practices.md",
+        ".claude/skills/c7-data-migration/references/execution-workflow.md",
+        ".claude/skills/c7-data-migration/references/migrator-facts.md",
+        ".claude/skills/c7-data-migration/references/plan-template.md",
+        ".claude/skills/c7-data-migration/references/provenance.md"
+      ]
+    },
+    {
+      "name": "c7-delegate-to-worker",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-delegate-to-worker/SKILL.md",
+      "description": "Converts Camunda 7 JavaDelegates, external task handlers and listeners to Camunda 8 @JobWorker classes, or stub workers for BPMN-only input. Use when in the code-migration stage of /migrate-c7-to-c8. Not for RuntimeService call sites (use c7-api-to-camundaclient).",
+      "references": [
+        ".claude/skills/c7-delegate-to-worker/references/dispatcher-pattern.md",
+        ".claude/skills/c7-delegate-to-worker/references/mapping-table.md",
+        ".claude/skills/c7-delegate-to-worker/references/openrewrite.md"
+      ]
+    },
+    {
+      "name": "c7-dmn-conversion",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-dmn-conversion/SKILL.md",
+      "description": "Resolves findings on DMN decisions converted from Camunda 7 (hit policies, JUEL, typeRef, mapDecisionResult). Use when convert_models.py reports dmn-* findings, the gate prints DMN_HIT_POLICY, or a user asks what a C7 decision table becomes. Not for BPMN (c7-bpmn-conversion).",
+      "references": [
+        ".claude/skills/c7-dmn-conversion/references/result-shapes.md"
+      ]
+    },
+    {
+      "name": "c7-forms-migration",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-forms-migration/SKILL.md",
+      "description": "Migrates Camunda 7 forms to Camunda 8 with convert_forms.py (formData to .form, relink, embedded HTML). Use when user tasks carry a C7 form (form-* findings, formBindings pending). Not for new forms (use camunda-forms) or other BPMN changes (use c7-bpmn-conversion)."
+    },
+    {
+      "name": "c7-intake",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-intake/SKILL.md",
+      "description": "Asks the up-front questions of a Camunda 7 to 8 migration (target, scope, code, tests, data, deployment) in short batches, skipping what the C7 folder answers. Use when /migrate-c7-to-c8 starts (Stage 0) or choices change. Not for running migration steps (use migrate-pipeline)."
+    },
+    {
+      "name": "c7-outcome-report",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-outcome-report/SKILL.md",
+      "description": "Writes MIGRATION_OUTCOME_REPORT.md, the final human-review report of a Camunda 7 to 8 migration: confidence, converted vs not converted, review checklist, actions. Use when /migrate-c7-to-c8 reaches Finish or the user asks what was migrated. Not for running gates (use migrate-pipeline)."
+    },
+    {
+      "name": "c7-remediation",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-remediation/SKILL.md",
+      "description": "Turns what a Camunda 7 to 8 migration left unconverted into an editable remediation plan and follows it step by step, each step closed only when its verify commands pass. Use when finishing half-done migration parts or resuming such a plan. Not for normal migration stages (use migrate-pipeline).",
+      "references": [
+        ".claude/skills/c7-remediation/references/research-protocol.md"
+      ]
+    },
+    {
+      "name": "c7-test-to-cpt",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c7-test-to-cpt/SKILL.md",
+      "description": "Migrates Camunda 7 process and DMN tests (camunda-bpm-assert, ProcessEngineRule, @Deployment) to Camunda Process Test and generates CPT scenarios with gen_cpt_tests.py. Use when in the test-migration stage of /migrate-c7-to-c8. Not for tests of a new BRD-built process (use camunda-process-test).",
+      "references": [
+        ".claude/skills/c7-test-to-cpt/references/cpt-test-template.md",
+        ".claude/skills/c7-test-to-cpt/references/setup.md"
+      ]
+    },
+    {
+      "name": "c8-deploy",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c8-deploy/SKILL.md",
+      "description": "Deploys migrated BPMN, DMN and form resources to a user-chosen Camunda 8 cluster after explicit approval, with checklist, backup and rollback guide. Use when the user wants to deploy or register migrated models. Not for local runs (use camunda-process-mgmt) or data migration (c7-data-migration).",
+      "references": [
+        ".claude/skills/c8-deploy/references/cluster-inputs.md",
+        ".claude/skills/c8-deploy/references/failure-and-rollback.md"
+      ]
+    },
+    {
+      "name": "c8-optimize",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c8-optimize/SKILL.md",
+      "description": "Proposes opt-in Camunda 8 simplifications of a migrated project with optimize.py (script tasks to FEEL, call activity mappings). Use when the user passes --optimize or asks to simplify after a green migration. Not for faithful migration stages (use migrate-pipeline) or gate failures (use fix-error)."
+    },
+    {
+      "name": "c8-worker-app",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/c8-worker-app/SKILL.md",
+      "description": "Scaffolds or converts projects/SLUG/app, the Camunda 8 Spring Boot app that deploys resources/ and hosts workers. Use when /migrate-c7-to-c8 code migration has BPMN-only input or a C7 Spring Boot app. Not for worker logic (use c7-delegate-to-worker) or BRD builds (use new-springboot-app)."
+    },
+    {
+      "name": "camunda-agentic-ai-governance",
+      "engines": [
+        "camunda",
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/camunda-agentic-ai-governance/SKILL.md",
+      "description": "Explains and fixes Agentic AI Governance rules (GOV-001 to GOV-050) of bpmnlint-plugin-orkest on Camunda 8 BPMN. Use when reading a GOV- lint finding, auditing a fresh .bpmn or checking compliance. Not for BPMN validity (use camunda-bpmn) or modeling the AI Agent (use camunda-ai-agents).",
+      "references": [
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-quick-lookup.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-1-agentic-ai.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-2-advanced-architecture.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-3-operational-integrity.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-4-architectural-standards.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-5-clean-modeling.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-6-ai-agentic.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-7-architecture.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-8-operational-resilience.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules-9-provider-fallback.md",
+        ".claude/skills/camunda-agentic-ai-governance/references/governance-rules.md"
+      ]
+    },
+    {
+      "name": "camunda-ai-agents",
+      "engines": [
+        "camunda",
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/camunda-ai-agents/SKILL.md",
+      "description": "Models AI agents in Camunda 8 BPMN with the AI Agent Sub-process connector (fromAi() tools, prompts, provider, memory, MCP, failover). Use when a step must be an LLM agent that chooses tools, or agent tools or prompts need fixing. Not for a plain LLM call (use camunda-development).",
+      "references": [
+        ".claude/skills/camunda-ai-agents/references/agent-response-and-memory.md",
+        ".claude/skills/camunda-ai-agents/references/ai-agent-8-10.md",
+        ".claude/skills/camunda-ai-agents/references/ai-agent-task.md",
+        ".claude/skills/camunda-ai-agents/references/fromai.md",
+        ".claude/skills/camunda-ai-agents/references/governance-fields.md",
+        ".claude/skills/camunda-ai-agents/references/provider-fallback.md",
+        ".claude/skills/camunda-ai-agents/references/tool-modeling.md"
+      ]
+    },
+    {
+      "name": "camunda-bpmn",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-bpmn/SKILL.md",
+      "description": "Creates, edits and validates Camunda 8 BPMN 2.0 (Zeebe extensions), draws the diagram and runs lint, layout audit and quality gate. Use when creating or modifying a BPMN process or validating BPMN XML. Not for FEEL expressions (use camunda-feel) or Camunda 7 conversions (use c7-bpmn-conversion).",
+      "references": [
+        ".claude/skills/camunda-bpmn/references/bpmn-lint.md",
+        ".claude/skills/camunda-bpmn/references/canonical-style.md",
+        ".claude/skills/camunda-bpmn/references/element-catalog.md",
+        ".claude/skills/camunda-bpmn/references/layout-rules.md",
+        ".claude/skills/camunda-bpmn/references/migration-mode.md",
+        ".claude/skills/camunda-bpmn/references/runtime-compatibility.md",
+        ".claude/skills/camunda-bpmn/references/zeebe-extensions.md"
+      ]
+    },
+    {
+      "name": "camunda-c8ctl",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-c8ctl/SKILL.md",
+      "description": "Runs c8ctl, the Camunda 8 CLI: readiness check, local cluster (c8run), connection profiles, connector secrets, JSON output. Use when a camunda-* skill needs c8ctl, it or a plugin is missing, or a cluster must start. Not for BPMN (camunda-bpmn) or deploying instances (camunda-process-mgmt).",
+      "references": [
+        ".claude/skills/camunda-c8ctl/references/command-reference.md",
+        ".claude/skills/camunda-c8ctl/references/local-cluster.md",
+        ".claude/skills/camunda-c8ctl/references/profiles.md"
+      ]
+    },
+    {
+      "name": "camunda-connectors",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-connectors/SKILL.md",
+      "description": "Discovers, configures and applies Camunda 8 connectors (REST, Slack, Kafka) via c8ctl element-template. Use when a service task must call an external system through a ready-made connector. Not for custom connectors (use camunda-connectors-development) or workers (use camunda-job-workers).",
+      "references": [
+        ".claude/skills/camunda-connectors/references/element-template-schema.md",
+        ".claude/skills/camunda-connectors/references/migration-mode.md",
+        ".claude/skills/camunda-connectors/references/version-notes-8-10.md"
+      ]
+    },
+    {
+      "name": "camunda-connectors-development",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-connectors-development/SKILL.md",
+      "description": "Builds custom Camunda 8 connectors: a JSON-only element template (Path A) or a Java connector on the Connectors SDK (Path B). Use when a reusable connector must be written. Not for applying a ready-made connector (use camunda-connectors) or worker code (use camunda-job-workers).",
+      "references": [
+        ".claude/skills/camunda-connectors-development/references/connector-sdk-inbound.md",
+        ".claude/skills/camunda-connectors-development/references/connector-sdk-outbound.md",
+        ".claude/skills/camunda-connectors-development/references/element-template-generator.md",
+        ".claude/skills/camunda-connectors-development/references/element-template-json.md",
+        ".claude/skills/camunda-connectors-development/references/protocol-connector-templates.md",
+        ".claude/skills/camunda-connectors-development/references/registration-and-hosting.md",
+        ".claude/skills/camunda-connectors-development/references/version-notes-8-10.md"
+      ]
+    },
+    {
+      "name": "camunda-development",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-development/SKILL.md",
+      "description": "Routes a Camunda 8 integration step (Slack, REST, Kafka, S3, LLM agents) to an OOTB connector, custom connector, job worker or AI Agent. Use when choosing, before writing integration code, how a step calls another system. Not for building (use camunda-connectors, camunda-job-workers).",
+      "references": [
+        ".claude/skills/camunda-development/references/delivery-orchestration.md",
+        ".claude/skills/camunda-development/references/prerequisites.md",
+        ".claude/skills/camunda-development/references/version-notes-8-10.md"
+      ]
+    },
+    {
+      "name": "camunda-dmn",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-dmn/SKILL.md",
+      "description": "Authors and validates DMN 1.3 decisions for Camunda 8 (decision tables, literal expressions, DRD) with dmnlint and execution checks. Use when creating or editing .dmn files, picking a hit policy, or wiring a business rule task to a decision. Not for FEEL syntax (use camunda-feel).",
+      "references": [
+        ".claude/skills/camunda-dmn/references/decision-tables.md",
+        ".claude/skills/camunda-dmn/references/dmnlint.md",
+        ".claude/skills/camunda-dmn/references/feel-in-dmn.md",
+        ".claude/skills/camunda-dmn/references/testing-decisions.md"
+      ]
+    },
+    {
+      "name": "camunda-docs",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-docs/SKILL.md",
+      "description": "Looks up Camunda 8 docs at docs.camunda.io (FEEL functions, BPMN extensions, REST API, versions) via the camunda-docs MCP server, docs-search.sh or llms.txt. Use whenever a Camunda-specific detail must be verified. Not for Camunda 7 documentation (docs.camunda.org).",
+      "references": [
+        ".claude/skills/camunda-docs/references/fallbacks.md",
+        ".claude/skills/camunda-docs/references/migration-mode.md"
+      ]
+    },
+    {
+      "name": "camunda-e2e-pipeline",
+      "engines": [
+        "camunda"
+      ],
+      "path": ".claude/skills/camunda-e2e-pipeline/SKILL.md",
+      "description": "Approval-gated stages from BRD/BDA/PDA requirements to a tested Camunda 8 application (BPMN/DMN, Spring Boot, PostgreSQL, React). Use when building a Camunda app end to end, resuming a build or checking the next stage. Loaded by /build-camunda-e2e; not for Camunda 7 (use camunda7-e2e-pipeline).",
+      "references": [
+        ".claude/skills/camunda-e2e-pipeline/references/stage-1-plan.md",
+        ".claude/skills/camunda-e2e-pipeline/references/stage-2-bpmn.md",
+        ".claude/skills/camunda-e2e-pipeline/references/stage-3-6-backend-and-database.md",
+        ".claude/skills/camunda-e2e-pipeline/references/stage-7-9-frontend-security-runtime.md",
+        ".claude/skills/camunda-e2e-pipeline/references/stage-8-verify.md"
+      ]
+    },
+    {
+      "name": "camunda-feel",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-feel/SKILL.md",
+      "description": "Writes, debugs and evaluates FEEL expressions for Camunda 8 with c8ctl feel evaluate. Use when writing gateway conditions, I/O mappings, timers or form visibility, or on FEEL_RESOLUTION_ERROR. Not for BPMN XML (use camunda-bpmn), DMN tables (use camunda-dmn) or Camunda 7 JUEL (use juel-to-feel).",
+      "references": [
+        ".claude/skills/camunda-feel/references/common-patterns.md",
+        ".claude/skills/camunda-feel/references/function-reference.md",
+        ".claude/skills/camunda-feel/references/migration-mode.md"
+      ]
+    },
+    {
+      "name": "camunda-forms",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-forms/SKILL.md",
+      "description": "Creates and validates Camunda Form JSON (.form) files for Camunda 8 user tasks: fields, validation, visibility, valuesExpression, validate-form.cjs. Use when a user task needs a form or a .form file fails. Not for BPMN (use camunda-bpmn) or C7 forms (use c7-forms-migration).",
+      "references": [
+        ".claude/skills/camunda-forms/references/component-reference.md"
+      ]
+    },
+    {
+      "name": "camunda-job-workers",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-job-workers/SKILL.md",
+      "description": "Implements Camunda 8 job workers in Java, Spring Boot (@JobWorker) or TypeScript: retries, BPMN errors, idempotency. Use when a service task needs custom code or a worker is not picking up jobs. Not for worker-vs-connector routing (use camunda-development) or BPMN (camunda-bpmn).",
+      "references": [
+        ".claude/skills/camunda-job-workers/references/version-notes-8-10.md",
+        ".claude/skills/camunda-job-workers/references/worker-sdk-java.md",
+        ".claude/skills/camunda-job-workers/references/worker-sdk-spring.md",
+        ".claude/skills/camunda-job-workers/references/worker-sdk-typescript.md"
+      ]
+    },
+    {
+      "name": "camunda-process-mgmt",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-process-mgmt/SKILL.md",
+      "description": "Deploys BPMN, DMN and forms to a Camunda 8 cluster and operates live instances via c8ctl (start, incidents, user tasks, messages, cancel). Use when a model must be deployed or run, or an instance has an incident. Not for authoring models (use camunda-bpmn).",
+      "references": [
+        ".claude/skills/camunda-process-mgmt/references/deploy-and-start.md",
+        ".claude/skills/camunda-process-mgmt/references/migration-mode.md",
+        ".claude/skills/camunda-process-mgmt/references/monitoring.md",
+        ".claude/skills/camunda-process-mgmt/references/operations-8.10.md"
+      ]
+    },
+    {
+      "name": "camunda-process-test",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-process-test/SKILL.md",
+      "description": "Authors and runs Camunda Process Test (CPT) suites for full BPMN and DMN coverage: .test.json scenarios, mvn test, coverage report. Use when writing, repairing or running CPT process tests. Not for authoring BPMN (use camunda-bpmn) or job-worker unit tests (use camunda-job-workers).",
+      "references": [
+        ".claude/skills/camunda-process-test/references/authoring.md",
+        ".claude/skills/camunda-process-test/references/brd-driven-tests.md",
+        ".claude/skills/camunda-process-test/references/ci.md",
+        ".claude/skills/camunda-process-test/references/connectors-runtime.md",
+        ".claude/skills/camunda-process-test/references/coverage-report.md",
+        ".claude/skills/camunda-process-test/references/coverage-strategy.md",
+        ".claude/skills/camunda-process-test/references/evaluation.md",
+        ".claude/skills/camunda-process-test/references/migration-mode.md",
+        ".claude/skills/camunda-process-test/references/run-and-diagnose.md",
+        ".claude/skills/camunda-process-test/references/setup.md",
+        ".claude/skills/camunda-process-test/references/test-context.md",
+        ".claude/skills/camunda-process-test/references/troubleshooting.md",
+        ".claude/skills/camunda-process-test/references/version-specific.md"
+      ]
+    },
+    {
+      "name": "camunda-security-review",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "migration"
+      ],
+      "path": ".claude/skills/camunda-security-review/SKILL.md",
+      "description": "Security review and pre-production gate for Camunda 7 and 8 projects: workers, delegates, BPMN, DMN, forms, config, dependencies; report, SARIF, pass/block. Use when asked to security-review, scan or audit a Camunda project or change. Not for BPMN structure (camunda-bpmn) or code without Camunda.",
+      "references": [
+        ".claude/skills/camunda-security-review/references/agent-compat.md",
+        ".claude/skills/camunda-security-review/references/agentic-ai-review.md",
+        ".claude/skills/camunda-security-review/references/bpmn-rules.md",
+        ".claude/skills/camunda-security-review/references/dmn-rules.md",
+        ".claude/skills/camunda-security-review/references/extension-rules.md",
+        ".claude/skills/camunda-security-review/references/forms-rules.md",
+        ".claude/skills/camunda-security-review/references/java-rules.md",
+        ".claude/skills/camunda-security-review/references/manual-review.md",
+        ".claude/skills/camunda-security-review/references/orkest-pipeline.md",
+        ".claude/skills/camunda-security-review/references/platform-rules.md",
+        ".claude/skills/camunda-security-review/references/rule-catalogue.md",
+        ".claude/skills/camunda-security-review/references/severity-and-gating.md",
+        ".claude/skills/camunda-security-review/references/tooling.md",
+        ".claude/skills/camunda-security-review/references/triage.md",
+        ".claude/skills/camunda-security-review/references/worker-rules.md"
+      ]
+    },
+    {
+      "name": "camunda7-bpmn",
+      "engines": [
+        "camunda7",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/camunda7-bpmn/SKILL.md",
+      "description": "Authors, edits and validates Camunda 7 BPMN with the camunda-tool CLI (layout, validate, lint). Use when creating or changing a process in a Camunda 7 project (camunda7, pega-camunda7) or when it will not deploy. Not for Camunda 8 models (use camunda-bpmn) or DMN and forms (use camunda7-dmn-forms).",
+      "references": [
+        ".claude/skills/camunda7-bpmn/references/camunda-extensions.md",
+        ".claude/skills/camunda7-bpmn/references/execution-checklist.md",
+        ".claude/skills/camunda7-bpmn/references/plan-2026-11-13-loan-lifecycle-platform.md",
+        ".claude/skills/camunda7-bpmn/references/spec-2026-11-13-loan-lifecycle-design.md"
+      ]
+    },
+    {
+      "name": "camunda7-development",
+      "engines": [
+        "camunda7",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/camunda7-development/SKILL.md",
+      "description": "Decides how each Camunda 7 service step runs (JavaDelegate, external-task worker, expression, Camunda Connect) and writes workerBindings. Use when a Camunda 7 service step must be implemented. Not for Camunda 8 (use camunda-development) or the BPMN (use camunda7-bpmn).",
+      "references": [
+        ".claude/skills/camunda7-development/references/boot-api-tests.md",
+        ".claude/skills/camunda7-development/references/connect-and-mail.md",
+        ".claude/skills/camunda7-development/references/cors.md",
+        ".claude/skills/camunda7-development/references/observability.md",
+        ".claude/skills/camunda7-development/references/spring-boot-setup.md",
+        ".claude/skills/camunda7-development/references/wiring-and-stubs.md"
+      ]
+    },
+    {
+      "name": "camunda7-dmn-forms",
+      "engines": [
+        "camunda7",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/camunda7-dmn-forms/SKILL.md",
+      "description": "Authors Camunda 7 DMN decision tables and user-task forms (.form, formRef), wired to business rule and user tasks. Use when a Camunda 7 process needs a decision table or form, or shows form not found. Not for BPMN (use camunda7-bpmn) or Camunda 8 (camunda-dmn, camunda-forms).",
+      "references": [
+        ".claude/skills/camunda7-dmn-forms/references/forms-and-dmn.md"
+      ]
+    },
+    {
+      "name": "camunda7-e2e-pipeline",
+      "engines": [
+        "camunda7"
+      ],
+      "path": ".claude/skills/camunda7-e2e-pipeline/SKILL.md",
+      "description": "Runs the approval-gated stages from BRD requirements to a tested Camunda 7 application (BPMN, DMN, delegates, database, React). Loaded by /build-camunda7-e2e. Use when building a Camunda 7 app end to end, resuming a build or checking the next stage. Not for Camunda 8 (use camunda-e2e-pipeline).",
+      "references": [
+        ".claude/skills/camunda7-e2e-pipeline/references/stage-1-plan.md",
+        ".claude/skills/camunda7-e2e-pipeline/references/stage-2-bpmn.md",
+        ".claude/skills/camunda7-e2e-pipeline/references/stage-3-6-backend-and-database.md",
+        ".claude/skills/camunda7-e2e-pipeline/references/stage-7-9-frontend-security-runtime.md",
+        ".claude/skills/camunda7-e2e-pipeline/references/stage-8-verify.md"
+      ]
+    },
+    {
+      "name": "camunda7-process-test",
+      "engines": [
+        "camunda7",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/camunda7-process-test/SKILL.md",
+      "description": "Authors and runs Camunda 7 process tests with JUnit 5, camunda-bpm-junit5 and camunda-bpm-assert, camunda-tool gen-test and smoke deploy. Use when writing Camunda 7 process tests or checking scenario coverage. Not for Camunda 8 tests (use camunda-process-test).",
+      "references": [
+        ".claude/skills/camunda7-process-test/references/deployment-and-testing.md"
+      ]
+    },
+    {
+      "name": "fix-error",
+      "engines": [
+        "camunda",
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/fix-error/SKILL.md",
+      "description": "Diagnoses common Camunda 8 errors: connection refused, stuck service tasks, incidents, FEEL errors, missing connector secrets. Use when a Camunda process, worker, connector or local cluster fails, hangs or reports an incident or FEEL_RESOLUTION_ERROR. Not for BPMN authoring (camunda-bpmn).",
+      "references": [
+        ".claude/skills/fix-error/references/migration-mode.md",
+        ".claude/skills/fix-error/references/version-notes-8-10.md"
+      ]
+    },
+    {
+      "name": "juel-to-feel",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/juel-to-feel/SKILL.md",
+      "description": "Translates Camunda 7 JUEL expressions in BPMN, DMN and forms to Camunda 8 FEEL with .claude/skills/migrate-pipeline/scripts/c7c8/juel.py. Use when a juel-simple, juel-method-call or juel-execution-access finding or JUEL_RESIDUE gate error appears. Not for new FEEL (use camunda-feel) or Java code (use c7-delegate-to-worker).",
+      "references": [
+        ".claude/skills/juel-to-feel/references/operator-mapping.md",
+        ".claude/skills/juel-to-feel/references/untranslatable.md"
+      ]
+    },
+    {
+      "name": "kogito-bpmn",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-bpmn/SKILL.md",
+      "description": "Creates, edits and validates BPMN 2.0 models for Kogito (Apache KIE) on Quarkus or Spring Boot: tasks, gateways, events, timers, subprocesses. Use when authoring or changing a Kogito process. Not for handler code (use kogito-service-tasks) or Camunda 8 models (use camunda-bpmn).",
+      "references": [
+        ".claude/skills/kogito-bpmn/references/element-catalog.md"
+      ]
+    },
+    {
+      "name": "kogito-decisions",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-decisions/SKILL.md",
+      "description": "Calls business decisions from a Kogito (Apache KIE) process: a DMN model or DRL rule unit via a business rule task. Use when a process needs a decision table or rules. Not for gateway conditions (use kogito-expressions), the process (kogito-bpmn) or Camunda DMN (camunda-dmn). Details in references/.",
+      "references": [
+        ".claude/skills/kogito-decisions/references/dmn-example.md",
+        ".claude/skills/kogito-decisions/references/quarkus.md",
+        ".claude/skills/kogito-decisions/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-development",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-development/SKILL.md",
+      "description": "Picks the Kogito (Apache KIE) mechanism for a process step that does work: code call, external system, decision, human wait, event or timer, subprocess. Use when classifying a step, before building. Not for the build (use kogito-service-tasks) or Camunda 8 steps (use camunda-development)."
+    },
+    {
+      "name": "kogito-docs",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-docs/SKILL.md",
+      "description": "Looks up Kogito (Apache KIE) docs, examples and Maven Central artifact coordinates on kie.apache.org. Use whenever a Kogito specific (BPMN attributes, add-on names, config keys, versions) must be verified. Not for authoring BPMN (use kogito-bpmn) or Camunda 8 questions (use camunda-docs)."
+    },
+    {
+      "name": "kogito-e2e-pipeline",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-e2e-pipeline/SKILL.md",
+      "description": "Nine approval-gated stages from BRD/PRD requirements to a tested Kogito (Apache KIE) BPMN application (Quarkus or Spring Boot, optional PostgreSQL, React). Use when building a Kogito application end to end. Loaded by /build-kogito-e2e; not for Camunda builds (use camunda-e2e-pipeline).",
+      "references": [
+        ".claude/skills/kogito-e2e-pipeline/references/stage-1-plan.md",
+        ".claude/skills/kogito-e2e-pipeline/references/stage-2-bpmn.md"
+      ]
+    },
+    {
+      "name": "kogito-eventing",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-eventing/SKILL.md",
+      "description": "Makes a Kogito (Apache KIE) process wait for or raise signals and messages (CloudEvents). Use when a process must react to or emit a signal or message event. Not for timers (use kogito-bpmn), user input (use kogito-user-tasks) or a production broker (use kogito-docs). Broker setup: references/.",
+      "references": [
+        ".claude/skills/kogito-eventing/references/quarkus.md",
+        ".claude/skills/kogito-eventing/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-expressions",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-expressions/SKILL.md",
+      "description": "Writes the Java inside a Kogito (Apache KIE) BPMN: gateway conditions, script tasks with kcontext, data mappings, timer expressions such as PT30S. Use when writing or debugging a condition, script or timer. Not for BPMN structure (use kogito-bpmn) or FEEL (use kogito-decisions, camunda-feel)."
+    },
+    {
+      "name": "kogito-persistence",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-persistence/SKILL.md",
+      "description": "Configures what a Kogito (Apache KIE) app keeps across a restart: nothing, files, or a database (filesystem or JDBC add-on). Use when choosing or changing a persistence store. Not for modeling (use kogito-bpmn), user tasks (kogito-user-tasks) or Infinispan, MongoDB, Data Index (kogito-docs).",
+      "references": [
+        ".claude/skills/kogito-persistence/references/quarkus.md",
+        ".claude/skills/kogito-persistence/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-process-mgmt",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-process-mgmt/SKILL.md",
+      "description": "Runs a Kogito (Apache KIE) app locally and operates instances through its REST endpoints: start, inspect, abort, health, debug. Use when starting the app, calling an endpoint with curl, or debugging an instance. Not for authoring models (use kogito-bpmn) or Data Index (use kogito-docs).",
+      "references": [
+        ".claude/skills/kogito-process-mgmt/references/quarkus.md",
+        ".claude/skills/kogito-process-mgmt/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-service-tasks",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-service-tasks/SKILL.md",
+      "description": "Implements automated Kogito (Apache KIE) steps: Java service tasks on CDI or Spring beans and work item handlers (.wid). Use when writing the bean and its BPMN service task or a work item handler. Not for process structure (use kogito-bpmn) or human steps (use kogito-user-tasks).",
+      "references": [
+        ".claude/skills/kogito-service-tasks/references/quarkus.md",
+        ".claude/skills/kogito-service-tasks/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-testing",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-testing/SKILL.md",
+      "description": "Tests a Kogito (Apache KIE) process: Java API tests, REST tests, sequence-flow coverage. Use when writing the first process test, covering gateway branches, resuming a waiting instance or checking the HTTP contract. Not for Camunda tests (use camunda-process-test) or the model (kogito-bpmn).",
+      "references": [
+        ".claude/skills/kogito-testing/references/quarkus.md",
+        ".claude/skills/kogito-testing/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "kogito-user-tasks",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/kogito-user-tasks/SKILL.md",
+      "description": "Models and operates Kogito (Apache KIE) user tasks: assignment, claim, complete, skip, release, REST API, timeouts, restarts. Use when adding, assigning or completing a user task or listing a person's tasks. Not for the rest of the process (use kogito-bpmn) or a task UI (use new-react-app).",
+      "references": [
+        ".claude/skills/kogito-user-tasks/references/quarkus.md",
+        ".claude/skills/kogito-user-tasks/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "migrate-pipeline",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/migrate-pipeline/SKILL.md",
+      "description": "Runs the approval-gated Camunda 7 to 8 migration as a stage runbook (Stages 0-9, Finish), loaded by /migrate-c7-to-c8. Use when asked to migrate or upgrade a Camunda 7 project or models to Camunda 8, or resuming one. Not for single errors (use fix-error) or BRD builds (use camunda-e2e-pipeline).",
+      "references": [
+        ".claude/skills/migrate-pipeline/references/stage-details.md"
+      ]
+    },
+    {
+      "name": "migrate-status",
+      "engines": [
+        "migration"
+      ],
+      "path": ".claude/skills/migrate-status/SKILL.md",
+      "description": "Reports where a Camunda 7 to 8 migration stands in one read-only table: stages, findings, stub workers, readiness, live health. Use when asked for status, progress or what is left of a migration. Not for running or fixing gates (use migrate-pipeline, fix-error)."
+    },
+    {
+      "name": "new-api",
+      "engines": [
+        "camunda",
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/new-api/SKILL.md",
+      "description": "Generates or repairs the Spring Boot REST API between a Camunda 8 process and a separate UI (controllers, DTOs, WebClient). Use when a UI needs endpoints to list or complete tasks or start processes, or the API returns 400/403/415/500 or CORS errors. Not for frontend code (use new-react-app).",
+      "references": [
+        ".claude/skills/new-api/references/templates-controllers.md",
+        ".claude/skills/new-api/references/templates-core.md"
+      ]
+    },
+    {
+      "name": "new-database",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "kogito",
+        "temporal"
+      ],
+      "path": ".claude/skills/new-database/SKILL.md",
+      "description": "Designs and implements PostgreSQL persistence for a Camunda 8 app: tables with a process_instance_key column, Flyway migrations, JPA entities, repositories. Use when a project needs tables, migrations, entities or repositories. Not for REST endpoints (use new-api)."
+    },
+    {
+      "name": "new-kogito-app",
+      "engines": [
+        "kogito"
+      ],
+      "path": ".claude/skills/new-kogito-app/SKILL.md",
+      "description": "Scaffolds a Kogito (Apache KIE) BPMN application on Quarkus or Spring Boot: pom, runtime config, package layout. Use when starting a Kogito project, choosing a runtime or fixing a build or startup failure. Not for the process (use kogito-bpmn) or Camunda 8 projects (use new-springboot-app).",
+      "references": [
+        ".claude/skills/new-kogito-app/references/quarkus.md",
+        ".claude/skills/new-kogito-app/references/spring-boot.md"
+      ]
+    },
+    {
+      "name": "new-react-app",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "kogito",
+        "temporal"
+      ],
+      "path": ".claude/skills/new-react-app/SKILL.md",
+      "description": "Builds or fixes the React, Vite and Tailwind frontend for a Camunda 8 backend (task list, forms, FORM_MAP, CSP, npm build). Use when a project needs its frontend, screens must change, or the UI fails to build or call the backend. Not for REST endpoints (use new-api).",
+      "references": [
+        ".claude/skills/new-react-app/references/case-workspace.md",
+        ".claude/skills/new-react-app/references/entity-list-example.md",
+        ".claude/skills/new-react-app/references/ui-quality.md"
+      ]
+    },
+    {
+      "name": "new-springboot-app",
+      "engines": [
+        "camunda",
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/new-springboot-app/SKILL.md",
+      "description": "Scaffolds or repairs the Spring Boot base of a Camunda 8 backend: pom.xml with the Camunda starter, application.yaml camunda.client, @Deployment class. Use when the backend pom or application.yaml is missing or the build fails. Not for controllers (use new-api) or workers (use camunda-job-workers).",
+      "references": [
+        ".claude/skills/new-springboot-app/references/optional-config.md"
+      ]
+    },
+    {
+      "name": "new-temporal-app",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/new-temporal-app/SKILL.md",
+      "description": "Scaffold a complete, runnable Temporal project structure for TypeScript, Python, Java or Go, with dependency configuration, worker setup and a testing framework. Use when starting a new Temporal application or adding a worker project for a chosen SDK language."
+    },
+    {
+      "name": "orkest-core",
+      "engines": [],
+      "path": ".claude/skills/orkest-core/SKILL.md",
+      "description": "Holds the shared scripts every Orkest-AI pipeline and Studio rely on: the generation-state engine (approval gates and versions), requirements-graph helpers, the upload document guard (antivirus, secret and personal-data cleaning), the agent sandbox, signing and trust helpers, and the skill evaluation runner. Use when a stage command, Studio or a skill calls one of these shared tools, or when a shared script must be added or changed. Not for scripts of one engine or one skill (each lives in its own skill's scripts/ folder).",
+      "references": [
+        ".claude/skills/orkest-core/references/pega-dmn-skills-overview.md"
+      ]
+    },
+    {
+      "name": "pega-23",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-23/SKILL.md",
+      "description": "Use when pega_version.line is 23.",
+      "references": [
+        ".claude/skills/pega-23/references/profile.md"
+      ]
+    },
+    {
+      "name": "pega-24",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-24/SKILL.md",
+      "description": "Use when pega_version.line is 24.",
+      "references": [
+        ".claude/skills/pega-24/references/profile.md"
+      ]
+    },
+    {
+      "name": "pega-25",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-25/SKILL.md",
+      "description": "Use when pega_version.line is 25.",
+      "references": [
+        ".claude/skills/pega-25/references/profile.md"
+      ]
+    },
+    {
+      "name": "pega-26",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-26/SKILL.md",
+      "description": "Use when pega_version.line is 26.",
+      "references": [
+        ".claude/skills/pega-26/references/profile.md"
+      ]
+    },
+    {
+      "name": "pega-8-8",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-8-8/SKILL.md",
+      "description": "Use when pega_version.line is 8.8.",
+      "references": [
+        ".claude/skills/pega-8-8/references/profile.md"
+      ]
+    },
+    {
+      "name": "pega-access-to-camunda-authorizations",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-access-to-camunda-authorizations/SKILL.md",
+      "description": "Converts Pega access groups, access roles, deny rules, privileges, operator IDs, work groups, workbaskets and OAuth2 client registrations into Camunda 8 groups, roles, authorizations, mapping rules and API clients (or Camunda 7 groups and authorizations). Use when migrating or designing security, who-can-see-what, user and group setup, task assignment groups or API client access from Pega to Camunda, even if the user only says \"permissions\" or \"roles\".",
+      "references": [
+        ".claude/skills/pega-access-to-camunda-authorizations/references/camunda-authorization-model.md",
+        ".claude/skills/pega-access-to-camunda-authorizations/references/pega-security-model.md"
+      ]
+    },
+    {
+      "name": "pega-access-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-access-to-camunda7/SKILL.md",
+      "description": "Converts Pega access groups, roles, deny rules, privileges, work groups/baskets and OAuth2 clients into Camunda 7.24 groups, authorizations, candidateGroups and technical users. Use for Pega security/queues on Camunda 7 (never Camunda 8).",
+      "references": [
+        ".claude/skills/pega-access-to-camunda7/references/camunda7-authorization-model.md",
+        ".claude/skills/pega-access-to-camunda7/references/pega-security-model.md"
+      ]
+    },
+    {
+      "name": "pega-access-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-access-to-camunda8/SKILL.md",
+      "description": "Converts Pega access groups, roles, deny rules, privileges, work groups/baskets and OAuth2 clients into Camunda 8 groups, roles, authorizations, OIDC mapping rules and API clients. Use for Pega security/queues on Camunda 8 (never Camunda 7).",
+      "references": [
+        ".claude/skills/pega-access-to-camunda8/references/camunda-authorization-model.md",
+        ".claude/skills/pega-access-to-camunda8/references/pega-security-model.md"
+      ]
+    },
+    {
+      "name": "pega-camunda7-e2e-pipeline",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-camunda7-e2e-pipeline/SKILL.md",
+      "description": "Pega to Camunda 7.24, never Camunda 8: approval-gated stages from a Pega application graph, via a mapping matrix, to a running, tested Camunda 7 application. Loaded by /build-pega-camunda7-e2e; use to migrate a Pega application to Camunda 7, or resume such a build.",
+      "references": [
+        ".claude/skills/pega-camunda7-e2e-pipeline/references/stage-mapping.md",
+        ".claude/skills/pega-camunda7-e2e-pipeline/references/stage-tests-pega-coverage.md"
+      ]
+    },
+    {
+      "name": "pega-camunda8-e2e-pipeline",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-camunda8-e2e-pipeline/SKILL.md",
+      "description": "Pega to Camunda 8.9 (never Camunda 7) approval-gated pipeline: gates, security review, pega-coverage tests, live run. Loaded by /build-pega-camunda8-e2e. Use when building a Camunda 8 app from a Pega project or resuming. Not for Camunda 7.",
+      "references": [
+        ".claude/skills/pega-camunda8-e2e-pipeline/references/camunda-8-9.md",
+        ".claude/skills/pega-camunda8-e2e-pipeline/references/stage-tests-pega-coverage.md"
+      ]
+    },
+    {
+      "name": "pega-casematch-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-casematch-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Case Match rule (Rule-Declare-CaseMatch, duplicate search, Track duplicates, pyDefaultCaseMatch) into Camunda 7 (Camunda Platform) artifacts - a BPMN process with an external task worker to find candidate cases, plus a DMN with the match scoring only when the rule needs one. Use this skill when the user wants to migrate, map, route or convert Pega duplicate search or Case Match rules to Camunda 7, Camunda Platform, DMN or BPMN, asks which Case Match needs BPMN only and which needs DMN, or hands you Case Match rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-CaseMatch). For decision tables or trees use the pega-decision-table-to-dmn / pega-decision-tree-to-dmn skills.",
+      "references": [
+        ".claude/skills/pega-casematch-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-casematch-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-casematch-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Case Match rule (Rule-Declare-CaseMatch, duplicate search, Track duplicates, pyDefaultCaseMatch) into Camunda 8 artifacts - a BPMN process using the SQL (JDBC) connector to find candidate cases, plus a DMN with the match scoring only when the rule needs one. Use this skill when the user wants to migrate, map, route or convert Pega duplicate search or Case Match rules to Camunda 8, Zeebe, DMN or BPMN, asks which Case Match needs BPMN only and which needs DMN, or hands you Case Match rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-CaseMatch). For decision tables or trees use the pega-decision-table-to-dmn / pega-decision-tree-to-dmn skills.",
+      "references": [
+        ".claude/skills/pega-casematch-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-collection-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-collection-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Collection rule (Rule-Declare-Collection, ordered rows with When conditions, Set Property and Stop steps, called by a Collect step) into Camunda 7 (Camunda Platform) artifacts - a DMN decision table when the Collection is a pure decision (rows testing one property against distinct constants), otherwise a BPMN process with one gateway per condition. Use this skill when the user wants to migrate, map or convert Pega Collections or collection rules to Camunda 7, Camunda Platform, DMN or BPMN, asks whether a Collection should become BPMN or DMN, asks what a Pega Collect step becomes, or hands you Collection rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Collection). For decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 8 target use pega-collection-to-camunda8.",
+      "references": [
+        ".claude/skills/pega-collection-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-collection-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-collection-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Collection rule (Rule-Declare-Collection, ordered rows with When conditions, Set Property and Stop steps, called by a Collect step) into Camunda 8 artifacts - a DMN decision table when the Collection is a pure decision (rows testing one property against distinct constants), otherwise a BPMN process with one gateway per condition. Use this skill when the user wants to migrate, map or convert Pega Collections or collection rules to Camunda 8, Zeebe, DMN or BPMN, asks whether a Collection should become BPMN or DMN, asks what a Pega Collect step becomes, or hands you Collection rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Collection). For decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 7 target use pega-collection-to-camunda7.",
+      "references": [
+        ".claude/skills/pega-collection-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-connector-to-camunda",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-connector-to-camunda/SKILL.md",
+      "description": "Maps Pega outbound integrations - Connect-REST, Connect-SOAP, Connect-HTTP, Connect-SQL, Connect-JMS, Connect-MQ, Connect-File, Connect GenAI, Kafka, email accounts, correspondence and notifications, and authentication profiles - to Camunda 8 connectors, job workers or Camunda 7 External Tasks, and generates BPMN service-task fragments. Use when migrating or designing outbound calls, API integrations, email or notification sending, or when asked which Camunda connector replaces a Pega connector, including gaps such as JMS, IBM MQ and SFTP.",
+      "references": [
+        ".claude/skills/pega-connector-to-camunda/references/camunda-connector-catalog.md",
+        ".claude/skills/pega-connector-to-camunda/references/pega-connector-types.md"
+      ]
+    },
+    {
+      "name": "pega-connector-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-connector-to-camunda7/SKILL.md",
+      "description": "Maps Pega outbound integrations (REST, SOAP, HTTP, SQL, JMS, MQ, File, GenAI, Kafka, email, auth profiles) to Camunda 7.24 Connect, mail-send or External Task workers. Use for Pega outbound integrations on Camunda 7 (never Camunda 8).",
+      "references": [
+        ".claude/skills/pega-connector-to-camunda7/references/camunda7-connect-options.md",
+        ".claude/skills/pega-connector-to-camunda7/references/pega-connector-types.md"
+      ]
+    },
+    {
+      "name": "pega-connector-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-connector-to-camunda8/SKILL.md",
+      "description": "Maps Pega outbound integrations (REST, SOAP, HTTP, SQL, JMS, MQ, File, GenAI, Kafka, email, auth profiles) to Camunda 8 connectors or Zeebe job workers. Use for Pega outbound integrations on Camunda 8 (never Camunda 7).",
+      "references": [
+        ".claude/skills/pega-connector-to-camunda8/references/camunda-connector-catalog.md",
+        ".claude/skills/pega-connector-to-camunda8/references/pega-connector-types.md"
+      ]
+    },
+    {
+      "name": "pega-correspondence-to-react-email",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-correspondence-to-react-email/SKILL.md",
+      "description": "Converts Pega correspondence (Rule-Obj-Corr e-mail/SMS templates, Rule-Corr-Fragment includes) into React components with the same content and the merge fields as props, finds where and when each mail is sent (activities, flow shapes, flow-action submit, job schedulers, queues) and generates Camunda 7 external-task / Camunda 8 job-worker send steps plus a Node worker. Use for any Pega mail, notification or correspondence template migration.",
+      "references": [
+        ".claude/skills/pega-correspondence-to-react-email/references/template-conversion.md"
+      ]
+    },
+    {
+      "name": "pega-data-page-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-data-page-to-camunda7/SKILL.md",
+      "description": "Convert a Pega data page (Rule-Declare-Pages, D_ pages with Thread, Requestor or Node scope, Lookup, Report Definition, Connector or Data Transform source, refresh strategy, parameters, savable) into Camunda 7 (Camunda Platform) artifacts - a reusable BPMN process that fills a process variable using an external task worker, plus a DMN decision table when the page holds static reference data. Use this skill when the user wants to migrate, map or convert Pega data pages or declare pages to Camunda 7 or Camunda Platform, asks how Thread, Requestor and Node scope or data page refresh and caching work in Camunda, asks when a data page should become DMN, or hands you data page XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Pages). For decision tables use the pega-decision-table skills; for a Camunda 8 target use pega-data-page-to-camunda8.",
+      "references": [
+        ".claude/skills/pega-data-page-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-data-page-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-data-page-to-camunda8/SKILL.md",
+      "description": "Convert a Pega data page (Rule-Declare-Pages, D_ pages with Thread, Requestor or Node scope, Lookup, Report Definition, Connector or Data Transform source, refresh strategy, parameters, savable) into Camunda 8 artifacts - a reusable BPMN process that fills a process variable using the SQL connector or a worker task, plus a DMN decision table when the page holds static reference data. Use this skill when the user wants to migrate, map or convert Pega data pages or declare pages to Camunda 8 or Zeebe, asks how Thread, Requestor and Node scope or data page refresh and caching work in Camunda, asks when a data page should become DMN, or hands you data page XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Pages). For decision tables use the pega-decision-table skills; for a Camunda 7 target use pega-data-page-to-camunda7.",
+      "references": [
+        ".claude/skills/pega-data-page-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-decision-table-to-dmn-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-decision-table-to-dmn-camunda7/SKILL.md",
+      "description": "Convert Pega decision tables (Rule-Declare-DecisionTable) into Camunda 7 (Platform, camunda:decisionRef, Cockpit) DMN 1.3 decision tables with a DRD. Use this skill when the user wants to migrate, map, translate or export Pega decision tables to Camunda/DMN/FEEL, when they hand you Pega rule XML (Pega \"View XML\" pagedata, or files from pega_zip_parser.py) whose pxObjClass is Rule-Declare-DecisionTable, or when they ask how Pega table features (conditions, ranges, OR cells, Return column, property-set actions, Otherwise row, Evaluate all rows, Call another table) map to DMN hit policies, inputs, outputs and FEEL. For Pega decision trees use pega-decision-tree-to-dmn-camunda7 instead.",
+      "references": [
+        ".claude/skills/pega-decision-table-to-dmn-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-decision-table-to-dmn-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-decision-table-to-dmn-camunda8/SKILL.md",
+      "description": "Convert Pega decision tables (Rule-Declare-DecisionTable) into Camunda 8 (Zeebe, zeebe:calledDecision, Operate) DMN 1.3 decision tables with a DRD. Use this skill when the user wants to migrate, map, translate or export Pega decision tables to Camunda/DMN/FEEL, when they hand you Pega rule XML (Pega \"View XML\" pagedata, or files from pega_zip_parser.py) whose pxObjClass is Rule-Declare-DecisionTable, or when they ask how Pega table features (conditions, ranges, OR cells, Return column, property-set actions, Otherwise row, Evaluate all rows, Call another table) map to DMN hit policies, inputs, outputs and FEEL. For Pega decision trees use pega-decision-tree-to-dmn-camunda8 instead.",
+      "references": [
+        ".claude/skills/pega-decision-table-to-dmn-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-decision-tree-to-dmn-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-decision-tree-to-dmn-camunda7/SKILL.md",
+      "description": "Convert Pega decision trees (Rule-Declare-DecisionTree) into Camunda 7 (Platform, camunda:decisionRef, Cockpit) DMN 1.3 decision tables with a DRD by flattening the tree into ordered rules. Use this skill when the user wants to migrate, map, translate or export Pega decision trees to Camunda/DMN/FEEL, when they hand you Pega rule XML (Pega \"View XML\" pagedata, or files from pega_zip_parser.py) whose pxObjClass is Rule-Declare-DecisionTree, or when they ask how tree features (if/value-is branches, Continue, Evaluate, Otherwise, Call decision tree/table/map value, Take Action, property sets) map to DMN. For Pega decision tables use pega-decision-table-to-dmn-camunda7 instead.",
+      "references": [
+        ".claude/skills/pega-decision-tree-to-dmn-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-decision-tree-to-dmn-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-decision-tree-to-dmn-camunda8/SKILL.md",
+      "description": "Convert Pega decision trees (Rule-Declare-DecisionTree) into Camunda 8 (Zeebe, zeebe:calledDecision, Operate) DMN 1.3 decision tables with a DRD by flattening the tree into ordered rules. Use this skill when the user wants to migrate, map, translate or export Pega decision trees to Camunda/DMN/FEEL, when they hand you Pega rule XML (Pega \"View XML\" pagedata, or files from pega_zip_parser.py) whose pxObjClass is Rule-Declare-DecisionTree, or when they ask how tree features (if/value-is branches, Continue, Evaluate, Otherwise, Call decision tree/table/map value, Take Action, property sets) map to DMN. For Pega decision tables use pega-decision-table-to-dmn-camunda8 instead.",
+      "references": [
+        ".claude/skills/pega-decision-tree-to-dmn-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-expression-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-declare-expression-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Declare Expression rule (Rule-Declare-Expressions, forward/backward chaining, Calculate Value, Result of Decision Table, Sum of, Count of, free-form expression, target property) into Camunda 7 (Camunda Platform) artifacts - a BPMN process with a business rule task that recomputes the target, plus a DMN literal expression for free-form expressions. Use this skill when the user wants to migrate or map Pega declare expressions or declarative rules to Camunda 7, Camunda Platform, DMN, FEEL or BPMN, asks which declare expression types convert and what percentage, how forward chaining or when-used evaluation works in Camunda, or hands you declare expression XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Expressions). For decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 8 target use pega-declare-expression-to-camunda8.",
+      "references": [
+        ".claude/skills/pega-declare-expression-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-expression-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-declare-expression-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Declare Expression rule (Rule-Declare-Expressions, forward/backward chaining, Calculate Value, Result of Decision Table, Sum of, Count of, free-form expression, target property) into Camunda 8 artifacts - a BPMN process with a business rule task that recomputes the target, plus a DMN literal expression for free-form expressions. Use this skill when the user wants to migrate or map Pega declare expressions or declarative rules to Camunda 8, Zeebe, DMN, FEEL or BPMN, asks which declare expression types convert and what percentage, how forward chaining or when-used evaluation works in Camunda, or hands you declare expression XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Expressions). For decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 7 target use pega-declare-expression-to-camunda7.",
+      "references": [
+        ".claude/skills/pega-declare-expression-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-onchange-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-declare-onchange-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Declare OnChange rule (Rule-Declare-OnChange, \"when this property changes and a condition holds, run an activity\") into a Camunda 7 BPMN process OnChange_RuleName that checks the change, tests the condition and runs the action, plus a scan of the export for the places where the process must be called. Use this skill when the user wants to migrate, map or convert Pega Declare OnChange rules, on-change or property-change triggers, or \"run an activity when a property changes\" to Camunda 7, BPMN or FEEL/JUEL, asks whether an OnChange can be a decision table (it cannot), asks where an OnChange should be called in the process, or hands you OnChange rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-OnChange). For Declare Expressions use the pega-declare-expression skills; for decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 8 target use pega-declare-onchange-to-camunda8.",
+      "references": [
+        ".claude/skills/pega-declare-onchange-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-onchange-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-declare-onchange-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Declare OnChange rule (Rule-Declare-OnChange, \"when this property changes and a condition holds, run an activity\") into a Camunda 8 (Zeebe) BPMN process OnChange_RuleName that checks the change, tests the condition and runs the action, plus a scan of the export for the places where the process must be called. Use this skill when the user wants to migrate, map or convert Pega Declare OnChange rules, on-change or property-change triggers, or \"run an activity when a property changes\" to Camunda 8, Zeebe, BPMN or FEEL/JUEL, asks whether an OnChange can be a decision table (it cannot), asks where an OnChange should be called in the process, or hands you OnChange rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-OnChange). For Declare Expressions use the pega-declare-expression skills; for decision tables or trees use the pega-decision-table / pega-decision-tree skills; for a Camunda 7 target use pega-declare-onchange-to-camunda7.",
+      "references": [
+        ".claude/skills/pega-declare-onchange-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-trigger-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-declare-trigger-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Declare Trigger rule (Rule-Declare-Trigger, \"when an instance of a class is saved and these properties changed, run a Trigger activity immediately or in the background\") into a Camunda 7 BPMN process Trigger_RuleName with a plain start and a message start event, plus a scan of the export for where the process must be started. Use this skill when the user wants to migrate, map or convert Pega Declare Trigger rules, save or commit triggers, or \"run an activity when a case is resolved or saved\" to Camunda 7, BPMN or FEEL/JUEL, asks how Pega Execute Immediately / In Background maps to Camunda, asks where a trigger should be started in the process, or hands you Trigger rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Trigger). For property-change rules without a database event use pega-declare-onchange-to-camunda7; for Declare Expressions use the pega-declare-expression skills; for a Camunda 8 target use pega-declare-trigger-to-camunda8.",
+      "references": [
+        ".claude/skills/pega-declare-trigger-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-declare-trigger-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-declare-trigger-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Declare Trigger rule (Rule-Declare-Trigger, \"when an instance of a class is saved and these properties changed, run a Trigger activity immediately or in the background\") into a Camunda 8 (Zeebe) BPMN process Trigger_RuleName with a plain start and a message start event, plus a scan of the export for where the process must be started. Use this skill when the user wants to migrate, map or convert Pega Declare Trigger rules, save or commit triggers, or \"run an activity when a case is resolved or saved\" to Camunda 8, Zeebe, BPMN or FEEL/JUEL, asks how Pega Execute Immediately / In Background maps to Camunda, asks where a trigger should be started in the process, or hands you Trigger rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Declare-Trigger). For property-change rules without a database event use pega-declare-onchange-to-camunda8; for Declare Expressions use the pega-declare-expression skills; for a Camunda 7 target use pega-declare-trigger-to-camunda7.",
+      "references": [
+        ".claude/skills/pega-declare-trigger-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-integration-migration-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-integration-migration-camunda7/SKILL.md",
+      "description": "Decodes a Pega RAP export (.zip with *_rules.jar) into schedulers, queues, SLAs, connectors, services, listeners, access groups and roles, and plans migration to Camunda 7.24. Use for Pega integration inventory/planning on Camunda 7 (never Camunda 8).",
+      "references": [
+        ".claude/skills/pega-integration-migration-camunda7/references/input-output-contract.md",
+        ".claude/skills/pega-integration-migration-camunda7/references/rap-binary-format.md",
+        ".claude/skills/pega-integration-migration-camunda7/references/rap-format-and-limits.md",
+        ".claude/skills/pega-integration-migration-camunda7/references/sources.md"
+      ]
+    },
+    {
+      "name": "pega-integration-migration-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-integration-migration-camunda8/SKILL.md",
+      "description": "Decodes a Pega RAP export (.zip with *_rules.jar) into schedulers, queues, SLAs, connectors, services, listeners, access groups and roles, and plans migration to Camunda 8. Use for Pega integration inventory/planning on Camunda 8 (never Camunda 7).",
+      "references": [
+        ".claude/skills/pega-integration-migration-camunda8/references/input-output-contract.md",
+        ".claude/skills/pega-integration-migration-camunda8/references/rap-binary-format.md",
+        ".claude/skills/pega-integration-migration-camunda8/references/rap-format-and-limits.md",
+        ".claude/skills/pega-integration-migration-camunda8/references/sources.md"
+      ]
+    },
+    {
+      "name": "pega-job-scheduler-to-camunda",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-job-scheduler-to-camunda/SKILL.md",
+      "description": "Converts Pega Job Schedulers, Queue Processors, legacy Agents and Service Levels (SLAs) into Camunda 8 or Camunda 7 equivalents - timer start events with cron or ISO 8601 cycles, job workers, External Task workers, boundary timers or an external scheduler. Use when migrating or designing scheduled, recurring, delayed or queued background work from Pega, or when asked what replaces a Pega job scheduler, queue processor or agent in Camunda, even if the user only says \"cron job\" or \"background job\".",
+      "references": [
+        ".claude/skills/pega-job-scheduler-to-camunda/references/camunda-scheduling-options.md",
+        ".claude/skills/pega-job-scheduler-to-camunda/references/pega-scheduler-types.md"
+      ]
+    },
+    {
+      "name": "pega-job-scheduler-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-job-scheduler-to-camunda7/SKILL.md",
+      "description": "Converts Pega Job Schedulers, Queue Processors, Agents and SLAs into Camunda 7.24 Quartz/ISO timer start events, External Tasks or JavaDelegates and boundary timers. Use for Pega background/scheduled/queued work on Camunda 7 (never Camunda 8).",
+      "references": [
+        ".claude/skills/pega-job-scheduler-to-camunda7/references/camunda7-scheduling-options.md",
+        ".claude/skills/pega-job-scheduler-to-camunda7/references/pega-scheduler-types.md"
+      ]
+    },
+    {
+      "name": "pega-job-scheduler-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-job-scheduler-to-camunda8/SKILL.md",
+      "description": "Converts Pega Job Schedulers, Queue Processors, Agents and SLAs into Camunda 8 Zeebe FEEL/cron timer start events, message queues, job workers and boundary timers. Use for Pega background/scheduled/queued work on Camunda 8 (never Camunda 7).",
+      "references": [
+        ".claude/skills/pega-job-scheduler-to-camunda8/references/camunda-scheduling-options.md",
+        ".claude/skills/pega-job-scheduler-to-camunda8/references/pega-scheduler-types.md"
+      ]
+    },
+    {
+      "name": "pega-portals-to-react",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-portals-to-react/SKILL.md",
+      "description": "Converts Pega role-based portals (Rule-Portal navigation and creatable case types, Rule-Persona, access groups, access roles, operators, work groups, work baskets, Rule-UI-Routing) into a React portal shell with role-gated routes, a Camunda task inbox and case creation, plus Camunda 7 groups/authorizations or Camunda 8 roles/groups/authorizations seed files. Use for any Pega portal, persona, access-group-to-portal or work-queue migration."
+    },
+    {
+      "name": "pega-questionnaire-to-surveyjs",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-questionnaire-to-surveyjs/SKILL.md",
+      "description": "Converts Pega questionnaires and forms - Pega Survey question pages (Rule-PegaQ-QuestionGroup/Question/QuestionCollection), Constellation views (Rule-UI-View) and legacy sections (Rule-HTML-Section) shown by flow actions - into SurveyJS JSON rendered in React, and wires each form to a Camunda 7 or Camunda 8 user task. Use for any Pega form, screen, question page or questionnaire migration. Always SurveyJS, never Camunda Forms.",
+      "references": [
+        ".claude/skills/pega-questionnaire-to-surveyjs/references/camunda-wiring.md",
+        ".claude/skills/pega-questionnaire-to-surveyjs/references/control-mapping.md"
+      ]
+    },
+    {
+      "name": "pega-reports-to-react-charts",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-reports-to-react-charts/SKILL.md",
+      "description": "Converts Pega reports - Report Definitions (columns, functions like @@pxDay, aggregates, group-by, filters with relative dates and parameters, sorting, chart settings), Constellation insights, report-backed data pages and dashboard landing pages - into React chart/table components (Recharts by default, Plotly with --chart-lib plotly), one parameterised SQL query per report, a small Express report API, and sync jobs that fill reporting tables from Camunda 7 or Camunda 8. Use for any Pega report, chart, graph, insight or dashboard migration.",
+      "references": [
+        ".claude/skills/pega-reports-to-react-charts/references/report-mapping.md",
+        ".claude/skills/pega-reports-to-react-charts/references/ui-migration-reports-skill.md"
+      ]
+    },
+    {
+      "name": "pega-scorecard-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-scorecard-to-camunda7/SKILL.md",
+      "description": "Convert a Pega Scorecard rule (Rule-Decision-Scorecard, predictors, weights, combiner function, score cutoffs and result segments such as Low/Medium/High) into a Camunda 7 (Camunda Platform) DMN with a DRD - one decision table per predictor, a FEEL combiner, and a segment table. Use this skill when the user wants to migrate, map or convert Pega scorecards to Camunda 7, Camunda Platform or DMN, asks how scorecard predictors, weights, SUM/AVERAGE/MIN/MAX combiners or result cutoffs map to DMN, asks whether a scorecard needs BPMN, or hands you scorecard rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Decision-Scorecard). For Case Match duplicate search use the pega-casematch skills; for decision tables or trees use the pega-decision-table / pega-decision-tree skills.",
+      "references": [
+        ".claude/skills/pega-scorecard-to-camunda7/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-scorecard-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-scorecard-to-camunda8/SKILL.md",
+      "description": "Convert a Pega Scorecard rule (Rule-Decision-Scorecard, predictors, weights, combiner function, score cutoffs and result segments such as Low/Medium/High) into a Camunda 8 DMN with a DRD - one decision table per predictor, a FEEL combiner, and a segment table. Use this skill when the user wants to migrate, map or convert Pega scorecards to Camunda 8, Zeebe or DMN, asks how scorecard predictors, weights, SUM/AVERAGE/MIN/MAX combiners or result cutoffs map to DMN, asks whether a scorecard needs BPMN, or hands you scorecard rule XML (Pega View XML, or files from pega_zip_parser.py whose pxObjClass is Rule-Decision-Scorecard). For Case Match duplicate search use the pega-casematch skills; for decision tables or trees use the pega-decision-table / pega-decision-tree skills.",
+      "references": [
+        ".claude/skills/pega-scorecard-to-camunda8/references/mapping.md"
+      ]
+    },
+    {
+      "name": "pega-service-to-camunda",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-service-to-camunda/SKILL.md",
+      "description": "Maps Pega inbound integrations - Service-REST, Service-SOAP, Service-HTTP, Service-Email, Service-File, Service-JMS, Service-MQ, service packages and listeners (email, file, JMS, MQ) - to Camunda 8 inbound connectors (webhook, email, Kafka, RabbitMQ), the Orchestration Cluster REST API, brokers bridges or Camunda 7 REST, and generates start-event fragments. Use when migrating or designing how external systems, emails, files or messages start or advance a process, or when asked what replaces a Pega service rule, service package or listener.",
+      "references": [
+        ".claude/skills/pega-service-to-camunda/references/camunda-inbound-options.md",
+        ".claude/skills/pega-service-to-camunda/references/pega-service-types.md"
+      ]
+    },
+    {
+      "name": "pega-service-to-camunda7",
+      "engines": [
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-service-to-camunda7/SKILL.md",
+      "description": "Maps Pega inbound integrations (Service-REST/SOAP/HTTP/Email/File/JMS/MQ, service packages, listeners) to Camunda 7.24 /engine-rest endpoints, RuntimeService facades, pollers or JMS listeners. Use for Pega inbound integrations on Camunda 7 (never Camunda 8).",
+      "references": [
+        ".claude/skills/pega-service-to-camunda7/references/camunda7-inbound-options.md",
+        ".claude/skills/pega-service-to-camunda7/references/pega-service-types.md"
+      ]
+    },
+    {
+      "name": "pega-service-to-camunda8",
+      "engines": [
+        "pega-camunda8"
+      ],
+      "path": ".claude/skills/pega-service-to-camunda8/SKILL.md",
+      "description": "Maps Pega inbound integrations (Service-REST/SOAP/HTTP/Email/File/JMS/MQ, service packages, listeners) to Camunda 8 inbound connectors, Orchestration Cluster REST API or bridges. Use for Pega inbound integrations on Camunda 8 (never Camunda 7).",
+      "references": [
+        ".claude/skills/pega-service-to-camunda8/references/camunda-inbound-options.md",
+        ".claude/skills/pega-service-to-camunda8/references/pega-service-types.md"
+      ]
+    },
+    {
+      "name": "pega-to-camunda-integration-migration",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-to-camunda-integration-migration/SKILL.md",
+      "description": "Decodes a Pega RAP / product-rule export (.zip with *_rules.jar) into the settings of its job schedulers, queue processors, SLAs, connectors, services, listeners, access groups and roles, then plans how each maps to Camunda 8 (or Camunda 7). Use when the user has a Pega application archive or rule list and asks what can be extracted, what integrations exist, how to migrate Pega integrations to Camunda, or wants a migration plan, inventory or gap report, even if they do not name every rule type. Entry point that routes to the four domain skills.",
+      "references": [
+        ".claude/skills/pega-to-camunda-integration-migration/references/input-output-contract.md",
+        ".claude/skills/pega-to-camunda-integration-migration/references/rap-binary-format.md",
+        ".claude/skills/pega-to-camunda-integration-migration/references/rap-format-and-limits.md",
+        ".claude/skills/pega-to-camunda-integration-migration/references/sources.md"
+      ]
+    },
+    {
+      "name": "pega-ui-foundation",
+      "engines": [
+        "pega-camunda8",
+        "pega-camunda7"
+      ],
+      "path": ".claude/skills/pega-ui-foundation/SKILL.md",
+      "description": "Entry point for migrating the user-facing parts of a Pega application (questionnaires/forms, correspondence/e-mails, reports/charts, role-based portals) to React + SurveyJS on Camunda 7 or Camunda 8. Use when given a Pega RAP/export zip, a folder with *_rules.jar, or XML already extracted by pega_zip_parser.py, and asked to convert, inventory or report on any of those four features. One command runs extraction and all four converters and writes MIGRATION_REPORT.md. It flags anything it cannot map with certainty (exit codes 0/1/2/3, --allow-review) instead of guessing.",
+      "references": [
+        ".claude/skills/pega-ui-foundation/references/camunda-7-vs-8.md",
+        ".claude/skills/pega-ui-foundation/references/camunda7-wiring.md",
+        ".claude/skills/pega-ui-foundation/references/camunda8-wiring.md",
+        ".claude/skills/pega-ui-foundation/references/extraction-accuracy.md",
+        ".claude/skills/pega-ui-foundation/references/pega-xml-cheatsheet.md",
+        ".claude/skills/pega-ui-foundation/references/review-flags.md",
+        ".claude/skills/pega-ui-foundation/references/ui-migration-INTEGRATION_GUIDE.md",
+        ".claude/skills/pega-ui-foundation/references/ui-migration-README.md",
+        ".claude/skills/pega-ui-foundation/references/ui-migration-REPORT.md"
+      ]
+    },
+    {
+      "name": "spring-boot-testing",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "migration"
+      ],
+      "path": ".claude/skills/spring-boot-testing/SKILL.md",
+      "description": "Spring test mechanics for Camunda 8 backends (WebMvcTest, DataJpaTest with Testcontainers, worker unit tests, MockitoBean). Use when writing or fixing backend tests, or after a Spring Boot upgrade breaks one. Not for the test-first loop (use tdd) or process tests (use camunda-process-test).",
+      "references": [
+        ".claude/skills/spring-boot-testing/references/implementation.md",
+        ".claude/skills/spring-boot-testing/references/testing-template.md"
+      ]
+    },
+    {
+      "name": "start",
+      "engines": [
+        "camunda",
+        "pega-camunda8",
+        "migration"
+      ],
+      "path": ".claude/skills/start/SKILL.md",
+      "description": "Starts the local Camunda 8 stack in order (PostgreSQL, Camunda 8 Run, Spring Boot backend, React UI) with readiness probes, then a sample process instance. Use when the user wants to run or launch the application locally or find which layer is down. Not for SaaS or shared clusters.",
+      "references": [
+        ".claude/skills/start/references/migration-mode.md"
+      ]
+    },
+    {
+      "name": "tdd",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "migration",
+        "kogito",
+        "temporal"
+      ],
+      "path": ".claude/skills/tdd/SKILL.md",
+      "description": "Drives Camunda 8 job workers, Spring Boot endpoints and React code test-first: failing test, smallest change, refactor. Use when building or fixing a feature test-first, or asked how to test a worker, controller, hook or form payload. Not for Spring test mechanics (spring-boot-testing).",
+      "references": [
+        ".claude/skills/tdd/references/mocking.md",
+        ".claude/skills/tdd/references/tests.md"
+      ]
+    },
+    {
+      "name": "temporal-activity",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-activity/SKILL.md",
+      "description": "Design, implement and configure Temporal Activities in the TypeScript, Python, Java and Go SDKs: timeouts, retries, heartbeats, local activities, idempotency. Use when writing an activity or choosing its timeouts and retry policy. Not for workflow code (use temporal-workflow)."
+    },
+    {
+      "name": "temporal-agentic-governance",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-agentic-governance/SKILL.md",
+      "description": "Audits AI agent safety, human approval gates, token boundaries and compliance for Temporal agentic workflows and writes the governance report. Use when a Temporal project has an AI agent or LLM workflow to review before approval or deployment. Not for building the agent (use temporal-ai-agents)."
+    },
+    {
+      "name": "temporal-ai-agents",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-ai-agents/SKILL.md",
+      "description": "Builds durable AI agents on Temporal: LLM loops, tool-calling activities, human approval via signals, context management. Use when a Temporal workflow needs an AI agent, LLM tool loop or multi-agent orchestration. Not for plain activities (use temporal-activity)."
+    },
+    {
+      "name": "temporal-cli",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-cli/SKILL.md",
+      "description": "Manage the local Temporal server and CLI tooling on Windows: start and configure dev clusters, create namespaces and inspect cluster health. Use when the user needs to start, stop or configure the local Temporal server, create a namespace, or run a temporal CLI command."
+    },
+    {
+      "name": "temporal-development",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-development/SKILL.md",
+      "description": "Temporal architectural decision matrix. Use when deciding between Workflows vs Activities, Normal vs Local Activities, Signals vs Queries vs Updates, Child Workflows vs Activities, and Sagas vs Retries."
+    },
+    {
+      "name": "temporal-docs",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-docs/SKILL.md",
+      "description": "Documentation, API references, architecture guides and pattern catalogs for Temporal. Use when you need to look up or verify a Temporal concept, SDK API, CLI option or pattern before stating specifics, or when the user asks how Temporal does something."
+    },
+    {
+      "name": "temporal-e2e-pipeline",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-e2e-pipeline/SKILL.md",
+      "description": "The 9 approval-gated stages that take BRD requirements to a running, tested Temporal process application. Loaded by the /build-temporal-e2e slash command (.claude/commands/build-temporal-e2e.md); use it when the user asks to build a Temporal application end to end from requirements documents."
+    },
+    {
+      "name": "temporal-schedule",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-schedule/SKILL.md",
+      "description": "Author, schedule and operate recurring Temporal workflows with Temporal Schedules and cron expressions, via the CLI or the SDKs. Use when a workflow must run on an interval or cron, or when a schedule must be paused, triggered, backfilled or inspected."
+    },
+    {
+      "name": "temporal-testing",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-testing/SKILL.md",
+      "description": "Test Temporal workflows and activities with time-skipping test environments, activity mocking and workflow replay tests across the TypeScript, Python, Java and Go SDKs. Use when writing or running tests for a workflow or activity, or when replay-testing a change to a running workflow type."
+    },
+    {
+      "name": "temporal-worker",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-worker/SKILL.md",
+      "description": "Configure, scale and run Temporal Workers across the TypeScript, Python, Java and Go SDKs: task queues, concurrency, bundling, shutdown. Use when creating or changing a worker, tuning throughput, or diagnosing a worker that does not poll. Not for activity design (use temporal-activity)."
+    },
+    {
+      "name": "temporal-workflow",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-workflow/SKILL.md",
+      "description": "Authors and validates deterministic Temporal workflows in TypeScript, Python, Java and Go: child workflows, timers, signals, queries, updates, sagas. Use when writing or reviewing a workflow definition for determinism. Not for activities (use temporal-activity)."
+    },
+    {
+      "name": "temporal-workflow-mgmt",
+      "engines": [
+        "temporal"
+      ],
+      "path": ".claude/skills/temporal-workflow-mgmt/SKILL.md",
+      "description": "Inspect, query, signal, update and manage running Temporal workflow executions via the CLI and client SDKs. Use when the user wants to list, describe, start, signal, query, update, cancel, terminate or reset a workflow execution."
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "kogito",
+        "temporal"
+      ],
+      "path": ".claude/skills/vercel-react-best-practices/SKILL.md",
+      "description": "Vercel React performance rules for the Vite single page app of a Camunda 8 process UI - waterfalls, bundle size, icon imports, re-renders, long lists. Use when writing or reviewing React components, hooks or Vite config for slowness. Not for Next.js, server components or SSR rules."
+    },
+    {
+      "name": "view-process",
+      "engines": [
+        "camunda",
+        "camunda7",
+        "pega-camunda8",
+        "pega-camunda7",
+        "migration",
+        "kogito",
+        "temporal"
+      ],
+      "path": ".claude/skills/view-process/SKILL.md",
+      "description": "Launches a browser viewer for a Camunda .bpmn, .dmn or .form file, or builds the requirements-graph HTML page from a req-graph.json. Use when the user wants to see, open or render a diagram, decision table, form or graph, or Stage 1 needs the graph page. Not for editing models (use camunda-bpmn).",
+      "references": [
+        ".claude/skills/view-process/references/migration-mode.md"
+      ]
+    }
+  ]
+}

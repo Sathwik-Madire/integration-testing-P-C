@@ -1,0 +1,92 @@
+version: 2
+# Every production manifest in the repository, weekly, minor and patch updates grouped into one pull request per
+# ecosystem folder (major updates stay separate). A 7-day cooldown avoids taking a release in its first week.
+# Not covered on purpose: projects/ and .claude/skills/migrate-pipeline/scripts/tests, .claude/skills/migrate-pipeline/scripts/samples (sample and test fixtures),
+# apps/desktop/build-pins.json (pinned by hand), the validation scripts inside the pega-* and camunda-bpmn skills (a harness, not shipped).
+updates:
+  - package-ecosystem: npm
+    directory: /apps/studio
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /apps/desktop
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/camunda-bpmn/scripts/lint
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/camunda-bpmn/scripts/lint/bpmnlint-plugin-orkest
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/camunda-bpmn/scripts/lint/modeler-plugin
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/camunda7-bpmn/scripts
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /deploy/keycloak
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /services/pega-to-camunda/frontend
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/pega-ui-foundation/scripts/ui_migration/correspondence/assets/worker
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: npm
+    directory: /.claude/skills/pega-ui-foundation/scripts/ui_migration/reports/assets/server
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  # Python: root pyproject + uv.lock, the service's own project, and the two requirements files.
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: pip
+    directory: /services/pega-to-camunda
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: pip
+    directory: /.claude/skills/orkest-core/scripts
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: pip
+    directory: /.claude/skills/migrate-pipeline/scripts
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: docker-compose
+    directory: /deploy/openbao
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups: { minor-patch: { update-types: [minor, patch] } }

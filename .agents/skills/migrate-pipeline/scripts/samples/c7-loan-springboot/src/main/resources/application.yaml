@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: loan-origination
+  datasource:
+    url: jdbc:h2:file:./target/camunda-h2-database;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+
+camunda:
+  bpm:
+    admin-user:
+      id: demo
+      password: demo
+      first-name: Demo
+      last-name: Admin
+    filter:
+      create: All tasks
+    authorization:
+      enabled: false
+    history-level: full
+    database:
+      schema-update: true
+      type: h2
+    job-execution:
+      enabled: true
+      deployment-aware: true
+      core-pool-size: 3
+      max-pool-size: 10
+      max-jobs-per-acquisition: 5
+      wait-time-in-millis: 5000
+    generic-properties:
+      properties:
+        enforceHistoryTimeToLive: true
+        historyTimeToLive: P30D
+        javaSerializationFormatEnabled: false
+        defaultSerializationFormat: application/json
+        skipIsolationLevelCheck: true
+    webapp:
+      index-redirect-enabled: true
+    # Spring Boot external task client (same application, talks to the embedded REST API)
+    client:
+      base-url: http://localhost:8080/engine-rest
+      worker-id: loan-fraud-worker
+      async-response-timeout: 20000
+      lock-duration: 30000
+      max-tasks: 5
+      disable-backoff-strategy: false
+
+logging:
+  level:
+    com.acme.loan: DEBUG
+    org.camunda.bpm.client: INFO

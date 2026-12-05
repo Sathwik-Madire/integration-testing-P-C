@@ -1,0 +1,352 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kogito BRD Knowledge Graph — Schema v1.0",
+  "description": "Domain-neutral JSON Schema for the Kogito requirements graph (req-graph) and the project design decisions (design-bindings). Node types model Kogito primitives (steps, decisions, integrations), never a business domain. There is no AI-agent tier: a requirement for an AI-agent step is recorded as a blocking open question.",
+
+  "definitions": {
+
+    "sourceRef": {
+      "type": "object",
+      "description": "Provenance pointer to the source document fragment that justified an extraction.",
+      "required": ["ref", "fragment", "confidence", "extractionModel", "extractionModelVersion", "promptVersion"],
+      "properties": {
+        "ref":                    { "type": "string", "description": "Source id from meta.sources[].id" },
+        "page":                   { "type": ["integer", "null"] },
+        "line":                   { "type": ["integer", "null"] },
+        "bbox": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 }
+          ]
+        },
+        "fragment":               { "type": "string", "minLength": 1, "description": "Exact source excerpt used as extraction evidence." },
+        "confidence":             { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "extractionModel":        { "type": "string" },
+        "extractionModelVersion": { "type": "string" },
+        "promptVersion":          { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "sources":          { "type": "array", "items": { "$ref": "#/definitions/sourceRef" }, "minItems": 1 },
+    "idList":           { "type": "array", "items": { "type": "string" } },
+    "relationshipEnum": { "type": "string", "enum": ["clean", "duplicate", "corroborating", "conflicting"] },
+    "resolutionStatusEnum": { "type": "string", "pattern": "^(clean|unresolved|unverified|resolved-by:[A-Za-z0-9_-]+)$" },
+
+    "openItem": {
+      "type": "object",
+      "required": ["text", "severity"],
+      "properties": {
+        "text":     { "type": "string" },
+        "severity": { "type": "string", "enum": ["blocking", "informational"] }
+      },
+      "additionalProperties": false
+    },
+
+    "actorNode": {
+      "type": "object",
+      "required": ["id", "type", "label", "actorKind", "sourceTerms", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^A[0-9]+$" },
+        "type":             { "type": "string", "enum": ["actor"] },
+        "label":            { "type": "string" },
+        "actorKind":        { "type": "string", "enum": ["human", "internal-system", "external-system"] },
+        "sourceTerms":      { "type": "array", "items": { "type": "string" } },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "stepNode": {
+      "type": "object",
+      "required": ["id", "type", "seq", "summary", "actors", "rules", "openItems", "requiresHuman", "waitsFor", "structure", "needsDurableState", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":                { "type": "string", "pattern": "^R[0-9]+$" },
+        "type":              { "type": "string", "enum": ["step"] },
+        "seq":               { "type": "integer", "minimum": 1 },
+        "summary":           { "type": "string" },
+        "actors":            { "$ref": "#/definitions/idList" },
+        "rules":             { "type": "array", "items": { "type": "string" } },
+        "openItems":         { "type": "array", "items": { "$ref": "#/definitions/openItem" } },
+        "requiresHuman":     { "type": "boolean", "description": "The step cannot complete without a person (a user task)." },
+        "waitsFor":          { "type": "string", "enum": ["none", "timer", "signal", "message"], "description": "What the step waits for, when it waits." },
+        "structure":         { "type": "string", "enum": ["single", "embedded-subprocess", "call-activity", "event-subprocess", "ad-hoc-subprocess"],
+                               "description": "The BPMN structure the step needs: one element, a grouped phase, a reusable process, an event-triggered handler, or a flexible set of tasks." },
+        "needsDurableState": { "type": "boolean", "description": "The source requires the step's state to survive an application restart." },
+        "sources":           { "$ref": "#/definitions/sources" },
+        "relationship":      { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":      { "$ref": "#/definitions/idList" },
+        "resolutionStatus":  { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "decisionNode": {
+      "type": "object",
+      "required": ["id", "type", "label", "classification", "classificationReason", "inputs", "outputs", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":                   { "type": "string", "pattern": "^D[0-9]+$" },
+        "type":                 { "type": "string", "enum": ["decision"] },
+        "label":                { "type": "string" },
+        "classification":       { "type": "string", "enum": ["dmn", "rule-unit", "gateway-condition", "blocked"],
+                                  "description": "dmn: decision table owned by analysts; rule-unit: DRL pattern rules; gateway-condition: a Java condition on process data; blocked: rules not enumerated." },
+        "classificationReason": { "type": "string" },
+        "inputs":               { "type": "array", "items": { "type": "string" } },
+        "outputs":              { "type": "array", "items": { "type": "string" } },
+        "sources":              { "$ref": "#/definitions/sources" },
+        "relationship":         { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":         { "$ref": "#/definitions/idList" },
+        "resolutionStatus":     { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "integrationNode": {
+      "type": "object",
+      "required": ["id", "type", "protocol", "direction", "targetSystem", "pathHint", "sources", "relationship", "relatedNodes", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^I[0-9]+$" },
+        "type":             { "type": "string", "enum": ["integration"] },
+        "protocol":         { "type": "string" },
+        "direction":        { "type": "string", "enum": ["outbound", "inbound"] },
+        "targetSystem":     { "type": "string" },
+        "pathHint":         { "type": "string", "enum": ["service-bean", "work-item-handler", "rest-client", "rest-work-item", "messaging"] },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "relationship":     { "$ref": "#/definitions/relationshipEnum" },
+        "relatedNodes":     { "$ref": "#/definitions/idList" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "openQuestionNode": {
+      "type": "object",
+      "required": ["id", "type", "text", "severity", "sources", "resolutionStatus"],
+      "properties": {
+        "id":               { "type": "string", "pattern": "^Q[0-9]+$" },
+        "type":             { "type": "string", "enum": ["open-question"] },
+        "text":             { "type": "string" },
+        "severity":         { "type": "string", "enum": ["blocking", "informational"] },
+        "sources":          { "$ref": "#/definitions/sources" },
+        "resolutionStatus": { "$ref": "#/definitions/resolutionStatusEnum" }
+      },
+      "additionalProperties": false
+    },
+
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "rel"],
+      "properties": {
+        "from": { "type": "string" },
+        "to":   { "type": "string" },
+        "rel":  { "type": "string", "enum": [
+          "performed-by", "triggers-integration", "requires-decision", "has-open-question",
+          "input-from", "depends-on", "conflicts-with", "corroborates"
+        ]}
+      },
+      "additionalProperties": false
+    },
+
+    "capabilityFlags": {
+      "type": "object",
+      "required": [
+        "has.dmn", "has.ruleUnits", "has.userTasks", "has.serviceBeans", "has.workItemHandlers",
+        "has.integrationCandidates", "has.timers", "has.signals", "has.messaging", "has.callActivity",
+        "has.embeddedSubprocess", "has.eventSubprocess", "has.adHocSubprocess", "has.persistence"
+      ],
+      "properties": {
+        "has.dmn":                   { "type": "boolean" },
+        "has.ruleUnits":             { "type": "boolean" },
+        "has.userTasks":             { "type": "boolean" },
+        "has.serviceBeans":          { "type": "boolean" },
+        "has.workItemHandlers":      { "type": "boolean" },
+        "has.integrationCandidates": { "type": "boolean" },
+        "has.timers":                { "type": "boolean" },
+        "has.signals":               { "type": "boolean" },
+        "has.messaging":             { "type": "boolean" },
+        "has.callActivity":          { "type": "boolean" },
+        "has.embeddedSubprocess":    { "type": "boolean" },
+        "has.eventSubprocess":       { "type": "boolean" },
+        "has.adHocSubprocess":       { "type": "boolean" },
+        "has.persistence":           { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+
+    "reqGraph": {
+      "type": "object",
+      "required": ["meta", "nodes", "edges", "capabilityFlags"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["schemaVersion", "engine", "slug", "sources", "graphVersion", "lastModified"],
+          "properties": {
+            "schemaVersion": { "type": "string", "enum": ["1.0"] },
+            "engine":        { "type": "string", "enum": ["kogito"] },
+            "slug":          { "type": "string" },
+            "projectName":   { "type": "string", "minLength": 1 },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "file", "sha256", "extractedAt", "extractionModel", "extractionModelVersion", "promptVersion"],
+                "properties": {
+                  "id":                     { "type": "string" },
+                  "file":                   { "type": "string" },
+                  "sha256":                 { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                  "pages":                  { "type": "string" },
+                  "extractedAt":            { "type": "string", "format": "date-time" },
+                  "extractionModel":        { "type": "string" },
+                  "extractionModelVersion": { "type": "string" },
+                  "promptVersion":          { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            },
+            "graphVersion": { "type": "integer", "minimum": 1 },
+            "lastModified": { "type": "string", "format": "date-time" }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/actorNode" },
+              { "$ref": "#/definitions/stepNode" },
+              { "$ref": "#/definitions/decisionNode" },
+              { "$ref": "#/definitions/integrationNode" },
+              { "$ref": "#/definitions/openQuestionNode" }
+            ]
+          }
+        },
+        "edges":           { "type": "array", "items": { "$ref": "#/definitions/edge" } },
+        "capabilityFlags": { "$ref": "#/definitions/capabilityFlags" }
+      },
+      "additionalProperties": false
+    },
+
+    "designBindings": {
+      "type": "object",
+      "required": ["meta", "stepBindings", "integrationBindings", "decisionBindings", "openQuestionResolutions", "capabilityOverrides", "testScenarios"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["schemaVersion", "engine", "slug", "reqGraphVersion", "lastModified"],
+          "properties": {
+            "schemaVersion":   { "type": "string", "enum": ["1.0"] },
+            "engine":          { "type": "string", "enum": ["kogito"] },
+            "slug":            { "type": "string" },
+            "projectName":     { "type": "string", "minLength": 1 },
+            "reqGraphVersion": { "type": "integer", "minimum": 1 },
+            "lastModified":    { "type": "string", "format": "date-time" }
+          }
+        },
+
+        "stepBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stepNodeId", "implementationType", "bpmnElementIds", "status"],
+            "properties": {
+              "stepNodeId":         { "type": "string" },
+              "implementationType": { "type": "string", "enum": ["userTask", "serviceTask", "customTask", "businessRuleTask", "scriptTask", "timerEvent", "signalEvent", "messageEvent", "subProcess", "callActivity", "eventSubProcess", "adHocSubProcess", "gateway"] },
+              "bpmnElementIds":     { "$ref": "#/definitions/idList" },
+              "status":             { "type": "string", "enum": ["bound", "pending-user-input"] },
+              "notes":              { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "integrationBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["integrationNodeId", "mechanism", "decisionReason", "bpmnElementId"],
+            "properties": {
+              "integrationNodeId": { "type": "string" },
+              "mechanism":         { "type": "string", "enum": ["service-bean", "work-item-handler", "rest-client", "rest-work-item", "messaging"] },
+              "decisionReason":    { "type": "string" },
+              "javaClass":         { "type": "string", "description": "Fully qualified bean class (service-bean, rest-client)." },
+              "operation":         { "type": "string", "description": "Public method the service task calls (service-bean, rest-client)." },
+              "handlerClass":      { "type": "string", "description": "Work item handler class (work-item-handler)." },
+              "taskName":          { "type": "string", "description": "Custom task name registered for the handler (work-item-handler, rest-work-item)." },
+              "bpmnElementId":     { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "decisionBindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["decisionNodeId", "classification", "bpmnElementId"],
+            "properties": {
+              "decisionNodeId": { "type": "string" },
+              "classification": { "type": "string", "enum": ["dmn", "rule-unit", "gateway-condition"] },
+              "modelFile":      { "type": "string", "description": "DMN or DRL file, relative to the project folder (dmn, rule-unit)." },
+              "modelName":      { "type": "string", "description": "Name on dmn:definitions (dmn)." },
+              "modelNamespace": { "type": "string", "description": "Namespace on dmn:definitions (dmn)." },
+              "ruleUnit":       { "type": "string", "description": "Fully qualified rule unit class (rule-unit)." },
+              "bpmnElementId":  { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "openQuestionResolutions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["questionNodeId", "resolution", "kind", "resolvedAt", "resolvedBy"],
+            "properties": {
+              "questionNodeId": { "type": "string" },
+              "resolution":     { "type": "string" },
+              "kind":           { "type": "string", "enum": ["answered", "assumption", "deferred"] },
+              "resolvedAt":     { "type": "string" },
+              "resolvedBy":     { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+
+        "capabilityOverrides": {
+          "type": "object",
+          "propertyNames": { "pattern": "^has\\." },
+          "additionalProperties": { "type": "boolean" }
+        },
+
+        "testScenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scenarioId", "description", "coveredStepNodeIds", "coveredBpmnElementIds", "coveredSequenceFlowIds", "inputVariables", "expectedOutcome"],
+            "properties": {
+              "scenarioId":             { "type": "string" },
+              "description":            { "type": "string" },
+              "coveredStepNodeIds":     { "$ref": "#/definitions/idList" },
+              "coveredBpmnElementIds":  { "$ref": "#/definitions/idList" },
+              "coveredSequenceFlowIds": { "$ref": "#/definitions/idList" },
+              "inputVariables":         { "type": "object" },
+              "expectedOutcome":        { "type": "string" },
+              "testClass":              { "type": "string", "description": "Test class that runs the scenario; lets Stage 8 verify it executed and passed." },
+              "testMethod":             { "type": "string", "description": "Test method of testClass; omit when the whole class is the scenario." }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "oneOf": [
+    { "$ref": "#/definitions/reqGraph" },
+    { "$ref": "#/definitions/designBindings" }
+  ]
+}
