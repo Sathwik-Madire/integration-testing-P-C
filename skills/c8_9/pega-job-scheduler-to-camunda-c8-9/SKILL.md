@@ -53,8 +53,8 @@ Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser
 |---|---|---|
 | Job Scheduler, recurring | Timer **start event**, `timeCycle` cron or `R/PT..` | business calendar, per-timezone cron, strict single-fire across clusters, or "all nodes" semantics |
 | Job Scheduler, run on **all nodes** | Rarely a process; node housekeeping stays in the platform | always: Kubernetes DaemonSet / per-node job |
-| Queue Processor, immediate | Job worker on a service task; items start instances by message / API / Kafka-RabbitMQ consumer | item volume needs a broker with partitions |
-| Queue Processor, delayed | Timer intermediate event (duration/date) before the work task | n/a |
+| Queue Processor (any) | Not handled by this skill: use `pega-queue-processor-to-camunda-c8-9`. Direct mapping: Kafka topic + Kafka Consumer connector on a message start event + job worker (`--entry kafka`, the default), whether or not the rule shows Kafka | `--entry message` only if the user says there will be no Kafka broker |
+| Queue Processor, delayed | Same skill: timer catch event on `processAt` after the Kafka start | n/a |
 | Legacy Agent | Treat as Job Scheduler or Queue Processor by agent type | n/a |
 | SLA (Service Level) | **Boundary timer** on the user task: non-interrupting = escalation/goal, interrupting = hard deadline | n/a |
 
@@ -72,7 +72,7 @@ when the rule's kind is unclear.
    Kinds: `daily`, `multi-daily`, `weekly`, `monthly`, `yearly`, `interval`. Output is JSON: 6-field cron (`sec min hour dom month dow`), ISO cycle, BPMN snippet, warnings. Invalid input exits 2 with the valid values.
    Prefer the deterministic converter above where it supports the pattern; the script is the fallback for patterns it reports as unsupported.
 3. Replace the Pega activity with service task(s): job worker (`zeebe:taskDefinition type`). Workers must be idempotent: jobs can be reassigned after the activation timeout.
-4. For queue processors: decide the entry path (message start, `POST /v2/process-instances`, or a Kafka/RabbitMQ inbound connector), set retries and backoff on the task (the Pega max-attempts value), and handle exhausted retries as an incident or a BPMN error path.
+4. For queue processors: do not choose an entry path here. Run `pega-queue-processor-to-camunda-c8-9` (Kafka Consumer connector is the default entry; retries, backoff and incident-on-exhaustion are generated).
 5. Parity test: compare the first three firing times with the Pega schedule and check one forced failure.
 
 ## Gotchas

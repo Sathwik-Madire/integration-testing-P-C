@@ -15,10 +15,10 @@
     {
       "match": "RULE-ASYNC-QUEUEPROCESSOR",
       "category": "job-scheduler",
-      "skill": "pega-job-scheduler-to-camunda",
-      "pega": "Queue Processor: asynchronous processing of items queued with Queue-For-Processing / Run in Background; can be delayed.",
-      "c8": {"primary": "Job worker on a service task type (one process instance per queued item, started by message or API); delayed items = timer intermediate event", "alternatives": ["Kafka or RabbitMQ consumer inbound connector when items arrive on a broker", "Standalone worker reading a queue"]},
-      "c7": {"primary": "External Task worker with fetch-and-lock; delayed items = timer event", "alternatives": ["Async continuation (asyncBefore) on a Java delegate"]},
+      "skill": "pega-queue-processor-to-camunda",
+      "pega": "Queue Processor: asynchronous processing of items queued with Queue-For-Processing / Run in Background; can be delayed. Pega always keeps its queues in Kafka (stream node), so no Kafka setting is stored on the rule: the absence of one does not mean 'no Kafka'.",
+      "c8": {"primary": "Direct mapping, always (no condition on the rule): one Kafka topic per queue processor, Kafka Consumer connector (message start event, io.camunda.connectors.inbound.KafkaMessageStart.v1) starts one process instance per record; a job worker runs the activity with Pega's retries/backoff; delayed = timer on processAt. Use skill pega-queue-processor-to-camunda-c8-9 (--entry kafka, the default). A disabled queue processor is still mapped to Kafka and delivered disabled.", "alternatives": ["--entry message: producer publishes a Camunda message instead of Kafka, only when the user explicitly says no Kafka broker will exist", "RabbitMQ consumer inbound connector"]},
+      "c7": {"primary": "Direct mapping, always (no condition on the rule): Camunda 7.24 has no Kafka connector, so a generated Spring Boot Kafka consumer service (one topic per queue processor, DLT, dedupe) starts one process instance per record through the engine REST API; an external task worker runs the activity with Pega's retries; delayed = timer on processAt. Use skill pega-queue-processor-to-camunda-c7-24 (--entry kafka, the default).", "alternatives": ["--entry message: producer posts /engine-rest/message itself, only when the user explicitly says no Kafka broker will exist"]},
       "details_needed": ["activity name", "standard vs dedicated", "delayed or immediate", "max attempts / retry policy", "callers (Queue-For-Processing sites)"],
       "confidence": "medium"
     },

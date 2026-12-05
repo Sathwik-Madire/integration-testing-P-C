@@ -29,7 +29,7 @@ Run `python -I ../../shared/pega-to-camunda-integration-migration/scripts/parser
 |---|---|---|
 | Job Scheduler, recurring | Timer start event (cron or ISO cycle) run by the job executor | business calendar, per-timezone cron, strict single-fire across clusters, or "all nodes" semantics |
 | Job Scheduler, run on **all nodes** | Rarely a process; node housekeeping stays in the platform | always: Kubernetes DaemonSet / per-node job |
-| Queue Processor, immediate | External Task worker on a service task (`camunda:topic`); items start instances by message correlation or `POST /engine-rest/process-definition/key/{key}/start` | item volume needs a broker with partitions |
+| Queue Processor (any) | Not handled by this skill: use `pega-queue-processor-to-camunda-c7-24`. Direct mapping: generated Spring Boot Kafka consumer service + external task worker (`--entry kafka`, the default), whether or not the rule shows Kafka | `--entry message` only if the user says there will be no Kafka broker |
 | Queue Processor, delayed | Timer intermediate event (duration/date) before the work task | n/a |
 | Legacy Agent | Treat as Job Scheduler or Queue Processor by agent type | n/a |
 | SLA (Service Level) | **Boundary timer** on the user task, plus task due date: non-interrupting = escalation/goal, interrupting = hard deadline | n/a |
@@ -47,7 +47,7 @@ when the rule's kind is unclear.
    `python scripts/schedule_to_camunda.py --kind daily --time 07:00 --timezone Europe/London --run-on one-node --process-id daily-email-reminder`
    Kinds: `daily`, `multi-daily`, `weekly`, `monthly`, `yearly`, `interval`. Output is JSON: cron (`sec min hour dom month dow`, uses `?`; key `cron_quartz`), ISO cycle, BPMN snippet, warnings. Invalid input exits 2 with the valid values.
 3. Replace the Pega activity with service task(s): External Task (`camunda:type="external"`, `camunda:topic`). Workers must be idempotent: a task can be re-fetched after its lock expires.
-4. For queue processors: decide the entry path (message correlation or the REST start call), set retries and retry timeout when the worker reports failure (the Pega max-attempts value; the engine does not decrement external-task retries itself, the worker reports `retries - 1`, and at 0 an incident is created), and handle exhausted retries as an incident or a BPMN error path.
+4. For queue processors: do not choose an entry path here. Run `pega-queue-processor-to-camunda-c7-24` (generated Spring Boot Kafka consumer is the default entry; retries, retry timeout and incident at 0 retries are generated).
 5. Parity test: compare the first three firing times with the Pega schedule and check one forced failure.
 
 ## Gotchas

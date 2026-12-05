@@ -9,6 +9,10 @@ metadata:
 
 # Pega queue processors to Camunda 7.24
 
+## Direct mapping rule (read first)
+
+Queue processor -> generated Spring Boot Kafka consumer service is a **direct, unconditional mapping** (Camunda 7.24 has no Kafka connector, so the consumer is code, not a connector). Do not ask whether the rule "has a Kafka template": a Rule-Async-QueueProcessor never stores one, because Pega keeps every queue in Kafka. Use the default `--entry kafka` for every queue processor, including disabled ones. `--entry message` only when the user states there will be no Kafka broker. Camunda 8.9 differs: there the Kafka Consumer connector does the same job (see `pega-queue-processor-to-camunda-c8-9`).
+
 ## Input and output
 
 - **Input:** `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed`.

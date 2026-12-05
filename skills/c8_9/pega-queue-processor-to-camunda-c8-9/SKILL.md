@@ -9,6 +9,10 @@ metadata:
 
 # Pega queue processors to Camunda 8.9
 
+## Direct mapping rule (read first)
+
+Queue processor -> Kafka Consumer connector is a **direct, unconditional mapping**. Do not ask whether the rule "has a Kafka template": a Rule-Async-QueueProcessor never stores one, because Pega keeps every queue in Kafka on its stream node. Run the converter with the default `--entry kafka` for every queue processor, including disabled ones (they are delivered disabled, not switched to a plain worker). Use `--entry message` only when the user states there will be no Kafka broker. The Kafka bootstrap servers, credentials and topic prefix are deployment settings (secrets / `--kafka-*` options), not a reason to skip Kafka.
+
 ## Input and output
 
 - **Input:** `integration-extract.json` from `../../shared/pega-to-camunda-integration-migration/scripts/parser_integration.py <RAP.zip> --out-dir parsed` (queue processors, the activities that queue to them, and the activity logic).
